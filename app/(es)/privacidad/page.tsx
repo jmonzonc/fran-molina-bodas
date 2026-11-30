@@ -127,7 +127,7 @@ export default function PrivacidadPage() {
             8. Seguridad
           </h2>
           <p>
-            Francesc Molina March adopta las medidas técnicas y organizativas
+            El responsable adopta las medidas técnicas y organizativas
             necesarias para garantizar la seguridad de los datos personales y
             evitar su alteración, pérdida, tratamiento o acceso no autorizado.
           </p>

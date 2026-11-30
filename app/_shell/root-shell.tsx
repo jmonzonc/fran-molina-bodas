@@ -59,15 +59,15 @@ const esMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Molina",
+      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Momarch",
     template: `%s | ${BUSINESS_INFO.name}`,
   },
   description:
     "Fotógrafo y videógrafo de bodas premium en Tarragona y Costa Daurada. " +
     "Reportajes de preboda, boda completa y postboda con estilo natural y elegante mediterráneo desde 2018. " +
     `Pack completo desde ${PACK_COMPLETO.price}.`,
-  authors: [{ name: "Fran Molina March", url: SITE_URL }],
-  creator: "Fran Molina March",
+  authors: [{ name: "Fran Momarch", url: SITE_URL }],
+  creator: "Fran Momarch",
   publisher: BUSINESS_INFO.name,
   robots: {
     index: !NOINDEX,
@@ -85,7 +85,7 @@ const esMetadata: Metadata = {
     url: SITE_URL,
     siteName: BUSINESS_INFO.name,
     title:
-      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Molina",
+      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Momarch",
     description:
       "Fotógrafo y videógrafo de bodas premium en Tarragona y Costa Daurada. " +
       `Preboda, boda completa, postboda y same day edit. Pack completo desde ${PACK_COMPLETO.price}.`,
@@ -94,7 +94,7 @@ const esMetadata: Metadata = {
         url: `${SITE_URL}/images/og-image.jpg`,
         width: 1200,
         height: 630,
-        alt: "Fran Molina March — Fotógrafo de bodas en Tarragona",
+        alt: "Fran Momarch — Fotógrafo de bodas en Tarragona",
       },
     ],
   },
@@ -166,9 +166,7 @@ const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   "@id": `${SITE_URL}/#person`,
-  name: "Fran Molina March",
-  givenName: "Fran",
-  familyName: "Molina March",
+  name: "Fran Momarch",
   jobTitle: "Fotógrafo y Videógrafo de Bodas",
   description:
     "Fotógrafo y videógrafo de bodas premium en Tarragona y la Costa Daurada. " +
@@ -204,7 +202,6 @@ const localBusinessSchema = {
   "@type": ["LocalBusiness", "ProfessionalService"],
   "@id": `${SITE_URL}/#business`,
   name: BUSINESS_INFO.name,
-  legalName: BUSINESS_INFO.legalName,
   description: BUSINESS_INFO.description,
   url: SITE_URL,
   telephone: PHONE_DISPLAY,
@@ -295,7 +292,7 @@ const websiteSchema = {
   url: SITE_URL,
   name: `${BUSINESS_INFO.name} — Fotógrafo de Bodas Tarragona`,
   description:
-    "Web oficial de Fran Molina March, fotógrafo y videógrafo de bodas premium " +
+    "Web oficial de Fran Momarch, fotógrafo y videógrafo de bodas premium " +
     "en Tarragona y la Costa Daurada.",
   inLanguage: "es-ES",
   publisher: { "@id": `${SITE_URL}/#business` },
@@ -309,7 +306,7 @@ const websiteSchema = {
 const videoObjectSchema = {
   "@context": "https://schema.org",
   "@type": "VideoObject",
-  name: "Vídeo de bodas en Tarragona — Fran Molina Fotografía",
+  name: "Vídeo de bodas en Tarragona — Fran Momarch Fotografía",
   description:
     "Showreel de fotografía y vídeo de bodas premium en Tarragona y la Costa Daurada. Estilo cinematográfico natural.",
   thumbnailUrl: `${SITE_URL}/images/hero-poster.jpg`,

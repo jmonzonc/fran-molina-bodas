@@ -50,7 +50,7 @@ const PORTFOLIO_ES: Record<number, PortfolioText> = {
   1: { place: "Girona — Can Riera de la Pineda", description: "Un día para recordar", alt: "Pareja junto con el ramo en el bosque en Girona" },
   2: { place: "Tarragona — Bosque de la Marquesa", description: "El amor es para siempre", alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar" },
   3: { place: "Girona — Preboda en la naturaleza", description: "Tranquilidad en pareja", alt: "Sesión de preboda en Girona con pareja enamorada en la naturaleza" },
-  4: { place: "Tarragona — El Rourell", description: "Amor mediterráneo", alt: "Pareja enamorada en Fortí del Rourell - Fran Molina" },
+  4: { place: "Tarragona — El Rourell", description: "Amor mediterráneo", alt: "Pareja enamorada en Fortí del Rourell - Fran Momarch" },
   5: { place: "Barcelona — Castellardal", description: "Ramo de novia", alt: "La novia y el ramo, Castellardal, Barcelona" },
   6: { place: "Girona — Celebración", description: "Mejor con amigos", alt: "Celebrando juntos en Can Riera de la Pineda, Girona" },
   7: { place: "Barcelona — Preboda", description: "Momentos románticos", alt: "Preboda romántica en Barcelona, sesión de fotos para parejas" },

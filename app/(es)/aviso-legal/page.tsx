@@ -43,8 +43,8 @@ export default function AvisoLegalPage() {
           </h2>
           <p>
             El presente sitio web tiene como finalidad informar sobre los
-            servicios de fotografía y vídeo de bodas ofrecidos por Francesc
-            Molina March en Tarragona, la Costa Daurada y Cataluña, así como
+            servicios de fotografía y vídeo de bodas ofrecidos por Fran Momarch
+            en Tarragona, la Costa Daurada y Cataluña, así como
             facilitar el contacto con posibles clientes.
           </p>
 
@@ -54,7 +54,7 @@ export default function AvisoLegalPage() {
           <p>
             Todos los contenidos del sitio web, incluyendo textos, fotografías,
             vídeos, diseño gráfico, logotipos y código fuente, son propiedad de
-            Francesc Molina March o se utilizan con la debida autorización, y
+            Fran Momarch (el titular) o se utilizan con la debida autorización, y
             están protegidos por la legislación vigente en materia de propiedad
             intelectual e industrial.
           </p>
@@ -79,7 +79,7 @@ export default function AvisoLegalPage() {
             5. Exclusión de responsabilidad
           </h2>
           <p>
-            Francesc Molina March no se hace responsable de los daños o
+            El titular no se hace responsable de los daños o
             perjuicios que pudieran derivarse del acceso o uso del sitio web,
             incluyendo errores u omisiones en los contenidos, falta de
             disponibilidad del sitio, o la transmisión de virus o programas

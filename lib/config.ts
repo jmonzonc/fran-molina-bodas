@@ -30,7 +30,6 @@ export const SOCIAL_LINKS = {
 
 export const BUSINESS_INFO = {
   name: "Fran Momarch Fotografía",
-  legalName: "Fran Molina March",
   shortName: "Fran Momarch",
   tagline: "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada",
   description:

@@ -1,257 +1,345 @@
 "use client"
 
-import { useState, useMemo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion"
+import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
 
-interface PortfolioItem {
-  id: number
-  category: Category
-  image: string
-  title: string
-  description: string
-  alt: string
-}
-
-type Category = "Preboda" | "Boda" | "Postboda"
+import { useI18n } from "@/components/i18n-provider"
+import { PORTFOLIO_ITEMS, type PortfolioItem } from "@/lib/portfolio-data"
 
 const CATEGORIES = ["Todas", "Preboda", "Boda", "Postboda"] as const
 type FilterCategory = (typeof CATEGORIES)[number]
 
-const PORTFOLIO_ITEMS: PortfolioItem[] = [
-  {
-    id: 1,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2025_09_27%20BODA%20BERTA&SANTI%20006384.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIwMjVfMDlfMjcgQk9EQSBCRVJUQSZTQU5USSAwMDYzODQuSlBHIiwiaWF0IjoxNzc0MzgwMDcwLCJleHAiOjIwODk3NDAwNzB9.Qysf3DS2sKpoW13L03lk5vRWkU7yrM9W31ddpWk5Ru0",
-    title: "Fotógrafo de boda en Girona — Can Riera de la Pineda",
-    description: "Un día para recordar",
-    alt: "Pareja junto con el ramo en el bosque en Girona",
-  },
-  {
-    id: 2,
-    category: "Postboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/post4.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzL3Bvc3Q0LkpQRyIsImlhdCI6MTc3NDMwNTU0MywiZXhwIjoyMDg5NjY1NTQzfQ.4oRVCzXJTN7l8tAuD5v-BdzwdzPGAJ8COD0JMpAIUy0",
-    title: "Fotógrafo de boda en Tarragona — Bosque de la Marquesa",
-    description: "El amor es para siempre",
-    alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar",
-  },
-  {
-    id: 3,
-    category: "Preboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/_A741341.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzL19BNzQxMzQxLkpQRyIsImlhdCI6MTc3NDM4MTg3NywiZXhwIjoyMDg5NzQxODc3fQ.eWNd6VGQehmbQoHwq4dUz7n32J4ojQZEiuuozbpV6J8",
-    title: "Fotógrafo de boda en Girona — Preboda en la naturaleza",
-    description: "Tranquilidad en pareja",
-    alt: "Sesión de preboda en Girona con pareja enamorada en la naturaleza",
-  },
-  {
-    id: 4,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2025_05_10_ANGELA&ANGEL%202081.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIwMjVfMDVfMTBfQU5HRUxBJkFOR0VMIDIwODEuSlBHIiwiaWF0IjoxNzc0MzA0MzgxLCJleHAiOjIwODk2NjQzODF9.BlvlBjCPkwHh80JfMZlQlB-ASsnK0kfHhe0tYM2wgHA",
-    title: "Fotógrafo de boda en Tarragona — El Rourell",
-    description: "Amor mediterráneo",
-    alt: "Pareja enamorada en Fortí del Rourell - Fran Molina",
-  },
-  {
-    id: 5,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/1.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzEuSlBHIiwiaWF0IjoxNzc0MzgwMzI0LCJleHAiOjIwODk3NDAzMjR9.I5suMDUXQUM4GkX5TDRsbrmN0Z9DXXa3wzN2WjrgHCI",
-    title: "Fotógrafo de boda en Barcelona — Castellardal",
-    description: "Ramo de novia",
-    alt: "La novia y el ramo, Castellardal, Barcelona",
-  },
-  {
-    id: 6,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2025_09_27%20BODA%20BERTA&SANTI%20006030.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIwMjVfMDlfMjcgQk9EQSBCRVJUQSZTQU5USSAwMDYwMzAuSlBHIiwiaWF0IjoxNzc0MzgwMDU3LCJleHAiOjIwODk3NDAwNTd9.sPL31GapjedhVsHE3t-NvbVIPb1bRqEhknvrs-Vsgt4",
-    title: "Fotógrafo de boda en Girona — Celebración",
-    description: "Mejor con amigos",
-    alt: "Celebrando juntos en Can Riera de la Pineda, Girona",
-  },
-  {
-    id: 7,
-    category: "Preboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/AN4A5940.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzL0FONEE1OTQwLkpQRyIsImlhdCI6MTc3NDM4MDI1OSwiZXhwIjoyMDg5NzQwMjU5fQ.-BgV8OUWYqlnNJfwpaK467zNhcDwsWfvBvCvxD1NZYs",
-    title: "Fotógrafo de boda en Barcelona — Preboda",
-    description: "Momentos románticos",
-    alt: "Preboda romántica en Barcelona, sesión de fotos para parejas",
-  },
-  {
-    id: 8,
-    category: "Postboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/4.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzQuSlBHIiwiaWF0IjoxNzc1NjcxNzMyLCJleHAiOjIwOTEwMzE3MzJ9.DTiLk2R8b7k683nZxbOOI2LjV2yeDNQjkuDJPApZRhM",
-    title: "Fotógrafo de boda en Tarragona — Playa",
-    description: "Recuerdos junto al mar",
-    alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar",
-  },
-  {
-    id: 9,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/01.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzAxLkpQRyIsImlhdCI6MTc3NDM3OTk3MiwiZXhwIjoyMDg5NzM5OTcyfQ.M4cDRSp2dVKMnBXHJ08gnN2kpmh9epipGm6_XBTAAfw",
-    title: "Fotógrafo de boda en Girona — Llegada",
-    description: "El comienzo",
-    alt: "Pareja entrando en la ceremonia en una motocicleta",
-  },
-  {
-    id: 10,
-    category: "Postboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2%20(1).JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIgKDEpLkpQRyIsImlhdCI6MTc3NDM4MDM3NCwiZXhwIjoyMDg5NzQwMzc0fQ.ZsEnvq5fFdUxTKP-Qt1veSYYkp_u9J2WKSya0tO23nU",
-    title: "Fotógrafo de boda en Tarragona — Atardecer",
-    description: "Recuerdos en la playa",
-    alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar",
-  },
-  {
-    id: 11,
-    category: "Boda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2025_05_10_ANGELA&ANGEL%203052.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIwMjVfMDVfMTBfQU5HRUxBJkFOR0VMIDMwNTIuSlBHIiwiaWF0IjoxNzc0MzA0MzIxLCJleHAiOjIwODk2NjQzMjF9.zMzWlycmSOG_GOv-QFS0vHzyO7oBiJiVnDrcL5_s-Uo",
-    title: "Fotógrafo de boda en Tarragona — El Rourell, pareja",
-    description: "Momento especial",
-    alt: "Momento íntimo en pareja, Tarragona",
-  },
-  {
-    id: 12,
-    category: "Preboda",
-    image:
-      "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2025_09_27%20BODA%20BERTA&SANTI%20008629.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIwMjVfMDlfMjcgQk9EQSBCRVJUQSZTQU5USSAwMDg2MjkuanBnIiwiaWF0IjoxNzc0MzgwMDgzLCJleHAiOjIwODk3NDAwODN9.otGhnz3pnGU0hihAJH8NBH6CBac4buPdz9NLKrV14G8",
-    title: "Fotógrafo de boda en Girona — Preboda en pareja",
-    description: "Nuevo capítulo",
-    alt: "Sesión preboda en Girona",
-  },
-]
+/** Cuántas obras se ven antes de "Ver más": la sección deja de ser un muro. */
+const INITIAL_VISIBLE = 6
 
-function FilterButton({
-  category,
-  isActive,
-  onClick,
-}: {
-  category: string
-  isActive: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 ${
-        isActive
-          ? "bg-accent text-[#1a365d]"
-          : "bg-transparent border-2 border-gray-200 hover:border-accent text-foreground"
-      }`}
-      aria-pressed={isActive}
-    >
-      {category}
-    </button>
-  )
-}
+/**
+ * Ritmo editorial del grid (se repite cada 6 y llena exactamente 3 filas
+ * de 3 columnas, sin huecos): alternar piezas altas y apaisadas rompe la
+ * cuadrícula uniforme de tarjetas iguales.
+ */
+const LAYOUT = [
+  "md:row-span-2",
+  "",
+  "",
+  "md:col-span-2",
+  "",
+  "md:col-span-2",
+] as const
+
+
 
 function PortfolioCard({
   item,
   index,
+  onOpen,
 }: {
   item: PortfolioItem
   index: number
+  onOpen: () => void
 }) {
+  const reduce = useReducedMotion()
+  const { t, c } = useI18n()
+  const text = c.portfolio[item.id]
+  const span = LAYOUT[index % LAYOUT.length]
+
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      className="group relative overflow-hidden rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-500"
+      initial={reduce ? false : { opacity: 0, clipPath: "inset(12% 0 0 0 round 1rem)" }}
+      animate={{ opacity: 1, clipPath: "inset(0% 0 0 0 round 1rem)" }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1], delay: (index % 3) * 0.06 }}
+      className={`group relative min-h-[18rem] overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
       itemScope
       itemType="https://schema.org/ImageObject"
     >
-      <figure className="relative h-80 md:h-96">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="absolute inset-0 block h-full w-full cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
+        aria-label={`${t.portfolio.enlarge}: ${text.alt}`}
+      >
         <Image
           src={item.image}
-          alt={item.alt}
+          alt={text.alt}
           fill
-          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          quality={85}
+          className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06]"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          loading="lazy"
           itemProp="contentUrl"
         />
-      </figure>
-
-      <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-        <figcaption>
-          <h3 className="text-white font-medium text-lg" itemProp="name">
-            {item.title}
-          </h3>
-          <p className="text-white/70 text-sm" itemProp="description">
-            {item.description}
-          </p>
-        </figcaption>
-      </div>
+        <span
+          className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/85 via-[#0f1a2b]/10 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100"
+          aria-hidden="true"
+        />
+        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+          <span className="translate-y-1 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-y-0">
+            <span className="block text-[11px] font-medium uppercase tracking-[0.22em] text-[#d4a574]">
+              {t.portfolio.filters[item.category]}
+            </span>
+            <span className="mt-1 block font-serif text-lg leading-snug text-white sm:text-xl" itemProp="name">
+              {text.place}
+            </span>
+            <span className="mt-0.5 block text-sm text-white/70" itemProp="description">
+              {text.description}
+            </span>
+          </span>
+          <span
+            className="flex h-10 w-10 shrink-0 scale-75 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
+            aria-hidden="true"
+          >
+            <Plus className="h-5 w-5" />
+          </span>
+        </span>
+      </button>
     </motion.article>
+  )
+}
+
+function Lightbox({
+  items,
+  index,
+  onClose,
+  onMove,
+}: {
+  items: PortfolioItem[]
+  index: number | null
+  onClose: () => void
+  onMove: (delta: number) => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const startX = useRef<number | null>(null)
+  const [direction, setDirection] = useState(0)
+  const { t, c } = useI18n()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (index !== null && !dialog.open) dialog.showModal()
+    if (index === null && dialog.open) dialog.close()
+  }, [index])
+
+  const go = useCallback(
+    (delta: number) => {
+      setDirection(delta)
+      onMove(delta)
+    },
+    [onMove],
+  )
+
+  useEffect(() => {
+    if (index === null) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") go(1)
+      if (e.key === "ArrowLeft") go(-1)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [index, go])
+
+  const item = index !== null ? items[index] : null
+  const text = item ? c.portfolio[item.id] : null
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => (startX.current = e.clientX)}
+      onPointerUp={(e) => {
+        if (startX.current === null) return
+        const dx = e.clientX - startX.current
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+        startX.current = null
+      }}
+      className="lightbox-v2 m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#0f1a2b]/97 p-0 text-white backdrop:bg-[#0f1a2b]/80"
+      aria-label={t.portfolio.galleryAria}
+    >
+      {item && (
+        <div className="grid h-full grid-rows-[auto_1fr_auto]">
+          <div className="flex items-center justify-between px-5 py-4 sm:px-8">
+            <p className="tabular text-sm text-white/60">
+              {(index ?? 0) + 1} / {items.length}
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              autoFocus
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              aria-label={t.portfolio.close}
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="relative min-h-0 overflow-hidden">
+            <AnimatePresence initial={false} custom={direction} mode="popLayout">
+              <motion.div
+                key={item.id}
+                custom={direction}
+                className="absolute inset-0 px-4 sm:px-20"
+                initial={{ opacity: 0, x: direction * 60 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: direction * -60 }}
+                transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+              >
+                <div className="relative h-full w-full">
+                  <Image
+                    src={item.image}
+                    alt={text?.alt ?? ""}
+                    fill
+                    quality={90}
+                    sizes="100vw"
+                    className="object-contain"
+                  />
+                </div>
+              </motion.div>
+            </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 sm:flex"
+              aria-label={t.portfolio.prev}
+            >
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              className="absolute right-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 sm:flex"
+              aria-label={t.portfolio.next}
+            >
+              <ChevronRight className="h-6 w-6" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="px-5 py-5 text-center sm:px-8">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#d4a574]">
+              {t.portfolio.filters[item.category]}
+            </p>
+            <p className="mt-1 font-serif text-lg">{text?.place}</p>
+          </div>
+        </div>
+      )}
+    </dialog>
   )
 }
 
 export function PortfolioSection() {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("Todas")
+  const [expanded, setExpanded] = useState(false)
+  const [open, setOpen] = useState<number | null>(null)
+  const { t } = useI18n()
 
   const filteredItems = useMemo(() => {
     if (activeFilter === "Todas") return PORTFOLIO_ITEMS
     return PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter)
   }, [activeFilter])
 
+  const visibleItems = expanded ? filteredItems : filteredItems.slice(0, INITIAL_VISIBLE)
+  const hidden = filteredItems.length - visibleItems.length
+
+  const move = useCallback(
+    (delta: number) =>
+      setOpen((i) =>
+        i === null ? i : (i + delta + filteredItems.length) % filteredItems.length,
+      ),
+    [filteredItems.length],
+  )
+
   return (
     <section
       id="portfolio"
-      className="py-20 px-6 bg-background"
-      aria-label="Portfolio de fotografía de bodas en Tarragona, Barcelona y Girona"
+      className="bg-background px-5 py-[clamp(3.75rem,7vw,6.5rem)] sm:px-8"
+      aria-label={t.portfolio.sectionAria}
       itemScope
       itemType="https://schema.org/ImageGallery"
     >
-      <div className="max-w-7xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-4xl md:text-5xl font-serif text-center mb-16 text-primary"
-          itemProp="name"
-        >
-          Portfolio de Bodas en Tarragona, Barcelona y Girona
-        </motion.h2>
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 flex flex-col items-center gap-8 text-center sm:mb-14">
+          <div>
+            <p className="mb-4 text-xs uppercase tracking-[0.22em] text-accent">{t.portfolio.eyebrow}</p>
+            <h2
+              className="mx-auto max-w-[22ch] font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] text-balance text-primary"
+              itemProp="name"
+            >
+              {t.portfolio.title}
+            </h2>
+          </div>
 
-        <motion.nav
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex flex-wrap gap-3 justify-center mb-12"
-          aria-label="Filtrar portfolio por categoría"
-        >
-          {CATEGORIES.map((category) => (
-            <FilterButton
-              key={category}
-              category={category}
-              isActive={activeFilter === category}
-              onClick={() => setActiveFilter(category)}
-            />
-          ))}
-        </motion.nav>
+          <LayoutGroup>
+            <nav
+              className="inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-border bg-card p-1.5 shadow-sm"
+              aria-label={t.portfolio.filterAria}
+            >
+              {CATEGORIES.map((category) => {
+                const active = activeFilter === category
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => {
+                      setActiveFilter(category)
+                      setExpanded(false)
+                    }}
+                    aria-pressed={active}
+                    className={`relative rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition-colors duration-300 sm:px-5 sm:text-sm ${
+                      active ? "text-[#1a365d]" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="filtro-activo"
+                        className="absolute inset-0 rounded-xl bg-accent shadow-md"
+                        transition={{ type: "spring", duration: 0.5, bounce: 0.15 }}
+                      />
+                    )}
+                    <span className="relative">{t.portfolio.filters[category]}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </LayoutGroup>
+        </div>
 
         <motion.div
           layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+          className="grid auto-rows-[16rem] grid-cols-1 gap-4 sm:auto-rows-[18rem] sm:gap-5 md:grid-flow-dense md:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
-            {filteredItems.map((item, index) => (
-              <PortfolioCard key={item.id} item={item} index={index} />
+            {visibleItems.map((item, index) => (
+              <PortfolioCard
+                key={item.id}
+                item={item}
+                index={index}
+                onOpen={() => setOpen(index)}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {hidden > 0 && (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="rounded-2xl border-2 border-accent/40 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-accent transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-[#1a365d]"
+            >
+              {t.portfolio.seeMore(hidden)}
+            </button>
+          </div>
+        )}
       </div>
+
+      <Lightbox
+        items={filteredItems}
+        index={open}
+        onClose={() => setOpen(null)}
+        onMove={move}
+      />
     </section>
   )
 }

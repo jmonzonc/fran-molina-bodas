@@ -1,14 +1,17 @@
 "use client"
 
-import { useState, type FormEvent, type ChangeEvent } from "react"
+import { useState, type ChangeEvent, type FormEvent } from "react"
 import { motion } from "framer-motion"
-import { MessageCircle, Send } from "lucide-react"
-import { WHATSAPP_NUMBER, getWhatsAppLink, WHATSAPP_MESSAGES } from "@/lib/config"
+import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react"
+
+import { EMAIL, PHONE_DISPLAY, PHONE_LINK, getWhatsAppLink } from "@/lib/config"
+import { useI18n } from "@/components/i18n-provider"
 
 interface ContactFormData {
   name: string
   email: string
   weddingDate: string
+  venue: string
   message: string
 }
 
@@ -16,26 +19,92 @@ const INITIAL_FORM_STATE: ContactFormData = {
   name: "",
   email: "",
   weddingDate: "",
+  venue: "",
   message: "",
 }
 
-const INPUT_CLASSES = "w-full px-6 py-4 rounded-2xl bg-white/10 border border-white/30 text-white placeholder-white/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 transition-all"
-
-// ─── GA4 helper ───────────────────────────────────────────────────────────────
 function trackEvent(name: string, params?: Record<string, string>) {
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", name, params)
   }
 }
 
-export function ContactSection() {
-  const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_STATE)
+/**
+ * Campo con etiqueta flotante: la etiqueta vive dentro del campo y sube al
+ * enfocar o al tener valor (placeholder=" " + :placeholder-shown). Los
+ * errores solo se pintan tras interactuar (:user-invalid).
+ */
+function Field({
+  id,
+  label,
+  type = "text",
+  required,
+  autoComplete,
+  value,
+  onChange,
+  textarea,
+}: {
+  id: string
+  label: string
+  type?: string
+  required?: boolean
+  autoComplete?: string
+  value: string
+  onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+  textarea?: boolean
+}) {
+  const base =
+    "peer w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 pb-3 pt-6 text-white outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-transparent focus:border-accent focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_rgba(212,165,116,0.15)] [&:user-invalid]:border-red-400/70"
+  const isDate = type === "date"
 
-  const handleFieldChange = (field: keyof ContactFormData) => (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setFormData(prev => ({ ...prev, [field]: e.target.value }))
-  }
+  return (
+    <div className="relative">
+      {textarea ? (
+        <textarea
+          id={id}
+          rows={4}
+          placeholder=" "
+          value={value}
+          onChange={onChange}
+          className={`${base} resize-none`}
+        />
+      ) : (
+        <input
+          id={id}
+          type={type}
+          placeholder=" "
+          required={required}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={onChange}
+          className={`${base} ${isDate ? "[color-scheme:dark]" : ""}`}
+        />
+      )}
+      <label
+        htmlFor={id}
+        className={`pointer-events-none absolute left-5 text-white/60 transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          isDate
+            ? "top-2 text-[11px] uppercase tracking-[0.14em] text-accent/90"
+            : "top-2 text-[11px] uppercase tracking-[0.14em] text-accent/90 peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-base peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-white/60 peer-focus:top-2 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.14em] peer-focus:text-accent/90"
+        }`}
+      >
+        {label}
+        {required && <span aria-hidden="true"> *</span>}
+      </label>
+    </div>
+  )
+}
+
+export function ContactSection() {
+  const { t: dict, c } = useI18n()
+  const t = dict.contact
+  const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_STATE)
+  const [sent, setSent] = useState(false)
+
+  const handleFieldChange =
+    (field: keyof ContactFormData) =>
+    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setFormData((prev) => ({ ...prev, [field]: e.target.value }))
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -46,138 +115,139 @@ export function ContactSection() {
     })
 
     const message = [
-      `Hola Fran! Me llamo ${formData.name}.`,
+      t.wa.hello(formData.name),
       "",
-      `Fecha de boda: ${formData.weddingDate}`,
-      `Email: ${formData.email}`,
+      `${t.wa.date}: ${formData.weddingDate}`,
+      formData.venue ? `${t.wa.venue}: ${formData.venue}` : null,
+      `${t.wa.email}: ${formData.email}`,
       "",
-      `Mensaje: ${formData.message}`,
-    ].join("\n")
+      formData.message ? `${t.wa.message}: ${formData.message}` : null,
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n")
 
-    // setTimeout garantiza que gtag escribe en dataLayer antes de que
-    // window.open interrumpa el hilo principal
+    setSent(true)
+    // Deja a gtag escribir en dataLayer antes de abrir la pestaña.
     setTimeout(() => window.open(getWhatsAppLink(message), "_blank"), 100)
   }
 
   const handleDirectWhatsApp = () => {
-    trackEvent("qualify_lead", {
-      method: "whatsapp_direct",
-    })
-
-    setTimeout(() => window.open(getWhatsAppLink(WHATSAPP_MESSAGES.general), "_blank"), 100)
+    trackEvent("qualify_lead", { method: "whatsapp_direct" })
+    setTimeout(() => window.open(getWhatsAppLink(c.whatsapp.general), "_blank"), 100)
   }
 
   return (
     <section
       id="contacto"
-      className="py-24 bg-gradient-to-b from-[#111827] to-gray-900"
-      aria-label="Formulario de contacto para reservar fecha de boda"
+      className="relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
+      aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/ContactPage"
     >
-      <div className="max-w-lg mx-auto px-6">
+      <div
+        className="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-accent/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
         <motion.header
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-8"
+          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+          className="lg:col-span-5"
         >
+          <p className="mb-5 text-xs uppercase tracking-[0.22em] text-accent">{t.eyebrow}</p>
           <h2
-            className="text-4xl md:text-5xl font-serif text-white mb-4"
+            className="mb-5 font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] text-balance text-white"
             itemProp="name"
           >
-            Reserva tu Fotógrafo de Bodas en Tarragona
+            {t.title}
           </h2>
-          <p className="text-white/70" itemProp="description">
-            Cuéntanos sobre tu boda y te contactaremos en menos de 24 horas.
-            Disponibilidad limitada para fechas 2026-2027.
+          <p className="max-w-[42ch] leading-relaxed text-white/70" itemProp="description">
+            {t.intro}
           </p>
+
+          <ul className="mt-10 space-y-5 text-white/85">
+            <li className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
+                <Phone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <a href={PHONE_LINK} className="transition-colors hover:text-accent">
+                {PHONE_DISPLAY}
+              </a>
+            </li>
+            <li className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <a href={`mailto:${EMAIL}`} className="break-all transition-colors hover:text-accent">
+                {EMAIL}
+              </a>
+            </li>
+            <li className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </span>
+              {t.where}
+            </li>
+            <li className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
+                <Clock className="h-5 w-5" aria-hidden="true" />
+              </span>
+              {t.response}
+            </li>
+          </ul>
         </motion.header>
 
-        <motion.form
+        <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          onSubmit={handleSubmit}
-          className="space-y-4"
-          aria-label="Formulario de contacto para fotógrafo de bodas"
+          transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
+          className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-md sm:p-8 lg:col-span-7"
         >
-          <div>
-            <label htmlFor="contact-name" className="sr-only">Tu nombre completo</label>
-            <input
-              id="contact-name"
-              type="text"
-              placeholder="Tu nombre"
-              required
-              autoComplete="name"
-              value={formData.name}
-              onChange={handleFieldChange("name")}
-              className={INPUT_CLASSES}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="contact-email" className="sr-only">Tu correo electrónico</label>
-            <input
-              id="contact-email"
-              type="email"
-              placeholder="Tu email"
-              required
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleFieldChange("email")}
-              className={INPUT_CLASSES}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="contact-date" className="sr-only">Fecha de tu boda</label>
-            <input
-              id="contact-date"
-              type="date"
-              placeholder="Fecha de tu boda"
-              required
-              value={formData.weddingDate}
-              onChange={handleFieldChange("weddingDate")}
-              className={`${INPUT_CLASSES} [color-scheme:dark]`}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="contact-message" className="sr-only">Cuéntanos sobre tu boda</label>
-            <textarea
-              id="contact-message"
-              placeholder="Cuéntanos sobre tu boda, lugar de celebración, número de invitados..."
-              rows={4}
-              value={formData.message}
-              onChange={handleFieldChange("message")}
-              className={`${INPUT_CLASSES} resize-none`}
-            />
-          </div>
-
-          <motion.button
-            type="submit"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full bg-accent text-[#1a365d] py-5 px-8 rounded-2xl text-xl font-semibold shadow-2xl hover:shadow-[0_25px_50px_-12px_rgba(212,165,116,0.4)] hover:bg-accent/90 uppercase tracking-wide mt-6 flex items-center justify-center gap-3 transition-all duration-300"
+          <form
+            onSubmit={handleSubmit}
+            className="grid gap-4 sm:grid-cols-2"
+            aria-label={t.formAria}
           >
-            <Send className="w-5 h-5" aria-hidden="true" />
-            Enviar WhatsApp
-          </motion.button>
-        </motion.form>
+            <Field id="contact-name" label={t.fields.name} required autoComplete="name" value={formData.name} onChange={handleFieldChange("name")} />
+            <Field id="contact-email" label={t.fields.email} type="email" required autoComplete="email" value={formData.email} onChange={handleFieldChange("email")} />
+            <Field id="contact-date" label={t.fields.date} type="date" required value={formData.weddingDate} onChange={handleFieldChange("weddingDate")} />
+            <Field id="contact-venue" label={t.fields.venue} value={formData.venue} onChange={handleFieldChange("venue")} />
+            <div className="sm:col-span-2">
+              <Field id="contact-message" label={t.fields.message} textarea value={formData.message} onChange={handleFieldChange("message")} />
+            </div>
 
-        <p className="mt-6 text-center text-white/50 text-sm">o también puedes</p>
+            <button
+              type="submit"
+              className="group relative mt-2 flex h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-accent px-8 text-base font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 sm:col-span-2"
+            >
+              <span
+                className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                aria-hidden="true"
+              />
+              <Send className="relative h-5 w-5 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-0.5" aria-hidden="true" />
+              <span className="relative">{sent ? t.sending : t.submit}</span>
+            </button>
+          </form>
 
-        <motion.button
-          onClick={handleDirectWhatsApp}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full bg-green-500 hover:bg-green-600 text-white py-5 px-8 rounded-2xl text-xl font-semibold shadow-2xl hover:shadow-[0_25px_50px_-12px_rgba(34,197,94,0.4)] uppercase tracking-wide mt-4 flex items-center justify-center gap-3 transition-all duration-300"
-          aria-label="Iniciar chat de WhatsApp directamente"
-        >
-          <MessageCircle className="w-5 h-5" aria-hidden="true" />
-          Chatear ahora
-        </motion.button>
+          <div className="mt-6 flex items-center gap-4 text-sm text-white/50">
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />{t.or}
+            <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDirectWhatsApp}
+            className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-accent/40 text-base font-semibold uppercase tracking-wide text-accent transition-colors duration-300 hover:border-accent hover:bg-accent/10"
+            aria-label={t.chatAria}
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            {t.chatNow}
+          </button>
+        </motion.div>
       </div>
     </section>
   )

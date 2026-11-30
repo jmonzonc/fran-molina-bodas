@@ -7,7 +7,7 @@ import { formatEUR } from "@/lib/format"
 export const WHATSAPP_NUMBER = "34638475783"
 export const PHONE_DISPLAY = "+34 638 475 783"
 export const PHONE_LINK = "tel:+34638475783"
-export const EMAIL = "francescmolinamarch@gmail.com"
+export const EMAIL = "franmomarchbodas@gmail.com"
 
 // ============================================================
 // REDES SOCIALES
@@ -34,7 +34,7 @@ export const BUSINESS_INFO = {
   shortName: "Fran Momarch",
   tagline: "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada",
   description:
-    "Fotografía y vídeo de bodas premium en Tarragona, Reus, Salou, Cambrils y toda la Costa Daurada. Reportajes de preboda, boda completa y postboda con estilo natural y elegante mediterráneo desde 2015.",
+    "Fotografía y vídeo de bodas premium en Tarragona, Reus, Salou, Cambrils y toda la Costa Daurada. Reportajes de preboda, boda completa y postboda con estilo natural y elegante mediterráneo desde 2018.",
   location: {
     city: "Tarragona",
     region: "Costa Daurada",
@@ -45,7 +45,7 @@ export const BUSINESS_INFO = {
     lng: 1.2445,
   },
   priceRange: "€€-€€€",
-  foundedYear: 2015,
+  foundedYear: 2018,
 } as const
 
 // ============================================================

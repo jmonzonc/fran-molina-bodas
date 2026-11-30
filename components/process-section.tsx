@@ -1,61 +1,37 @@
 "use client"
 
-import { motion, useReducedMotion } from "framer-motion"
+import { useRef, useState } from "react"
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion"
 
 import { Container, Section } from "@/components/ui/container"
+import { useI18n } from "@/components/i18n-provider"
 
-interface ProcessStep {
-  id: string
-  label: string
-  title: string
-  description: string
-  meta: string
-}
-
-const STEPS: ProcessStep[] = [
-  {
-    id: "reunion",
-    label: "01",
-    title: "Reunión",
-    description:
-      "Nos vemos (en persona o por vídeo) para entender vuestra boda: estilo, ritmo, personas importantes y qué queréis recordar dentro de veinte años.",
-    meta: "Sin compromiso · 45 min",
-  },
-  {
-    id: "preboda",
-    label: "02",
-    title: "Preboda",
-    description:
-      "Una sesión previa para que la cámara deje de existir. El día de la boda ya nos conocemos, y eso se nota en cada foto.",
-    meta: "Opcional · 2-3 h",
-  },
-  {
-    id: "boda",
-    label: "03",
-    title: "La boda",
-    description:
-      "Cobertura desde los preparativos hasta el baile. Documental, sin poses forzadas y sin interrumpir lo que está pasando.",
-    meta: "10 h o más",
-  },
-  {
-    id: "entrega",
-    label: "04",
-    title: "Entrega",
-    description:
-      "Avance en 48 h. Galería privada descargable en 4-6 semanas, con el vídeo editado cuando forma parte del pack contratado.",
-    meta: "4-6 semanas",
-  },
-]
+const STEP_IDS = ["reunion", "preboda", "boda", "entrega"] as const
 
 export function ProcessSection() {
+  const { t: dict } = useI18n()
+  const t = dict.process
+  const STEPS = t.steps.map((step, i) => ({
+    ...step,
+    id: STEP_IDS[i],
+    label: String(i + 1).padStart(2, "0"),
+  }))
   const reduceMotion = useReducedMotion()
+  const listRef = useRef<HTMLOListElement>(null)
+  const [reached, setReached] = useState(0)
+  // La línea dorada se llena al ritmo de la lectura de los pasos.
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 70%", "end 55%"],
+  })
+  const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 })
 
   return (
     <Section
       id="proceso"
       rhythm="loose"
       className="bg-gradient-to-b from-secondary/15 to-transparent"
-      aria-label="Proceso de trabajo de Fran Momarch"
+      aria-label={t.sectionAria}
     >
       <Container width="wide">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
@@ -63,31 +39,34 @@ export function ProcessSection() {
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
               <p className="text-accent text-xs uppercase tracking-[0.22em] mb-5">
-                Nuestro proceso
+                {t.eyebrow}
               </p>
               <h2 className="font-serif text-primary text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] text-balance mb-6">
-                ¿Cómo trabajamos?
+                {t.title}
               </h2>
               <p className="text-muted-foreground text-[clamp(1rem,1.1vw,1.125rem)] leading-relaxed max-w-[42ch]">
-                Un proceso emocional tanto como técnico. Todo empieza con una
-                reunión donde alineamos estilo, ritmo y el tipo de recuerdo que
-                queréis construir.
+                {t.intro}
               </p>
 
               <a
                 href="#contacto"
                 className="mt-10 inline-flex items-center gap-2 text-accent font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
               >
-                Reservar la primera reunión
+                {t.cta}
                 <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
 
           {/* Columna de pasos */}
-          <ol className="lg:col-span-7 lg:col-start-6 relative">
+          <ol ref={listRef} className="lg:col-span-7 lg:col-start-6 relative">
             <span
               className="absolute left-[27px] top-4 bottom-4 w-px bg-border hidden sm:block"
+              aria-hidden="true"
+            />
+            <motion.span
+              className="absolute left-[27px] top-4 bottom-4 hidden w-px origin-top bg-accent sm:block"
+              style={{ scaleY: reduceMotion ? 1 : fill }}
               aria-hidden="true"
             />
 
@@ -96,12 +75,13 @@ export function ProcessSection() {
                 key={step.id}
                 initial={reduceMotion ? false : { opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-15%" }}
-                transition={{ duration: 0.5, delay: index * 0.06 }}
-                className="relative flex gap-6 sm:gap-8 pb-12 last:pb-0"
+                viewport={{ once: true, margin: "0px 0px -40% 0px" }}
+                onViewportEnter={() => setReached((r) => Math.max(r, index + 1))}
+                transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+                className={`group relative flex gap-6 sm:gap-8 pb-12 last:pb-0 ${index < reached ? "is-reached" : ""}`}
               >
                 <span
-                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-background font-serif text-accent text-lg"
+                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-background font-serif text-accent text-lg transition-colors duration-500 group-[.is-reached]:border-accent group-[.is-reached]:bg-accent group-[.is-reached]:text-[#1a365d]"
                   aria-hidden="true"
                 >
                   {step.label}

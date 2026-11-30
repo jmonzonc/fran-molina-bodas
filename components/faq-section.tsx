@@ -1,5 +1,8 @@
-import { BUSINESS_INFO } from "@/lib/config"
-import { FAQS } from "@/lib/faqs"
+import { Plus } from "lucide-react"
+
+import type { Locale } from "@/lib/i18n/config"
+import { getDict } from "@/lib/i18n/dictionaries"
+import { getContent } from "@/lib/i18n/content"
 import { Container, Section } from "@/components/ui/container"
 
 /**
@@ -17,34 +20,35 @@ import { Container, Section } from "@/components/ui/container"
  *
  * El JSON-LD FAQPage vive en app/layout.tsx importando `faqPageSchema`.
  */
-export function FaqSection() {
+export function FaqSection({ lang }: { lang: Locale }) {
+  const t = getDict(lang).faq
+  const FAQS = getContent(lang).faqs
+
   return (
     <Section
       id="preguntas-frecuentes"
       rhythm="loose"
       className="bg-background"
-      aria-label="Preguntas frecuentes sobre fotografía de bodas"
+      aria-label={t.sectionAria}
     >
       <Container width="wide">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <header className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
               <p className="text-accent text-xs uppercase tracking-[0.22em] mb-5">
-                Dudas frecuentes
+                {t.eyebrow}
               </p>
               <h2 className="font-serif text-primary text-[clamp(1.875rem,4vw,3.25rem)] leading-[1.08] text-balance mb-6">
-                Preguntas Frecuentes
+                {t.title}
               </h2>
               <p className="text-muted-foreground leading-relaxed max-w-[42ch]">
-                Todo lo que necesitáis saber antes de reservar vuestro
-                fotógrafo y videógrafo de bodas en {BUSINESS_INFO.location.city}
-                .
+                {t.intro}
               </p>
               <a
                 href="#contacto"
                 className="mt-8 inline-flex items-center gap-2 text-accent font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
               >
-                ¿Falta la vuestra? Escribidnos
+                {t.missing}
                 <span aria-hidden="true">→</span>
               </a>
             </div>
@@ -56,18 +60,16 @@ export function FaqSection() {
                 key={faq.id}
                 id={faq.id}
                 name="faq"
-                className="group py-2"
+                className="faq group py-2"
               >
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left font-medium text-foreground transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
                   <h3 className="text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-snug">
                     {faq.question}
                   </h3>
-                  <span
-                    className="mt-1 shrink-0 text-xl leading-none text-accent transition-transform duration-300 group-open:rotate-45"
+                  <Plus
+                    className="mt-1 h-5 w-5 shrink-0 text-accent transition-transform duration-300 group-open:rotate-45"
                     aria-hidden="true"
-                  >
-                    +
-                  </span>
+                  />
                 </summary>
 
                 <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out">

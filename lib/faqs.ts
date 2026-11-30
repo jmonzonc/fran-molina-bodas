@@ -35,7 +35,7 @@ export const FAQS: Faq[] = [
   {
     id: "antelacion",
     question: "¿Con cuánta antelación debemos reservar?",
-    answer: `Recomendamos entre ${DELIVERABLES.bookingMonthsMin} y ${DELIVERABLES.bookingMonthsMax} meses, sobre todo para bodas de primavera (abril–junio) y otoño (septiembre–octubre), las temporadas más demandadas en ${city} y la ${region}. Para 2026 y 2027 la disponibilidad es muy limitada. La reserva se confirma con la firma del contrato y un depósito del ${DELIVERABLES.depositPercent} %.`,
+    answer: `Recomendamos entre ${DELIVERABLES.bookingMonthsMin} y ${DELIVERABLES.bookingMonthsMax} meses, sobre todo para bodas de primavera (abril–junio) y otoño (septiembre–octubre), las temporadas más demandadas en ${city} y la ${region}. Para 2027 y 2028 la disponibilidad es muy limitada. La reserva se confirma con la firma del contrato y un depósito del ${DELIVERABLES.depositPercent} %.`,
   },
   {
     id: "cobertura",
@@ -50,7 +50,7 @@ export const FAQS: Faq[] = [
   {
     id: "plazos",
     question: "¿Cuánto tardáis en entregar las fotos?",
-    answer: `Recibiréis un avance de 30–50 fotos en las primeras ${DELIVERABLES.previewHours} horas. El reportaje completo se entrega entre ${DELIVERABLES.galleryWeeksMin} y ${DELIVERABLES.galleryWeeksMax} semanas después de la boda, en galería online privada con descarga en alta resolución, en color y blanco y negro, sin coste adicional por compartirla.`,
+    answer: `Recibiréis una primera selección de 30–50 fotos en las primeras ${DELIVERABLES.previewHours} horas. El reportaje completo se entrega entre ${DELIVERABLES.galleryWeeksMin} y ${DELIVERABLES.galleryWeeksMax} semanas después de la boda, en galería online privada con descarga en alta resolución, en color y blanco y negro, sin coste adicional por compartirla.`,
   },
   {
     id: "same-day-edit",

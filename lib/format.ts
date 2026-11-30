@@ -31,3 +31,11 @@ export function schemaPrice(amount: number): string {
 export function formatEURProse(amount: number): string {
   return `${group(amount)} €`
 }
+
+/** Importe según idioma: "€1.200" (es, ca) o "€1,200" (en). */
+export function formatMoney(amount: number, lang: "es" | "ca" | "en" = "es"): string {
+  if (lang !== "en") return formatEUR(amount)
+  const sign = amount < 0 ? "-" : ""
+  const digits = Math.abs(Math.round(amount)).toString()
+  return `${sign}€${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`
+}

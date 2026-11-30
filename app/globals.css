@@ -190,3 +190,116 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   v2 — capa de interacción (mismo estilo, más pulido)
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --ease-out-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-cine: cubic-bezier(0.65, 0, 0.15, 1);
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Transición entre páginas: telón azul que sube y descubre la nueva */
+::view-transition-group(pagina) { animation-duration: 0.8s; }
+::view-transition-old(pagina) {
+  animation: vt-hundir 0.6s var(--ease-cine) both;
+}
+::view-transition-new(pagina) {
+  animation: vt-telon 0.85s var(--ease-cine) both;
+}
+@keyframes vt-hundir { to { opacity: 0.35; transform: translateY(-3%); } }
+@keyframes vt-telon {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+main { background: var(--background); }
+
+/* FAQ: apertura con altura real animada donde el navegador lo soporta */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details.faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.45s var(--ease-out-fuerte), content-visibility 0.45s allow-discrete;
+  }
+  details.faq[open]::details-content { height: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(pagina),
+  ::view-transition-new(pagina) { animation: none; }
+}
+
+/* ── Hero v2 ───────────────────────────────────────────────────── */
+@keyframes hv2-palabra { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes hv2-aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hv2-kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes hv2-bajar {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(200%); }
+}
+
+.hero-v2-word {
+  animation: hv2-palabra 1s var(--ease-cine) both;
+  animation-delay: calc(0.15s + var(--i) * 0.06s);
+}
+.hero-v2-fade {
+  animation: hv2-aparecer 0.9s var(--ease-out-fuerte) both;
+  animation-delay: var(--d, 0.6s);
+}
+.hero-v2-media img { animation: hv2-kenburns 2.4s var(--ease-out-fuerte) both; }
+.hero-v2-scroll { animation: hv2-bajar 2.2s var(--ease-cine) 2s infinite; }
+
+/* Salida ligada al scroll: el contenido sube y se desvanece, la imagen se
+   acerca. Solo donde existe animation-timeline; si no, el hero queda fijo. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-v2 { view-timeline-name: --hero; }
+    .hero-v2-content {
+      animation: hv2-salida linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 70%;
+    }
+    .hero-v2-media {
+      animation: hv2-acercar linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes hv2-salida { to { opacity: 0; transform: translateY(-12vh); } }
+@keyframes hv2-acercar { to { transform: scale(1.12) translateY(8vh); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-v2-word, .hero-v2-fade, .hero-v2-media img, .hero-v2-scroll { animation: none; }
+}
+
+/* Lightbox v2 */
+@keyframes lb-entrar { from { opacity: 0; } to { opacity: 1; } }
+.lightbox-v2[open] { animation: lb-entrar 0.35s var(--ease-out-fuerte); }
+
+/* Halo que sigue al puntero (tarjetas de servicio) */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(212 165 116 / 0.16), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-fuerte);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::before { opacity: 1; }
+}
+
+/* Superficies del navegador con la paleta de la marca */
+::selection { background: rgb(212 165 116 / 0.35); color: inherit; }
+:focus-visible { outline: 2px solid #d4a574; outline-offset: 3px; }

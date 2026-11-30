@@ -3,7 +3,8 @@
 import { motion } from "framer-motion"
 import { Camera, Check, Minus, Star, Video } from "lucide-react"
 
-import { PRICING_DATA, PACK_COMPLETO, getWhatsAppLink } from "@/lib/config"
+import { PRICING_DATA } from "@/lib/config"
+import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 
 /**
@@ -21,15 +22,21 @@ import { Container, Section } from "@/components/ui/container"
  *   bailan verticalmente al tener distinto número de dígitos.
  */
 
-const HIGHLIGHTED = new Set(["Boda Completa", PACK_COMPLETO.name])
+/** Filas destacadas: los dos paquetes (índices estables de PRICING_DATA). */
+const HIGHLIGHTED = new Set(
+  PRICING_DATA.flatMap((row, i) => (row.individualTotalLabel ? [i] : [])),
+)
 
 export function PricingSection() {
+  const { t: dict, c } = useI18n()
+  const t = dict.pricing
+
   return (
     <Section
       id="precios"
       rhythm="loose"
       className="bg-gradient-to-r from-primary/5 to-secondary/10"
-      aria-label="Precios de fotografía y vídeo de bodas en Tarragona"
+      aria-label={t.sectionAria}
     >
       <Container width="content">
         <motion.header
@@ -39,10 +46,10 @@ export function PricingSection() {
           className="mx-auto mb-10 max-w-[46ch] text-center sm:mb-12"
         >
           <h2 className="mb-3 font-serif text-[clamp(1.875rem,1.5rem+1.9vw,3.25rem)] leading-[1.08] text-balance text-primary sm:mb-4">
-            Vuestra boda, vuestro presupuesto
+            {t.title}
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Transparencia total en cada servicio. Combinadlos como prefiráis.
+            {t.intro}
           </p>
         </motion.header>
 
@@ -50,12 +57,12 @@ export function PricingSection() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-8 overflow-hidden rounded-3xl bg-card shadow-2xl"
+          className="overflow-hidden rounded-3xl bg-card shadow-2xl"
         >
           <div className="overflow-x-auto">
             <table
               className="w-full"
-              aria-label="Desglose de precios de todos los servicios"
+              aria-label={t.tableAria}
             >
               <thead className="bg-accent/10">
                 <tr>
@@ -63,39 +70,35 @@ export function PricingSection() {
                     className="px-4 py-4 text-left text-sm font-medium text-primary sm:px-6 sm:text-base"
                     scope="col"
                   >
-                    Servicio
+                    {t.colService}
                   </th>
                   <th
                     className="hidden px-6 py-4 text-center font-medium text-primary sm:table-cell"
                     scope="col"
                   >
-                    Fotografía
+                    {t.colPhoto}
                   </th>
                   <th
                     className="hidden px-6 py-4 text-center font-medium text-primary sm:table-cell"
                     scope="col"
                   >
-                    Vídeo
+                    {t.colVideo}
                   </th>
                   <th
                     className="px-4 py-4 text-right text-sm font-medium text-primary sm:px-6 sm:text-base"
                     scope="col"
                   >
-                    Desde
+                    {t.colFrom}
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {PRICING_DATA.map((row, index) => {
-                  const isHighlighted = HIGHLIGHTED.has(row.service)
+                {c.pricing.map((row, i) => {
+                  const isHighlighted = HIGHLIGHTED.has(i)
 
                   return (
-                    <motion.tr
+                    <tr
                       key={row.service}
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.06 }}
                       className={`border-b border-border transition-colors last:border-0 ${
                         isHighlighted
                           ? "bg-accent/5 hover:bg-accent/10"
@@ -126,7 +129,7 @@ export function PricingSection() {
                                     className="h-3 w-3"
                                     aria-hidden="true"
                                   />
-                                  Foto
+                                  {t.photo}
                                 </span>
                               )}
                               {row.video && (
@@ -135,7 +138,7 @@ export function PricingSection() {
                                     className="h-3 w-3"
                                     aria-hidden="true"
                                   />
-                                  Vídeo
+                                  {t.video}
                                 </span>
                               )}
                             </div>
@@ -151,12 +154,12 @@ export function PricingSection() {
                         {row.photography ? (
                           <Check
                             className="mx-auto h-5 w-5 text-emerald-600"
-                            aria-label="Incluido"
+                            aria-label={t.included}
                           />
                         ) : (
                           <Minus
                             className="mx-auto h-5 w-5 text-muted-foreground/40"
-                            aria-label="No incluido"
+                            aria-label={t.notIncluded}
                           />
                         )}
                       </td>
@@ -165,12 +168,12 @@ export function PricingSection() {
                         {row.video ? (
                           <Check
                             className="mx-auto h-5 w-5 text-emerald-600"
-                            aria-label="Incluido"
+                            aria-label={t.included}
                           />
                         ) : (
                           <Minus
                             className="mx-auto h-5 w-5 text-muted-foreground/40"
-                            aria-label="No incluido"
+                            aria-label={t.notIncluded}
                           />
                         )}
                       </td>
@@ -192,7 +195,7 @@ export function PricingSection() {
                           )}
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   )
                 })}
               </tbody>
@@ -201,50 +204,11 @@ export function PricingSection() {
 
           <div className="border-t border-border bg-muted/30 px-4 py-4 sm:px-6">
             <p className="text-center text-xs italic leading-relaxed text-muted-foreground sm:text-sm">
-              Precios orientativos, IVA no incluido. Personalizamos cada
-              propuesta según la ubicación y los detalles de vuestra boda.
+              {t.note}
             </p>
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #1a365d 0%, #0f2440 100%)",
-          }}
-          className="flex flex-col items-start justify-between gap-6 rounded-2xl p-6 md:flex-row md:items-center md:p-8"
-        >
-          <div className="w-full text-center md:w-auto md:text-left">
-            <p className="mb-2 text-xs font-medium uppercase tracking-[0.22em] text-accent sm:text-sm">
-              Mejor valor
-            </p>
-            <p className="font-serif text-lg leading-tight text-white sm:text-xl">
-              Pack Completo — Preboda + Boda + Same Day Edit + Postboda
-            </p>
-            <p className="tabular mt-2 text-xs text-white/70 sm:text-sm">
-              <span className="font-bold text-accent">
-                {PACK_COMPLETO.price}
-              </span>{" "}
-              en lugar de{" "}
-              <span className="line-through">
-                {PACK_COMPLETO.individualTotalLabel}
-              </span>{" "}
-              — ahorráis {PACK_COMPLETO.savingsLabel}
-            </p>
-          </div>
-
-          <a
-            href={getWhatsAppLink(PACK_COMPLETO.whatsappMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full shrink-0 rounded-xl bg-accent px-8 py-4 text-center text-sm font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-all duration-300 hover:bg-accent/90 md:w-auto"
-          >
-            Quiero el pack
-          </a>
-        </motion.div>
       </Container>
     </Section>
   )

@@ -10,8 +10,10 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { SERVICES, PACK_COMPLETO, getWhatsAppLink } from "@/lib/config"
+import { getWhatsAppLink } from "@/lib/config"
+import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
+import { Spotlight } from "@/components/spotlight"
 
 const SERVICE_ICONS: Record<string, LucideIcon> = {
   preboda: Camera,
@@ -30,12 +32,17 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
  *   bg-gradient-* falla en iOS Safari (fondo transparente → texto invisible).
  */
 export function ServicesSection() {
+  const { t: dict, c } = useI18n()
+  const t = dict.services
+  const PACK_COMPLETO = c.pack
+  const SERVICES = c.services
+
   return (
     <Section
       id="servicios"
       rhythm="loose"
       className="bg-gradient-to-b from-secondary/20 to-transparent"
-      aria-label="Servicios de fotografía y vídeo de bodas en Tarragona"
+      aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/Service"
     >
@@ -44,23 +51,22 @@ export function ServicesSection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mx-auto mb-12 max-w-[46ch] text-center sm:mb-16"
+          className="mx-auto mb-10 max-w-[46ch] text-center sm:mb-12"
         >
           <p className="mb-5 text-xs uppercase tracking-[0.22em] text-accent">
-            Servicios
+            {t.eyebrow}
           </p>
           <h2
             className="mb-4 font-serif text-[clamp(1.875rem,1.5rem+1.9vw,3.25rem)] leading-[1.08] text-balance text-primary"
             itemProp="name"
           >
-            Fotografía y vídeo de boda, a vuestra medida
+            {t.title}
           </h2>
           <p
             className="text-muted-foreground leading-relaxed"
             itemProp="description"
           >
-            Cada servicio está pensado para capturar la esencia de vuestro amor
-            con la elegancia mediterránea de la Costa Daurada.
+            {t.intro}
           </p>
         </motion.div>
 
@@ -69,22 +75,22 @@ export function ServicesSection() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative mb-12 sm:mb-16"
+          className="relative mb-10 sm:mb-12"
           itemScope
           itemType="https://schema.org/Offer"
         >
           <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2">
             <span className="whitespace-nowrap rounded-full bg-accent px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#1a365d] shadow-lg sm:px-6 sm:text-sm">
-              Más elegido
+              {t.mostChosen}
             </span>
           </div>
 
-          <div
+          <Spotlight
             style={{
               backgroundImage:
                 "linear-gradient(to bottom right, #1a365d 0%, #0f2440 100%)",
             }}
-            className="rounded-3xl border border-white/10 p-6 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] sm:p-8 md:p-12"
+            className="overflow-hidden rounded-3xl border border-white/10 p-6 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] transition-colors duration-500 hover:border-accent/40 sm:p-8 md:p-12"
           >
             <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
               <div>
@@ -127,8 +133,7 @@ export function ServicesSection() {
                   </div>
                   <meta itemProp="priceCurrency" content="EUR" />
                   <p className="mt-2 text-xs font-medium text-emerald-300 sm:text-sm">
-                    Ahorro de {PACK_COMPLETO.savingsLabel} respecto a
-                    contratarlo por separado
+                    {t.savingsVsSeparate(PACK_COMPLETO.savingsLabel)}
                   </p>
                 </div>
 
@@ -137,15 +142,15 @@ export function ServicesSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full rounded-xl bg-accent px-8 py-4 text-center text-sm font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-all duration-300 hover:bg-accent/90 hover:shadow-2xl sm:px-10 sm:text-base md:inline-block md:w-auto"
-                  aria-label="Reservar Pack Completo por WhatsApp"
+                  aria-label={t.bookAria(PACK_COMPLETO.name)}
                 >
-                  Reservar Pack Completo
+                  {t.bookPack}
                 </a>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6">
                 <p className="mb-4 text-xs font-medium uppercase tracking-wider text-white sm:text-sm">
-                  El pack incluye
+                  {t.packIncludes}
                 </p>
                 <ul className="space-y-3">
                   {PACK_COMPLETO.features.map((item, i) => (
@@ -163,20 +168,20 @@ export function ServicesSection() {
                 </ul>
               </div>
             </div>
-          </div>
+          </Spotlight>
         </motion.article>
 
         {/* ─── SEPARADOR ─── */}
         <div className="mb-10 flex items-center gap-6 sm:mb-12">
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
           <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            O elegid servicios individuales
+            {t.orIndividual}
           </p>
           <span className="h-px flex-1 bg-border" aria-hidden="true" />
         </div>
 
         {/* ─── SERVICIOS INDIVIDUALES ─── */}
-        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:gap-6 md:grid-cols-[1fr_1.45fr_1fr] lg:gap-8">
           {SERVICES.map((service, index) => {
             const Icon = SERVICE_ICONS[service.id] || Camera
 
@@ -186,14 +191,18 @@ export function ServicesSection() {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.12 }}
-                whileHover={{ y: -8 }}
-                className="flex w-full flex-col rounded-3xl border border-border/50 bg-card/80 p-6 shadow-2xl backdrop-blur-sm transition-all duration-500 hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.2)] sm:p-8 md:p-9"
+                transition={{ delay: index * 0.08, duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+                className="spotlight group flex w-full flex-col rounded-3xl border border-border/50 bg-card/80 p-6 shadow-xl backdrop-blur-sm transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1.5 hover:border-accent/40 hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.2)] sm:p-8 md:p-9"
+                onPointerMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`)
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`)
+                }}
                 itemScope
                 itemType="https://schema.org/Offer"
               >
                 <div className="mb-5 flex justify-center sm:mb-6">
-                  <div className="rounded-2xl bg-accent/10 p-4">
+                  <div className="rounded-2xl bg-accent/10 p-4 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-rotate-6 group-hover:scale-110">
                     <Icon
                       className="h-10 w-10 text-accent sm:h-12 sm:w-12"
                       strokeWidth={1.5}
@@ -216,16 +225,11 @@ export function ServicesSection() {
 
                 <ul
                   className="mb-6 flex-grow space-y-2.5 text-sm leading-relaxed text-card-foreground/80 sm:mb-8 sm:space-y-3 sm:text-base"
-                  aria-label={`Características de ${service.name}`}
+                  aria-label={t.featuresAria(service.name)}
                 >
                   {service.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span
-                        className="mt-1 shrink-0 text-accent"
-                        aria-hidden="true"
-                      >
-                        •
-                      </span>
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -238,7 +242,7 @@ export function ServicesSection() {
                         className="text-xl font-bold text-accent sm:text-2xl"
                         itemProp="price"
                       >
-                        Desde {service.price}
+                        {t.from} {service.price}
                       </span>
                       {service.individualTotalLabel && (
                         <span className="text-sm text-muted-foreground/60 line-through">
@@ -249,7 +253,7 @@ export function ServicesSection() {
                     <meta itemProp="priceCurrency" content="EUR" />
                     {service.savingsLabel && (
                       <p className="mt-1.5 text-xs font-medium text-emerald-700">
-                        Ahorro de {service.savingsLabel}
+                        {t.saving(service.savingsLabel)}
                       </p>
                     )}
                   </div>
@@ -259,9 +263,9 @@ export function ServicesSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block w-full rounded-xl border-2 border-accent/30 bg-accent/10 px-6 py-3.5 text-center text-sm font-semibold text-accent transition-all duration-300 hover:bg-accent hover:text-[#1a365d] sm:px-8 sm:py-4 sm:text-base"
-                    aria-label={`Reservar ${service.name} por WhatsApp`}
+                    aria-label={t.bookAria(service.name)}
                   >
-                    Reservar
+                    {t.book}
                   </a>
                 </div>
               </motion.article>

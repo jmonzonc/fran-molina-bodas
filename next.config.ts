@@ -17,11 +17,16 @@ import type { NextConfig } from "next"
  *      doble encoding (%2520) en cada URL.
  */
 const nextConfig: NextConfig = {
+  experimental: {
+    viewTransition: true,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     // Recortado a los breakpoints reales del sitio: cada valor extra
     // multiplica las variantes generadas y facturadas.
-    deviceSizes: [640, 828, 1080, 1280, 1600, 1920],
+    deviceSizes: [640, 828, 1080, 1280, 1600, 1920, 2560],
+    // Next 16 solo sirve las calidades listadas (por defecto [75]).
+    qualities: [75, 85, 90],
     imageSizes: [256, 384, 512],
     minimumCacheTTL: 31536000,
     remotePatterns: [

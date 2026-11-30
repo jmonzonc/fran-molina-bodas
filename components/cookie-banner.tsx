@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useI18n } from "@/components/i18n-provider"
 import { X } from "lucide-react"
 import {
   ALL_ACCEPTED,
@@ -110,15 +111,16 @@ function BannerView({
   onRejectAll: () => void
   onCustomize: () => void
 }) {
+  const t = useI18n().t.cookies
   return (
     <div className="p-6 md:p-8">
       <h2 id="cookie-banner-title" className="font-serif text-xl md:text-2xl text-neutral-900 mb-3">
-        Tu privacidad importa
+        {t.title}
       </h2>
       <p className="text-sm md:text-base text-neutral-600 leading-relaxed mb-6">
-        Usamos cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico y, si lo aceptas, mostrarte contenido personalizado. Más info en nuestra{" "}
+        {t.body}{" "}
         <Link href="/cookies" className="text-[#1a365d] underline underline-offset-2 hover:text-[#0f2440]">
-          Política de Cookies
+          {t.policy}
         </Link>.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
@@ -127,21 +129,21 @@ function BannerView({
           onClick={onCustomize}
           className="px-5 py-2.5 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-100 transition-colors order-3 sm:order-1"
         >
-          Personalizar
+          {t.customize}
         </button>
         <button
           type="button"
           onClick={onRejectAll}
           className="px-5 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors order-2"
         >
-          Rechazar todas
+          {t.rejectAll}
         </button>
         <button
           type="button"
           onClick={onAcceptAll}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors order-1 sm:order-3"
         >
-          Aceptar todas
+          {t.acceptAll}
         </button>
       </div>
     </div>
@@ -163,16 +165,17 @@ function PreferencesView({
   onSave: () => void
   onClose: () => void
 }) {
+  const t = useI18n().t.cookies
   return (
     <div className="p-6 md:p-8 max-h-[90vh] overflow-y-auto">
       <div className="flex items-start justify-between mb-6">
         <h2 id="cookie-banner-title" className="font-serif text-2xl text-neutral-900">
-          Preferencias de cookies
+          {t.prefsTitle}
         </h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={t.close}
           className="p-1 rounded-full hover:bg-neutral-100 transition-colors"
         >
           <X className="w-5 h-5 text-neutral-600" />
@@ -180,25 +183,25 @@ function PreferencesView({
       </div>
 
       <p className="text-sm text-neutral-600 leading-relaxed mb-6">
-        Activa o desactiva cada categoría según tus preferencias. Las cookies técnicas son necesarias para el funcionamiento del sitio.
+        {t.prefsIntro}
       </p>
 
       <div className="space-y-3 mb-8">
         <CategoryRow
-          title="Técnicas (necesarias)"
-          description="Imprescindibles para la navegación, formularios y seguridad. Siempre activas."
+          title={t.necessary[0]}
+          description={t.necessary[1]}
           checked
           disabled
         />
         <CategoryRow
-          title="Analíticas"
-          description="Nos permiten medir visitas y entender cómo se usa la web (Google Analytics)."
+          title={t.analytics[0]}
+          description={t.analytics[1]}
           checked={prefs.analytics}
           onChange={(v) => setPrefs({ ...prefs, analytics: v })}
         />
         <CategoryRow
-          title="Marketing"
-          description="Se usan para mostrar anuncios relevantes y medir campañas."
+          title={t.marketing[0]}
+          description={t.marketing[1]}
           checked={prefs.marketing}
           onChange={(v) => setPrefs({ ...prefs, marketing: v })}
         />
@@ -211,14 +214,14 @@ function PreferencesView({
             onClick={onRejectAll}
             className="px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
           >
-            Rechazar todas
+            {t.rejectAll}
           </button>
           <button
             type="button"
             onClick={onAcceptAll}
             className="px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
           >
-            Aceptar todas
+            {t.acceptAll}
           </button>
         </div>
         <button
@@ -226,7 +229,7 @@ function PreferencesView({
           onClick={onSave}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors"
         >
-          Guardar preferencias
+          {t.save}
         </button>
       </div>
     </div>

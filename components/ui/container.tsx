@@ -62,8 +62,8 @@ type SectionRhythm = "tight" | "default" | "loose"
 
 const RHYTHM: Record<SectionRhythm, string> = {
   tight: "py-[clamp(2.5rem,5vw,4rem)]",
-  default: "py-[clamp(4rem,8vw,7rem)]",
-  loose: "py-[clamp(5rem,11vw,10rem)]",
+  default: "py-[clamp(3.25rem,6vw,5.5rem)]",
+  loose: "py-[clamp(3.75rem,7vw,6.5rem)]",
 }
 
 interface SectionProps extends ComponentProps<"section"> {

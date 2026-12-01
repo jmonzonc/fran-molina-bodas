@@ -150,7 +150,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 {d.eyebrow}
               </p>
-              <h1 className="mb-5 font-serif text-[clamp(2.4rem,1.5rem+3.6vw,4.75rem)] leading-[1.04] text-balance text-white">
+              <h1 className="hero-words mb-5 font-serif text-[clamp(2.4rem,1.5rem+3.6vw,4.75rem)] leading-[1.04] text-balance text-white">
                 {d.h1.split(" ").map((word, i, all) => (
                   <Fragment key={i}>
                     <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">

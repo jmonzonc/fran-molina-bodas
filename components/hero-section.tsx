@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { BUSINESS_INFO } from "@/lib/config"
 import type { Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
@@ -57,16 +58,18 @@ export function HeroSection({ lang }: { lang: Locale }) {
           </p>
 
           <h1
-            className="mb-6 font-serif text-[clamp(2.1rem,1.2rem+4.2vw,5.25rem)] leading-[1.05] text-balance text-white sm:mb-7"
+            className="hero-words mb-6 font-serif text-[clamp(2.1rem,1.2rem+4.2vw,5.25rem)] leading-[1.05] text-balance text-white sm:mb-7"
             itemProp="headline"
           >
             {words.map((word, i) => (
-              <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-                <span className="hero-v2-word inline-block" style={{ ["--i" as string]: i }}>
-                  {word}
+              <Fragment key={i}>
+                <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                  <span className="hero-v2-word inline-block" style={{ ["--i" as string]: i }}>
+                    {word}
+                  </span>
                 </span>
-                {i < words.length - 1 && " "}
-              </span>
+                {i < words.length - 1 && " "}
+              </Fragment>
             ))}
           </h1>
 

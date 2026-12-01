@@ -255,6 +255,15 @@ main { background: var(--background); }
 .hero-v2-media img { animation: hv2-kenburns 2.4s var(--ease-out-fuerte) both; }
 .hero-v2-scroll { animation: hv2-bajar 2.2s var(--ease-cine) 2s infinite; }
 
+/* Móvil: el titular se pinta como texto normal (sin máscaras por palabra).
+   Safari parte mal las líneas cuando cada palabra es un inline-block con
+   text-wrap: balance; en pantallas estrechas el titular entra con un fundido. */
+@media (max-width: 639px) {
+  .hero-words > span,
+  .hero-words .hero-v2-word { display: inline; overflow: visible; padding: 0; animation: none; }
+  .hero-words { animation: hv2-aparecer 0.9s var(--ease-out-fuerte) 0.15s both; }
+}
+
 /* Salida ligada al scroll: el contenido sube y se desvanece, la imagen se
    acerca. Solo donde existe animation-timeline; si no, el hero queda fijo. */
 @supports (animation-timeline: scroll()) {
@@ -276,7 +285,7 @@ main { background: var(--background); }
 @keyframes hv2-acercar { to { transform: scale(1.12) translateY(8vh); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-v2-word, .hero-v2-fade, .hero-v2-media img, .hero-v2-scroll { animation: none; }
+  .hero-v2-word, .hero-v2-fade, .hero-v2-media img, .hero-v2-scroll, .hero-words { animation: none; }
 }
 
 /* Lightbox v2 */

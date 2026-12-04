@@ -36,7 +36,7 @@ function SocialIcon({ href, label, icon: Icon }: SocialLink) {
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
-  const { t: dict } = useI18n()
+  const { t: dict, lang } = useI18n()
   const t = dict.footer
   const SOCIAL_CONFIG: SocialLink[] = [
     { href: SOCIAL_LINKS.instagram, label: t.instagram, icon: Instagram },
@@ -105,7 +105,13 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/50 text-sm">
-          <p>© {currentYear} {BUSINESS_INFO.name}. {t.rights}</p>
+          <div className="flex flex-col items-center md:items-start gap-1">
+            <p>© {currentYear} {BUSINESS_INFO.name}. {t.rights}</p>
+            <p className="text-white/35 text-xs">
+              {lang === "en" ? "Web design" : lang === "ca" ? "Disseny web" : "Diseño web"}:{" "}
+              <a href="https://www.undalab.es" target="_blank" rel="noopener" className="text-white/60 hover:text-accent transition-colors">Unda Lab</a>
+            </p>
+          </div>
           <nav aria-label={t.legalAria} className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             {t.legalNote && <span className="text-white/35">{t.legalNote}:</span>}
             {LEGAL_LINKS.map((link) => (

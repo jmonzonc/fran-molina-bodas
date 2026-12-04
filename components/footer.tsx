@@ -109,7 +109,7 @@ export function Footer() {
             <p>© {currentYear} {BUSINESS_INFO.name}. {t.rights}</p>
             <p className="text-white/35 text-xs">
               {lang === "en" ? "Web design" : lang === "ca" ? "Disseny web" : "Diseño web"}:{" "}
-              <a href="https://www.undalab.es" target="_blank" rel="noopener" className="text-white/60 hover:text-accent transition-colors">Unda Lab</a>
+              <a href="https://www.undalab.es" target="_blank" rel="noopener" className="text-white/60 hover:text-accent transition-colors">undalab</a>
             </p>
           </div>
           <nav aria-label={t.legalAria} className="flex flex-wrap items-center justify-center gap-4 md:gap-6">

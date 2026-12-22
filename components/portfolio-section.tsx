@@ -6,7 +6,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-m
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
 
 import { useI18n } from "@/components/i18n-provider"
-import { PORTFOLIO_ITEMS, type PortfolioItem } from "@/lib/portfolio-data"
+import { PORTFOLIO_ITEMS, type GalleryItem } from "@/lib/portfolio-data"
 
 const CATEGORIES = ["Todas", "Preboda", "Boda", "Postboda"] as const
 type FilterCategory = (typeof CATEGORIES)[number]
@@ -35,13 +35,12 @@ function PortfolioCard({
   index,
   onOpen,
 }: {
-  item: PortfolioItem
+  item: GalleryItem
   index: number
   onOpen: () => void
 }) {
   const reduce = useReducedMotion()
-  const { t, c } = useI18n()
-  const text = c.portfolio[item.id]
+  const { t } = useI18n()
   const span = LAYOUT[index % LAYOUT.length]
 
   return (
@@ -59,11 +58,11 @@ function PortfolioCard({
         type="button"
         onClick={onOpen}
         className="absolute inset-0 block h-full w-full cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/60"
-        aria-label={`${t.portfolio.enlarge}: ${text.alt}`}
+        aria-label={`${t.portfolio.enlarge}: ${item.alt}`}
       >
         <Image
           src={item.image}
-          alt={text.alt}
+          alt={item.alt}
           fill
           quality={85}
           className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06]"
@@ -80,11 +79,13 @@ function PortfolioCard({
               {t.portfolio.filters[item.category]}
             </span>
             <span className="mt-1 block font-serif text-lg leading-snug text-white sm:text-xl" itemProp="name">
-              {text.place}
+              {item.place}
             </span>
-            <span className="mt-0.5 block text-sm text-white/70" itemProp="description">
-              {text.description}
-            </span>
+            {item.description && (
+              <span className="mt-0.5 block text-sm text-white/70" itemProp="description">
+                {item.description}
+              </span>
+            )}
           </span>
           <span
             className="flex h-10 w-10 shrink-0 scale-75 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
@@ -104,7 +105,7 @@ function Lightbox({
   onClose,
   onMove,
 }: {
-  items: PortfolioItem[]
+  items: GalleryItem[]
   index: number | null
   onClose: () => void
   onMove: (delta: number) => void
@@ -112,7 +113,7 @@ function Lightbox({
   const ref = useRef<HTMLDialogElement>(null)
   const startX = useRef<number | null>(null)
   const [direction, setDirection] = useState(0)
-  const { t, c } = useI18n()
+  const { t } = useI18n()
 
   useEffect(() => {
     const dialog = ref.current
@@ -140,7 +141,6 @@ function Lightbox({
   }, [index, go])
 
   const item = index !== null ? items[index] : null
-  const text = item ? c.portfolio[item.id] : null
 
   return (
     <dialog
@@ -188,7 +188,7 @@ function Lightbox({
                 <div className="relative h-full w-full">
                   <Image
                     src={item.image}
-                    alt={text?.alt ?? ""}
+                    alt={item.alt}
                     fill
                     quality={90}
                     sizes="100vw"
@@ -220,7 +220,7 @@ function Lightbox({
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#d4a574]">
               {t.portfolio.filters[item.category]}
             </p>
-            <p className="mt-1 font-serif text-lg">{text?.place}</p>
+            <p className="mt-1 font-serif text-lg">{item.place}</p>
           </div>
         </div>
       )}
@@ -228,16 +228,24 @@ function Lightbox({
   )
 }
 
-export function PortfolioSection() {
+export function PortfolioSection({ published = [] }: { published?: GalleryItem[] }) {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("Todas")
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
-  const { t } = useI18n()
+  const { t, c } = useI18n()
 
-  const filteredItems = useMemo(() => {
-    if (activeFilter === "Todas") return PORTFOLIO_ITEMS
-    return PORTFOLIO_ITEMS.filter((item) => item.category === activeFilter)
-  }, [activeFilter])
+  const items = useMemo<GalleryItem[]>(
+    () => [
+      ...published,
+      ...PORTFOLIO_ITEMS.map(({ id, category, image }) => ({ id, category, image, ...c.portfolio[id] })),
+    ],
+    [published, c],
+  )
+
+  const filteredItems = useMemo(
+    () => (activeFilter === "Todas" ? items : items.filter((item) => item.category === activeFilter)),
+    [activeFilter, items],
+  )
 
   const visibleItems = expanded ? filteredItems : filteredItems.slice(0, INITIAL_VISIBLE)
   const hidden = filteredItems.length - visibleItems.length

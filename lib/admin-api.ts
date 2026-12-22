@@ -1,0 +1,19 @@
+/** Llamada JSON del panel: convierte cualquier respuesta fallida en un Error legible. */
+export async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init).catch(() => {
+    throw new Error("No hay conexión. Inténtalo de nuevo.")
+  })
+  const body = await response.json().catch(() => null)
+  if (response.status === 401 && url !== "/api/auth") {
+    throw new Error("La sesión ha caducado. Recarga la página y vuelve a entrar.")
+  }
+  if (!response.ok) throw new Error(body?.error ?? `Error ${response.status}. Inténtalo de nuevo.`)
+  return body as T
+}
+
+export const postJson = <T>(url: string, body: unknown) =>
+  api<T>(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  })

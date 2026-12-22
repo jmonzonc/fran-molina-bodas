@@ -5,11 +5,12 @@ import Link from "next/link"
 import { Check, MapPin, Plus } from "lucide-react"
 
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
-import type { LocationData } from "@/lib/locations"
+import type { LocationData, LocationKey } from "@/lib/locations"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-registry"
 import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
 import { portfolioById } from "@/lib/portfolio-data"
 import { schemaPrice } from "@/lib/format"
+import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
 import { Container, Section } from "@/components/ui/container"
 import { RevealImage } from "@/components/servicios/reveal-image"
 import { Spotlight } from "@/components/spotlight"
@@ -33,10 +34,17 @@ const UI: Record<Locale, {
   en: { cta: "Check availability", allPortfolio: "See the full portfolio", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home" },
 }
 
-const abs = (src: string) => (src.startsWith("/") ? `${SITE_URL}${src}` : src)
+/** 1200×630 en public/: WhatsApp e Instagram descartan originales de varios MB. */
+const OG_IMAGE: Record<LocationKey, string> = {
+  tarragona: "/og-fotografo-bodas-tarragona.jpg",
+  barcelona: "/og-fotografo-bodas-barcelona.jpg",
+  girona: "/og-fotografo-bodas-girona.jpg",
+  videoTarragona: "/og-video-boda-tarragona.jpg",
+}
 
 export function locationMetadata(d: LocationData): Metadata {
   const url = `${SITE_URL}/${d.slug}`
+  const image = `${SITE_URL}${OG_IMAGE[d.key]}`
   return {
     title: { absolute: d.metaTitle },
     description: d.metaDescription,
@@ -56,8 +64,9 @@ export function locationMetadata(d: LocationData): Metadata {
       type: "website",
       locale: OG_LOCALE[d.lang],
       siteName: BUSINESS_INFO.name,
-      images: [{ url: abs(d.heroImage), alt: d.heroAlt }],
+      images: [{ url: image, width: 1200, height: 630, alt: d.h1 }],
     },
+    twitter: { card: "summary_large_image", title: d.metaTitle, description: d.ogDescription, images: [image] },
   }
 }
 
@@ -80,15 +89,10 @@ function schemas(d: LocationData) {
         price: schemaPrice(Number(o.price.replace(/\D/g, ""))),
       })),
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: d.faqs.map((f) => ({
-        "@type": "Question",
-        name: f.question,
-        acceptedAnswer: { "@type": "Answer", text: f.answer },
-      })),
-    },
+    faqSchema(d.faqs, d.lang),
+    ...(d.videos ?? []).map((v) =>
+      youtubeVideoSchema({ videoId: v.videoId, name: v.title, description: v.caption }),
+    ),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -102,7 +106,7 @@ function schemas(d: LocationData) {
 
 function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent"}`}>
+    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
       <span className="h-px w-8 bg-current opacity-50" aria-hidden="true" />
       {children}
     </p>
@@ -218,7 +222,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 <H2>{d.portfolioTitle}</H2>
                 <Link
                   href={homeAnchor(d.lang, "portfolio")}
-                  className="mb-5 text-sm font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                  className="mb-5 text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
                 >
                   {ui.allPortfolio}
                 </Link>
@@ -272,7 +276,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t pt-5 ${o.featured ? "border-white/10" : "border-border"}`}>
                     <p className="tabular">
                       <span className={`block text-xs uppercase tracking-[0.18em] ${o.featured ? "text-white/50" : "text-muted-foreground"}`}>{ui.from}</span>
-                      <span className="font-serif text-3xl text-[#d4a574]">{o.price}</span>
+                      <span className={`font-serif text-3xl ${o.featured ? "text-[#d4a574]" : "text-accent-ink"}`}>{o.price}</span>
                     </p>
                     <a
                       href={getWhatsAppLink(o.message)}
@@ -281,7 +285,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                       className={`rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
                         o.featured
                           ? "bg-[#d4a574] text-[#1a365d] hover:bg-[#e0b78c]"
-                          : "border border-accent/40 text-accent hover:bg-accent hover:text-[#1a365d]"
+                          : "border border-accent/40 text-accent-ink hover:bg-accent hover:text-[#1a365d]"
                       }`}
                     >
                       {ui.ask}
@@ -293,7 +297,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
             <p className="mt-8 text-center">
               <Link
                 href={ROUTES[d.lang].services}
-                className="text-sm font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                className="text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
               >
                 {ui.allServices}
               </Link>
@@ -331,7 +335,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   <H2>{ui.faqTitle}</H2>
                   <a
                     href="#contacto"
-                    className="inline-flex items-center gap-2 font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                    className="inline-flex items-center gap-2 font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
                   >
                     {ui.faqMore}
                   </a>

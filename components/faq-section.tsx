@@ -18,7 +18,7 @@ import { Container, Section } from "@/components/ui/container"
  * 4. Layout en dos columnas: recupera el ancho muerto de max-w-3xl.
  * 5. Textos y precios interpolados desde lib/faqs.ts (fuente única).
  *
- * El JSON-LD FAQPage vive en app/layout.tsx importando `faqPageSchema`.
+ * El JSON-LD FAQPage lo emite cada página que pinta la sección (lib/schema.ts).
  */
 export function FaqSection({ lang }: { lang: Locale }) {
   const t = getDict(lang).faq
@@ -35,7 +35,7 @@ export function FaqSection({ lang }: { lang: Locale }) {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <header className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
-              <p className="text-accent text-xs uppercase tracking-[0.22em] mb-5">
+              <p className="text-accent-ink text-xs uppercase tracking-[0.22em] mb-5">
                 {t.eyebrow}
               </p>
               <h2 className="font-serif text-primary text-[clamp(1.875rem,4vw,3.25rem)] leading-[1.08] text-balance mb-6">
@@ -46,7 +46,7 @@ export function FaqSection({ lang }: { lang: Locale }) {
               </p>
               <a
                 href="#contacto"
-                className="mt-8 inline-flex items-center gap-2 text-accent font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
+                className="mt-8 inline-flex items-center gap-2 text-accent-ink font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
               >
                 {t.missing}
                 <span aria-hidden="true">→</span>

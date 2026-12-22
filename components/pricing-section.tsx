@@ -116,7 +116,7 @@ export function PricingSection() {
                           <div className="min-w-0">
                             <span
                               className={`text-sm font-medium sm:text-base ${
-                                isHighlighted ? "text-accent" : "text-foreground"
+                                isHighlighted ? "text-accent-ink" : "text-foreground"
                               }`}
                             >
                               {row.service}
@@ -180,7 +180,7 @@ export function PricingSection() {
 
                       <td className="tabular whitespace-nowrap px-4 py-4 text-right align-top sm:px-6">
                         <div className="flex flex-col items-end">
-                          <span className="text-sm font-semibold text-accent sm:text-base">
+                          <span className="text-sm font-semibold text-accent-ink sm:text-base">
                             {row.price}
                           </span>
                           {row.individualTotalLabel && (

@@ -12,7 +12,7 @@ import { formatEURProse } from "@/lib/format"
  *
  * Consumida por:
  *   - components/faq-section.tsx  (HTML visible)
- *   - app/layout.tsx              (JSON-LD FAQPage)
+ *   - lib/schema.ts               (JSON-LD FAQPage)
  *
  * Antes ambos mantenían copias divergentes: la sección decía "más de 400
  * fotos" y config.ts "900+". Con precios y cifras interpolados desde
@@ -58,17 +58,3 @@ export const FAQS: Faq[] = [
     answer: `Es un vídeo cinematográfico que editamos el mismo día de la boda para proyectarlo durante el banquete. Recoge los mejores momentos de los preparativos y la ceremonia en un montaje de ${DELIVERABLES.highlightMinutesMin}–${DELIVERABLES.highlightMinutesMax} minutos. Está disponible como servicio individual por ${formatEURProse(PRICE_LIST.sameDayEdit)} o incluido en el Pack Completo.`,
   },
 ]
-
-/** JSON-LD FAQPage — usar en app/layout.tsx, nunca duplicar el texto */
-export const faqPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
-  })),
-}

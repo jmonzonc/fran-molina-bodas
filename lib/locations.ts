@@ -150,7 +150,7 @@ const tarragona: LocationData = {
   offersIntro: "Tarragona, Reus, Salou, Cambrils, Valls y toda la Costa Daurada sin coste de desplazamiento.",
   offers: photoOffers("Tarragona", {
     preboda: "Sesión de pareja de 2-3 horas en el Anfiteatro Romano, el Bosque de la Marquesa, viñedos del Priorat o la playa Larga.",
-    boda: `Día completo (${DELIVERABLES.coverageHours} h o más) en Mas Rodó, Cal Blay, el Fortí del Rourell o cualquier venue de la Costa Daurada. Foto y vídeo, ${DELIVERABLES.photosWedding}+ fotos editadas y highlight.`,
+    boda: `Día completo (${DELIVERABLES.coverageHours} h o más) en el Fortí del Rourell, masías del Camp de Tarragona o cualquier venue de la Costa Daurada. Foto y vídeo, ${DELIVERABLES.photosWedding}+ fotos editadas y highlight.`,
     postboda: "Sesión sin prisas en la playa Larga, el Balcó del Mediterrani o las calas de l'Ametlla de Mar.",
   }),
   areasTitle: "Dónde trabajo en la provincia",
@@ -161,7 +161,7 @@ const tarragona: LocationData = {
     {
       question: "¿Qué venues de boda conocéis en Tarragona?",
       answer:
-        "Masías como Mas Rodó, Mas Calvó o Cal Blay, fincas frente al mar como el Fortí del Rourell, espacios con historia como la Catedral o el Circ Romà, y bodegas del Priorat. Os asesoro sobre la mejor hora y los mejores rincones de cada uno.",
+        "El Fortí del Rourell, en el Alt Camp, masías como Mas Calvó, espacios con historia como la Catedral o el Circ Romà, y bodegas del Priorat. Os asesoro sobre la mejor hora y los mejores rincones de cada uno.",
     },
     {
       question: "¿Hacen falta permisos para hacer fotos en Tarragona?",
@@ -176,7 +176,7 @@ const tarragona: LocationData = {
     {
       question: "¿Cuál es la mejor hora de luz en Tarragona?",
       answer:
-        "En verano, entre las 19:30 y las 21:00; en primavera y otoño, entre las 17:30 y las 19:00. Para el mar, el atardecer desde el Balcó del Mediterrani o la playa Larga. En masías con arboleda, como Mas Rodó, la luz filtrada del mediodía también funciona.",
+        "En verano, entre las 19:30 y las 21:00; en primavera y otoño, entre las 17:30 y las 19:00. Para el mar, el atardecer desde el Balcó del Mediterrani o la playa Larga. En masías con arboleda, la luz filtrada del mediodía también funciona.",
     },
     deliveryFaq,
     bookingFaq,
@@ -211,7 +211,7 @@ const barcelona: LocationData = {
     "Foto y vídeo con un solo equipo, desde los preparativos hasta el último baile.",
   ],
   introImage: { src: img(7).image, alt: img(7).alt },
-  portfolioTitle: "Bodas en Barcelona",
+  portfolioTitle: "Bodas en Barcelona y Girona",
   portfolioIds: [5, 7, 3, 6],
   offersTitle: "Servicios en Barcelona",
   offersIntro: "Desplazamiento a Barcelona y provincia incluido en todos los servicios.",
@@ -228,7 +228,7 @@ const barcelona: LocationData = {
     {
       question: "¿Qué venues de boda conocéis en Barcelona?",
       answer:
-        "Masías como Can Riera de la Pineda, Torre Marimon o Can Ribas, fincas con vistas al mar en el Maresme, espacios urbanos como el Palau de Pedralbes y cavas del Penedès. Os asesoro sobre la mejor hora y los rincones de cada uno.",
+        "Masías como Mas Rodó, en Mediona, Torre Marimon o Can Ribas, fincas con vistas al mar en el Maresme, espacios urbanos como el Palau de Pedralbes y cavas del Penedès. Os asesoro sobre la mejor hora y los rincones de cada uno.",
     },
     {
       question: "¿Hacen falta permisos para hacer fotos en Barcelona?",

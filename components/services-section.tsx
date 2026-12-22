@@ -53,7 +53,7 @@ export function ServicesSection() {
           viewport={{ once: true }}
           className="mx-auto mb-10 max-w-[46ch] text-center sm:mb-12"
         >
-          <p className="mb-5 text-xs uppercase tracking-[0.22em] text-accent">
+          <p className="mb-5 text-xs uppercase tracking-[0.22em] text-accent-ink">
             {t.eyebrow}
           </p>
           <h2
@@ -239,7 +239,7 @@ export function ServicesSection() {
                   <div className="mb-5 text-center sm:mb-6">
                     <div className="tabular flex flex-wrap items-baseline justify-center gap-x-2.5">
                       <span
-                        className="text-xl font-bold text-accent sm:text-2xl"
+                        className="text-xl font-bold text-accent-ink sm:text-2xl"
                         itemProp="price"
                       >
                         {t.from} {service.price}
@@ -262,7 +262,7 @@ export function ServicesSection() {
                     href={getWhatsAppLink(service.whatsappMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block w-full rounded-xl border-2 border-accent/30 bg-accent/10 px-6 py-3.5 text-center text-sm font-semibold text-accent transition-all duration-300 hover:bg-accent hover:text-[#1a365d] sm:px-8 sm:py-4 sm:text-base"
+                    className="block w-full rounded-xl border-2 border-accent/30 bg-accent/10 px-6 py-3.5 text-center text-sm font-semibold text-accent-ink transition-all duration-300 hover:bg-accent hover:text-[#1a365d] sm:px-8 sm:py-4 sm:text-base"
                     aria-label={t.bookAria(service.name)}
                   >
                     {t.book}

@@ -38,7 +38,7 @@ export function ProcessSection() {
           {/* Columna editorial fija */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
-              <p className="text-accent text-xs uppercase tracking-[0.22em] mb-5">
+              <p className="text-accent-ink text-xs uppercase tracking-[0.22em] mb-5">
                 {t.eyebrow}
               </p>
               <h2 className="font-serif text-primary text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] text-balance mb-6">
@@ -50,7 +50,7 @@ export function ProcessSection() {
 
               <a
                 href="#contacto"
-                className="mt-10 inline-flex items-center gap-2 text-accent font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
+                className="mt-10 inline-flex items-center gap-2 text-accent-ink font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
               >
                 {t.cta}
                 <span aria-hidden="true">→</span>
@@ -81,7 +81,7 @@ export function ProcessSection() {
                 className={`group relative flex gap-6 sm:gap-8 pb-12 last:pb-0 ${index < reached ? "is-reached" : ""}`}
               >
                 <span
-                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-background font-serif text-accent text-lg transition-colors duration-500 group-[.is-reached]:border-accent group-[.is-reached]:bg-accent group-[.is-reached]:text-[#1a365d]"
+                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-background font-serif text-accent-ink text-lg transition-colors duration-500 group-[.is-reached]:border-accent group-[.is-reached]:bg-accent group-[.is-reached]:text-[#1a365d]"
                   aria-hidden="true"
                 >
                   {step.label}

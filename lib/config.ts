@@ -19,7 +19,7 @@ export const EMAIL = "franmomarchbodas@gmail.com"
 
 export const SOCIAL_LINKS = {
   instagram:
-    "https://www.instagram.com/fran_momarch_wedding?igsh=MWNmbHh5YzV3bWIzMg==",
+    "https://www.instagram.com/fran_momarch_wedding/",
   facebook: "https://www.facebook.com/people/Fran-Momarch/61582643398027/",
   youtube: "https://www.youtube.com/@franmomarch",
 } as const

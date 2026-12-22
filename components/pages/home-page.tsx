@@ -1,4 +1,6 @@
 import type { Locale } from "@/lib/i18n/config"
+import { getContent } from "@/lib/i18n/content"
+import { faqSchema } from "@/lib/schema"
 import { HeroSection } from "@/components/hero-section"
 import { PortfolioSection } from "@/components/portfolio-section"
 import { ProcessSection } from "@/components/process-section"
@@ -12,6 +14,10 @@ import { Footer } from "@/components/footer"
 export function HomePage({ lang }: { lang: Locale }) {
   return (
     <main itemScope itemType="https://schema.org/WebPage">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(getContent(lang).faqs, lang)) }}
+      />
       <HeroSection lang={lang} />
       <PortfolioSection />
       <ProcessSection />

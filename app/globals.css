@@ -18,6 +18,8 @@
   --muted: #f8e8c8;
   --muted-foreground: #4a5568;
   --accent: #d4a574;
+  /* Dorado para texto sobre fondo claro (AA) */
+  --accent-ink: #8a5a2b;
   --accent-foreground: #1a365d;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
@@ -54,6 +56,7 @@
   --muted: #374151;
   --muted-foreground: #9ca3af;
   --accent: #d4a574;
+  --accent-ink: #d4a574;
   --accent-foreground: #1a365d;
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
@@ -92,6 +95,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -238,6 +242,7 @@ main { background: var(--background); }
 /* ── Hero v2 ───────────────────────────────────────────────────── */
 @keyframes hv2-palabra { from { transform: translateY(110%); } to { transform: none; } }
 @keyframes hv2-aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hv2-subir { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes hv2-kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
 @keyframes hv2-bajar {
   0% { transform: translateY(-100%); }
@@ -257,11 +262,13 @@ main { background: var(--background); }
 
 /* Móvil: el titular se pinta como texto normal (sin máscaras por palabra).
    Safari parte mal las líneas cuando cada palabra es un inline-block con
-   text-wrap: balance; en pantallas estrechas el titular entra con un fundido. */
+   text-wrap: balance. Sube sin fundido: con opacity 0 inicial Chrome no lo
+   cuenta como LCP y pasaba a serlo el aviso de cookies. */
 @media (max-width: 639px) {
   .hero-words > span,
   .hero-words .hero-v2-word { display: inline; overflow: visible; padding: 0; animation: none; }
-  .hero-words { animation: hv2-aparecer 0.9s var(--ease-out-fuerte) 0.15s both; }
+  .hero-words { animation: hv2-subir 0.9s var(--ease-out-fuerte) both; }
+  .hero-v2-lead { animation: hv2-subir 0.9s var(--ease-out-fuerte) both; }
 }
 
 /* Salida ligada al scroll: el contenido sube y se desvanece, la imagen se
@@ -285,7 +292,7 @@ main { background: var(--background); }
 @keyframes hv2-acercar { to { transform: scale(1.12) translateY(8vh); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-v2-word, .hero-v2-fade, .hero-v2-media img, .hero-v2-scroll, .hero-words { animation: none; }
+  .hero-v2-word, .hero-v2-fade, .hero-v2-lead, .hero-v2-media img, .hero-v2-scroll, .hero-words { animation: none; }
 }
 
 /* Lightbox v2 */

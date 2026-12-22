@@ -100,6 +100,7 @@ export function ContactSection() {
   const t = dict.contact
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_STATE)
   const [sent, setSent] = useState(false)
+  const [emailHref, setEmailHref] = useState("")
 
   const handleFieldChange =
     (field: keyof ContactFormData) =>
@@ -127,6 +128,9 @@ export function ContactSection() {
       .join("\n")
 
     setSent(true)
+    setEmailHref(
+      `mailto:${EMAIL}?subject=${encodeURIComponent(t.fallbackSubject)}&body=${encodeURIComponent(message)}`,
+    )
     // Deja a gtag escribir en dataLayer antes de abrir la pestaña.
     setTimeout(() => window.open(getWhatsAppLink(message), "_blank"), 100)
   }
@@ -232,6 +236,21 @@ export function ContactSection() {
               <span className="relative">{sent ? t.sending : t.submit}</span>
             </button>
           </form>
+
+          <p role="status" className="text-center text-sm text-white/70">
+            {sent && (
+              <span className="mt-4 block">
+                {t.fallback}{" "}
+                <a
+                  href={emailHref}
+                  onClick={() => trackEvent("qualify_lead", { method: "email_fallback" })}
+                  className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+                >
+                  {t.fallbackLink}
+                </a>
+              </span>
+            )}
+          </p>
 
           <div className="mt-6 flex items-center gap-4 text-sm text-white/50">
             <span className="h-px flex-1 bg-white/10" aria-hidden="true" />{t.or}

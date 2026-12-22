@@ -113,35 +113,35 @@ function BannerView({
 }) {
   const t = useI18n().t.cookies
   return (
-    <div className="p-6 md:p-8">
-      <h2 id="cookie-banner-title" className="font-serif text-xl md:text-2xl text-neutral-900 mb-3">
+    <div className="p-4 sm:p-6 md:p-8">
+      <h2 id="cookie-banner-title" className="font-serif text-lg md:text-2xl text-neutral-900 mb-1.5 sm:mb-3">
         {t.title}
       </h2>
-      <p className="text-sm md:text-base text-neutral-600 leading-relaxed mb-6">
+      <p className="text-[13px] sm:text-sm md:text-base text-neutral-600 leading-snug sm:leading-relaxed mb-3 sm:mb-6">
         {t.body}{" "}
         <Link href="/cookies" className="text-[#1a365d] underline underline-offset-2 hover:text-[#0f2440]">
           {t.policy}
         </Link>.
       </p>
-      <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:gap-3 sm:justify-end">
         <button
           type="button"
           onClick={onCustomize}
-          className="px-5 py-2.5 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-100 transition-colors order-3 sm:order-1"
+          className="min-h-11 px-3 sm:px-5 py-2.5 rounded-xl text-sm font-medium text-neutral-700 hover:bg-neutral-100 transition-colors order-3 col-span-2 sm:order-1"
         >
           {t.customize}
         </button>
         <button
           type="button"
           onClick={onRejectAll}
-          className="px-5 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors order-2"
+          className="min-h-11 px-3 sm:px-5 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors order-1 sm:order-2"
         >
           {t.rejectAll}
         </button>
         <button
           type="button"
           onClick={onAcceptAll}
-          className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors order-1 sm:order-3"
+          className="min-h-11 px-3 sm:px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors order-2 sm:order-3"
         >
           {t.acceptAll}
         </button>

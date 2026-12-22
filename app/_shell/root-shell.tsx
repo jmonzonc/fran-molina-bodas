@@ -21,6 +21,7 @@ import {
 import { schemaPrice } from "@/lib/format"
 import { IN_LANGUAGE } from "@/lib/schema"
 import { I18nProvider } from "@/components/i18n-provider"
+import { getContent } from "@/lib/i18n/content"
 import { getDict } from "@/lib/i18n/dictionaries"
 import { OG_LOCALE, ROUTES, languageAlternates, type Locale } from "@/lib/i18n/config"
 import { FONT_VARIABLES } from "./fonts"
@@ -72,7 +73,7 @@ const esMetadata: Metadata = {
       `Preboda, boda completa, postboda y same day edit. Pack completo desde ${PACK_COMPLETO.price}.`,
     images: [
       {
-        url: `${SITE_URL}/images/og-image.jpg`,
+        url: `${SITE_URL}/og-fotografo-bodas-tarragona.jpg`,
         width: 1200,
         height: 630,
         alt: "Fran Momarch — Fotógrafo de bodas en Tarragona",
@@ -85,7 +86,7 @@ const esMetadata: Metadata = {
     description:
       "Fotografía y vídeo de bodas premium en Tarragona y Costa Daurada. " +
       "Estilo natural y elegante mediterráneo.",
-    images: [`${SITE_URL}/images/og-image.jpg`],
+    images: [`${SITE_URL}/og-fotografo-bodas-tarragona.jpg`],
   },
   alternates: {
     canonical: SITE_URL,
@@ -264,6 +265,22 @@ const localBusinessSchema = {
   },
 }
 
+/** Mismo @id en los tres idiomas; en ca/en cambian solo los textos. */
+function businessSchemaFor(lang: Locale) {
+  if (lang === "es") return localBusinessSchema
+  return {
+    ...localBusinessSchema,
+    description: getDict(lang).footer.description,
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: getDict(lang).meta.servicesTitle,
+      itemListElement: getContent(lang).pricing.map((row) =>
+        offer(row.service, row.description, row.priceNumeric),
+      ),
+    },
+  }
+}
+
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -304,7 +321,7 @@ export function RootShell({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify([
               personSchema,
-              localBusinessSchema,
+              businessSchemaFor(lang),
               { ...websiteSchema, inLanguage: IN_LANGUAGE[lang] },
             ]),
           }}

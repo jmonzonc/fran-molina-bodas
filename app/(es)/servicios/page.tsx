@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     siteName: BUSINESS_INFO.name,
     images: [
       {
-        url: `${SITE_URL}/images/og-image.jpg`,
+        url: `${SITE_URL}/og-fotografo-bodas-tarragona.jpg`,
         width: 1200,
         height: 630,
         alt: "Servicios de fotografía de bodas — Fran Momarch",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: t.servicesTitle,
     description: t.servicesDescription,
-    images: [`${SITE_URL}/images/og-image.jpg`],
+    images: [`${SITE_URL}/og-fotografo-bodas-tarragona.jpg`],
   },
 }
 

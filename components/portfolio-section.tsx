@@ -261,7 +261,7 @@ export function PortfolioSection() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col items-center gap-8 text-center sm:mb-14">
           <div>
-            <p className="mb-4 text-xs uppercase tracking-[0.22em] text-accent">{t.portfolio.eyebrow}</p>
+            <p className="mb-4 text-xs uppercase tracking-[0.22em] text-accent-ink">{t.portfolio.eyebrow}</p>
             <h2
               className="mx-auto max-w-[22ch] font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] text-balance text-primary"
               itemProp="name"
@@ -326,7 +326,7 @@ export function PortfolioSection() {
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="rounded-2xl border-2 border-accent/40 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-accent transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-[#1a365d]"
+              className="rounded-2xl border-2 border-accent/40 px-8 py-3.5 text-sm font-semibold uppercase tracking-wide text-accent-ink transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-[#1a365d]"
             >
               {t.portfolio.seeMore(hidden)}
             </button>

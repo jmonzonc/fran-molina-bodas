@@ -106,7 +106,7 @@ function schemas(d: LocationData) {
 
 function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent"}`}>
+    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
       <span className="h-px w-8 bg-current opacity-50" aria-hidden="true" />
       {children}
     </p>
@@ -222,7 +222,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 <H2>{d.portfolioTitle}</H2>
                 <Link
                   href={homeAnchor(d.lang, "portfolio")}
-                  className="mb-5 text-sm font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                  className="mb-5 text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
                 >
                   {ui.allPortfolio}
                 </Link>
@@ -276,7 +276,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t pt-5 ${o.featured ? "border-white/10" : "border-border"}`}>
                     <p className="tabular">
                       <span className={`block text-xs uppercase tracking-[0.18em] ${o.featured ? "text-white/50" : "text-muted-foreground"}`}>{ui.from}</span>
-                      <span className="font-serif text-3xl text-[#d4a574]">{o.price}</span>
+                      <span className={`font-serif text-3xl ${o.featured ? "text-[#d4a574]" : "text-accent-ink"}`}>{o.price}</span>
                     </p>
                     <a
                       href={getWhatsAppLink(o.message)}
@@ -285,7 +285,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                       className={`rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
                         o.featured
                           ? "bg-[#d4a574] text-[#1a365d] hover:bg-[#e0b78c]"
-                          : "border border-accent/40 text-accent hover:bg-accent hover:text-[#1a365d]"
+                          : "border border-accent/40 text-accent-ink hover:bg-accent hover:text-[#1a365d]"
                       }`}
                     >
                       {ui.ask}
@@ -297,7 +297,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
             <p className="mt-8 text-center">
               <Link
                 href={ROUTES[d.lang].services}
-                className="text-sm font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                className="text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
               >
                 {ui.allServices}
               </Link>
@@ -335,7 +335,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   <H2>{ui.faqTitle}</H2>
                   <a
                     href="#contacto"
-                    className="inline-flex items-center gap-2 font-medium text-accent underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
+                    className="inline-flex items-center gap-2 font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
                   >
                     {ui.faqMore}
                   </a>

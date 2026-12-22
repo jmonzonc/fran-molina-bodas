@@ -9,7 +9,6 @@ import {
   BODA_COMPLETA,
   BUSINESS_INFO,
   DELIVERABLES,
-  SERVICES,
   PACK_COMPLETO,
   WHATSAPP_MESSAGES,
   getWhatsAppLink,
@@ -48,34 +47,34 @@ import { Spotlight } from "@/components/spotlight"
 
 // ─── JSON-LD ─────────────────────────────────────────────────
 
-const serviceSchema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: "Servicios de Fotografía y Vídeo de Bodas — Fran Momarch",
-  description:
-    "Servicios profesionales de fotografía y videografía de bodas en Tarragona y Cataluña. Preboda, boda completa con foto y vídeo, same day edit, postboda y pack completo.",
-  provider: { "@id": `${SITE_URL}/#business` },
-  areaServed: {
-    "@type": "AdministrativeArea",
-    name: "Cataluña",
-  },
-  serviceType: "Fotografía y videografía de bodas",
-  offers: [
-    ...SERVICES.map((s) => ({
+const SERVICE_TYPE: Record<Locale, string> = {
+  es: "Fotografía y videografía de bodas",
+  ca: "Fotografia i vídeo de casaments",
+  en: "Wedding photography and film",
+}
+
+function serviceSchema(lang: Locale) {
+  const c = getContent(lang)
+  const t = getDict(lang)
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: t.meta.servicesTitle,
+    description: t.meta.servicesDescription,
+    provider: { "@id": `${SITE_URL}/#business` },
+    areaServed: {
+      "@type": "AdministrativeArea",
+      name: lang === "en" ? "Catalonia" : lang === "ca" ? "Catalunya" : "Cataluña",
+    },
+    serviceType: SERVICE_TYPE[lang],
+    offers: [...c.services, c.pack].map((s) => ({
       "@type": "Offer",
       name: s.name,
       description: s.description,
       price: schemaPrice(s.priceNumeric),
       priceCurrency: "EUR",
     })),
-    {
-      "@type": "Offer",
-      name: PACK_COMPLETO.name,
-      description: `${PACK_COMPLETO.description} Ahorro de ${PACK_COMPLETO.savingsLabel} frente a contratar cada servicio por separado.`,
-      price: schemaPrice(PACK_COMPLETO.priceNumeric),
-      priceCurrency: "EUR",
-    },
-  ],
+  }
 }
 
 function breadcrumbSchema(lang: Locale) {
@@ -110,7 +109,7 @@ const SUBNAV_IDS = ["preboda", "boda", "same-day-edit", "postboda", "pack-comple
 
 function Capitulo({ n, children, dark = false }: { n: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent"}`}>
+    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
       <span className="font-serif text-2xl normal-case tracking-normal">{n}</span>
       <span className="h-px w-8 bg-current opacity-50" aria-hidden="true" />
       {children}
@@ -158,7 +157,7 @@ function PrecioCta({
     <div className={`mt-9 flex flex-wrap items-center gap-x-8 gap-y-4 border-t pt-7 ${dark ? "border-white/10" : "border-border"}`}>
       <p className="tabular">
         <span className={`block text-xs uppercase tracking-[0.18em] ${dark ? "text-white/50" : "text-muted-foreground"}`}>{from}</span>
-        <span className="font-serif text-4xl text-[#d4a574]">{price}</span>
+        <span className={`font-serif text-4xl ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>{price}</span>
       </p>
       <a
         href={getWhatsAppLink(message)}
@@ -200,7 +199,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
-            serviceSchema,
+            serviceSchema(lang),
             breadcrumbSchema(lang),
             ...SERVICE_VIDEOS,
             faqSchema(c.faqs, lang),
@@ -237,7 +236,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                   </Fragment>
                 ))}
               </h1>
-              <p className="hero-v2-fade mx-auto max-w-[52ch] text-white/75" style={{ ["--d" as string]: "0.6s" }}>
+              <p className="hero-v2-fade hero-v2-lead mx-auto max-w-[52ch] text-white/75" style={{ ["--d" as string]: "0.6s" }}>
                 {t.intro}
               </p>
             </Container>
@@ -326,7 +325,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                     <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
                       <p className="tabular">
                         <span className={`block text-[11px] uppercase tracking-[0.18em] ${op.featured ? "text-white/50" : "text-muted-foreground"}`}>{t.from}</span>
-                        <span className="font-serif text-3xl text-[#d4a574]">{op.price}</span>
+                        <span className={`font-serif text-3xl ${op.featured ? "text-[#d4a574]" : "text-accent-ink"}`}>{op.price}</span>
                         {op.featured && (
                           <span className="ml-2 text-sm text-white/40 line-through">{c.bodaCompleta.individualTotalLabel}</span>
                         )}
@@ -338,7 +337,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                         className={`rounded-xl px-4 py-2.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
                           op.featured
                             ? "bg-[#d4a574] text-[#1a365d] hover:bg-[#dfb88d]"
-                            : "border-2 border-accent/40 text-accent hover:border-accent hover:bg-accent hover:text-[#1a365d]"
+                            : "border-2 border-accent/40 text-accent-ink hover:border-accent hover:bg-accent hover:text-[#1a365d]"
                         }`}
                       >
                         {t.boda.ask}
@@ -352,7 +351,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
             {/* Ceremonia editada */}
             <div className="mt-16 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
               <div>
-                <p className="mb-3 text-xs uppercase tracking-[0.22em] text-accent">{t.boda.ceremonyEyebrow}</p>
+                <p className="mb-3 text-xs uppercase tracking-[0.22em] text-accent-ink">{t.boda.ceremonyEyebrow}</p>
                 <h3 className="mb-4 font-serif text-[clamp(1.5rem,1.2rem+1vw,2.25rem)] leading-tight text-primary">
                   {t.boda.ceremonyTitle}
                 </h3>

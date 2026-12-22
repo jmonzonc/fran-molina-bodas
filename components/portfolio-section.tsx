@@ -28,7 +28,16 @@ const LAYOUT = [
   "md:col-span-2",
 ] as const
 
-
+/**
+ * Ancho al que se pinta la foto, no el de la tarjeta: con object-cover, una
+ * apaisada 3:2 en la pieza alta (37 rem) ocupa 56 rem aunque se recorte.
+ */
+const MOBILE_SIZES = "(max-width: 767px) 100vw"
+const SIZES: Record<(typeof LAYOUT)[number], string> = {
+  "md:row-span-2": `${MOBILE_SIZES}, 56rem`,
+  "": `${MOBILE_SIZES}, 27rem`,
+  "md:col-span-2": `${MOBILE_SIZES}, (max-width: 1280px) 66vw, 52rem`,
+}
 
 function PortfolioCard({
   item,
@@ -66,7 +75,7 @@ function PortfolioCard({
           fill
           quality={85}
           className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.06]"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes={SIZES[span]}
           itemProp="contentUrl"
         />
         <span

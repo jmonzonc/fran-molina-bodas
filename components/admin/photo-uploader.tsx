@@ -11,6 +11,8 @@ import type { Category } from "@/lib/portfolio-data"
 import { preparePhoto } from "@/lib/prepare-photo"
 
 const CATEGORIES: Category[] = ["Preboda", "Boda", "Postboda"]
+/** Por debajo, la foto ampliada a pantalla completa se ve borrosa. */
+const SHARP_SIDE = 2000
 const AREAS = ["Tarragona", "Barcelona", "Girona", "Lleida"]
 
 interface Draft {
@@ -18,6 +20,7 @@ interface Draft {
   file: File
   preview: string
   caption: string
+  longestSide?: number
   error?: string
 }
 
@@ -125,7 +128,7 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
             <ImagePlus className="size-7 text-accent-ink" aria-hidden="true" />
             <span className="font-medium text-primary">Elegir fotos</span>
             <span className="text-sm text-muted-foreground">
-              JPG, PNG o WebP. Puedes elegir varias de la misma sesión.
+              JPG, PNG o WebP, mejor el original de la cámara. Puedes elegir varias de la misma sesión.
             </span>
             <input
               type="file"
@@ -144,7 +147,14 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
               {drafts.map((draft, index) => (
                 <li key={draft.key} className="flex items-start gap-4 rounded-2xl border bg-card p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:) */}
-                  <img src={draft.preview} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+                  <img
+                    src={draft.preview}
+                    alt=""
+                    className="size-20 shrink-0 rounded-xl object-cover"
+                    onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
+                      update(draft.key, { longestSide: Math.max(naturalWidth, naturalHeight) })
+                    }
+                  />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <label htmlFor={`caption-${draft.key}`} className="block text-sm font-medium">
                       Qué se ve en la foto {index + 1} <span className="font-normal text-muted-foreground">(opcional)</span>
@@ -157,6 +167,11 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
                       value={draft.caption}
                       onChange={(event) => update(draft.key, { caption: event.target.value })}
                     />
+                    {draft.longestSide !== undefined && draft.longestSide < SHARP_SIDE && (
+                      <p className="text-sm text-amber-800">
+                        Mide {draft.longestSide} px y se verá borrosa al ampliarla. Mejor el original de la cámara, de {SHARP_SIDE} px o más.
+                      </p>
+                    )}
                     {draft.error && <p className="text-sm text-red-700">{draft.error}</p>}
                   </div>
                   <Button

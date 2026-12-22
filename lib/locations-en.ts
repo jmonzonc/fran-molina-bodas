@@ -1,7 +1,7 @@
 import { ATOMIC_PRICES, BODA_COMPLETA, BUSINESS_INFO, DELIVERABLES as D, PACK_COMPLETO } from "@/lib/config"
 import { formatMoney } from "@/lib/format"
 import { getContent } from "@/lib/i18n/content"
-import { img, VIDEO_IDS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
+import { img, VIDEO_IDS, VIDEO_STILLS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
 
 /** Location pages in English. Prices always from config. */
 
@@ -203,15 +203,16 @@ const videoTarragona: LocationData = {
   eyebrow: "Film · Tarragona and Costa Daurada",
   h1: "Wedding videographer in Tarragona",
   lede: "The voice that breaks during the vows, the laugh before the first dance, the toast. Film gives you back the sound and movement of the day.",
-  heroImage: img(10).image,
-  heroAlt: "Couple at sunset in Tarragona — wedding film",
-  heroPosition: "50% 40%",
+  heroImage: VIDEO_STILLS.hero,
+  heroVideo: VIDEO_STILLS.heroVideo,
+  heroAlt: "The bride beside her dress in an old hall, a still from a wedding film",
+  heroPosition: "55% 50%",
   introTitle: "Cinematic film, not a video record",
   intro: [
     `I have filmed weddings in Tarragona and the Costa Daurada ${SINCE}. Every piece gets colour grading, clean audio and an edit that follows the real pace of the day, with nothing staged.`,
     `Book photo and film together and the Full Wedding costs ${P(BODA_COMPLETA.savings)} less than separately, with one team covering the ceremony so nobody gets in anyone's way.`,
   ],
-  introImage: { src: img(11).image, alt: alt(11) },
+  introImage: { src: VIDEO_STILLS.intro, alt: "Couple face to face, a still from a wedding film" },
   portfolioTitle: "Settings in Tarragona",
   portfolioIds: [4, 2, 8, 10],
   videosTitle: "See how it looks",

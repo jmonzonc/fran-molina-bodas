@@ -385,7 +385,7 @@ export function RootShell({
             <ViewTransition name="pagina">{children}</ViewTransition>
           </div>
           <FloatingWhatsApp />
-          <RingsCursor enlargeLabel={getDict(lang).portfolio.enlarge} />
+          <RingsCursor />
           <CookieBanner />
         </I18nProvider>
       </body>

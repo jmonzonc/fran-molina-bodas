@@ -27,6 +27,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
 
   return (
     <section
+      data-alianzas=""
       className="hero-v2 sobre-oscuro relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0f1a2b]"
       aria-label={t.sectionAria}
       itemScope

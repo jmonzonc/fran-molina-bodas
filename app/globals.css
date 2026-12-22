@@ -527,7 +527,7 @@ main { background: var(--background); }
   opacity: 0;
   transition: opacity 0.35s var(--ease-out-fuerte);
 }
-[data-estado="foto"] .cursor-alianzas-texto { opacity: 1; }
+.cursor-alianzas[data-texto] .cursor-alianzas-texto { opacity: 1; }
 
 :root[data-cursor-alianzas],
 :root[data-cursor-alianzas] :not(input, textarea, select) { cursor: none !important; }

@@ -1,13 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import Image from "next/image"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion"
-import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
+import { Lightbox } from "@/components/lightbox"
 import { PORTFOLIO_ITEMS, type GalleryItem } from "@/lib/portfolio-data"
 
 const CATEGORIES = ["Todas", "Preboda", "Boda", "Postboda"] as const
@@ -68,7 +68,7 @@ function PortfolioCard({
     >
       <button
         type="button"
-        data-alianzas
+        data-alianzas={t.portfolio.enlarge}
         onClick={onOpen}
         className="foco-interior sobre-oscuro absolute inset-0 block h-full w-full cursor-zoom-in rounded-2xl text-left"
         aria-label={`${t.portfolio.enlarge}: ${item.alt}`}
@@ -107,168 +107,6 @@ function PortfolioCard({
   )
 }
 
-function Lightbox({
-  items,
-  index,
-  onClose,
-  onMove,
-}: {
-  items: GalleryItem[]
-  index: number | null
-  onClose: () => void
-  onMove: (delta: number) => void
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const startX = useRef<number | null>(null)
-  const [direction, setDirection] = useState(0)
-  const { t } = useI18n()
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (index !== null && !dialog.open) dialog.showModal()
-    if (index === null && dialog.open) dialog.close()
-  }, [index])
-
-  const go = useCallback(
-    (delta: number) => {
-      setDirection(delta)
-      onMove(delta)
-    },
-    [onMove],
-  )
-
-  useEffect(() => {
-    if (index === null) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(1)
-      if (e.key === "ArrowLeft") go(-1)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [index, go])
-
-  const isOpen = index !== null
-  useEffect(() => {
-    if (!isOpen) return
-    const { overflow } = document.body.style
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = overflow
-    }
-  }, [isOpen])
-
-  // Mientras el velo cae sigue a la vista la última foto.
-  const [shown, setShown] = useState<number | null>(null)
-  if (index !== null && index !== shown) setShown(index)
-  const position = index ?? shown
-  const item = position !== null ? (items[position] ?? null) : null
-
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-      onPointerDown={(e) => (startX.current = e.clientX)}
-      onPointerUp={(e) => {
-        if (startX.current === null) return
-        const dx = e.clientX - startX.current
-        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
-        startX.current = null
-      }}
-      data-lenis-prevent
-      className="lightbox-v2 m-0 touch-pan-y touch-pinch-zoom h-[100dvh] max-h-none w-screen max-w-none bg-lino p-0 text-primary "
-      aria-label={t.portfolio.galleryAria}
-    >
-      {item && (
-        <div className="grid h-full grid-rows-[auto_1fr_auto]">
-          <div className="flex items-center justify-between px-5 py-4 sm:px-8">
-            <p className="font-serif text-base italic text-muted-foreground">
-              {(position ?? 0) + 1} / {items.length}
-            </p>
-            <button
-              type="button"
-              onClick={onClose}
-              autoFocus
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15"
-              aria-label={t.portfolio.close}
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="relative min-h-0 overflow-hidden">
-            <AnimatePresence initial={false} custom={direction} mode="popLayout">
-              <motion.div
-                key={item.id}
-                custom={direction}
-                className="absolute inset-0 px-4 pb-6 pt-2 sm:px-20"
-                initial={{ opacity: 0, x: direction * 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: direction * -24 }}
-                transition={{ duration: 0.45, ease: EASE_SUAVE }}
-              >
-                <div className="relative h-full w-full">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
-                    fill
-                    quality={90}
-                    sizes="100vw"
-                    className="object-contain drop-shadow-[0_8px_14px_rgb(26_54_93/0.2)]"
-                  />
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15 sm:flex"
-              aria-label={t.portfolio.prev}
-            >
-              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              className="absolute right-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15 sm:flex"
-              aria-label={t.portfolio.next}
-            >
-              <ChevronRight className="h-6 w-6" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 px-5 py-5 text-center sm:justify-center sm:px-8">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-primary active:bg-accent/20 sm:hidden"
-              aria-label={t.portfolio.prev}
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <div aria-live="polite">
-            <p className="text-[11px] font-medium uppercase tracking-eyebrow text-accent-ink">
-              {t.portfolio.filters[item.category]}
-            </p>
-            <p className="mt-1 font-serif text-lg leading-snug">{item.place}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-primary active:bg-accent/20 sm:hidden"
-              aria-label={t.portfolio.next}
-            >
-              <ChevronRight className="h-5 w-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-    </dialog>
-  )
-}
-
 export function PortfolioSection({ published = [] }: { published?: GalleryItem[] }) {
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("Todas")
   const [expanded, setExpanded] = useState(false)
@@ -291,13 +129,11 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
   const visibleItems = expanded ? filteredItems : filteredItems.slice(0, INITIAL_VISIBLE)
   const hidden = filteredItems.length - visibleItems.length
 
-  const move = useCallback(
-    (delta: number) =>
-      setOpen((i) =>
-        i === null ? i : (i + delta + filteredItems.length) % filteredItems.length,
-      ),
-    [filteredItems.length],
+  const slides = useMemo(
+    () => filteredItems.map((item) => ({ ...item, eyebrow: t.portfolio.filters[item.category], caption: item.place })),
+    [filteredItems, t],
   )
+  const close = useCallback(() => setOpen(null), [])
 
   return (
     <section
@@ -383,12 +219,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
         )}
       </div>
 
-      <Lightbox
-        items={filteredItems}
-        index={open}
-        onClose={() => setOpen(null)}
-        onMove={move}
-      />
+      <Lightbox items={slides} index={open} onClose={close} onIndex={setOpen} />
     </section>
   )
 }

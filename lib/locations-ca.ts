@@ -1,7 +1,7 @@
 import { ATOMIC_PRICES, BODA_COMPLETA, BUSINESS_INFO, DELIVERABLES as D, PACK_COMPLETO } from "@/lib/config"
 import { formatEURProse, formatMoney } from "@/lib/format"
 import { getContent } from "@/lib/i18n/content"
-import { img, VIDEO_IDS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
+import { img, VIDEO_IDS, VIDEO_STILLS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
 
 /** Pàgines d'ubicació en català. Imports sempre des de config. */
 
@@ -204,15 +204,16 @@ const videoTarragona: LocationData = {
   eyebrow: "Vídeo · Tarragona i Costa Daurada",
   h1: "Vídeo de casaments a Tarragona",
   lede: "La veu que es trenca als vots, el riure abans del primer ball, el brindis. El vídeo us retorna el so i el moviment del dia.",
-  heroImage: img(10).image,
-  heroAlt: "Parella a la posta de sol a Tarragona — vídeo de casaments",
-  heroPosition: "50% 40%",
+  heroImage: VIDEO_STILLS.hero,
+  heroVideo: VIDEO_STILLS.heroVideo,
+  heroAlt: "La núvia al costat del seu vestit en un saló antic, pla d’un vídeo de casament",
+  heroPosition: "55% 50%",
   introTitle: "Vídeo cinematogràfic, no vídeo-reportatge",
   intro: [
     `Gravo casaments a Tarragona i la Costa Daurada ${SINCE}. Cada peça porta correcció de color, àudio net i un muntatge que respecta el ritme real del dia, sense recreacions.`,
     `Si contracteu foto i vídeo junts, el Casament Complet costa ${P(BODA_COMPLETA.savings)} menys que per separat i treballem com un sol equip: ningú no es trepitja a la cerimònia.`,
   ],
-  introImage: { src: img(11).image, alt: alt(11) },
+  introImage: { src: VIDEO_STILLS.intro, alt: "Parella cara a cara, pla d’un vídeo de casament" },
   portfolioTitle: "Escenaris a Tarragona",
   portfolioIds: [4, 2, 8, 10],
   videosTitle: "Mireu com queda",

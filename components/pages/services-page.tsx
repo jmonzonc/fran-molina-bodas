@@ -211,7 +211,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
 
       <main itemScope itemType="https://schema.org/WebPage">
         {/* ═══ HERO ═══ */}
-        <section className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[520px] w-full overflow-hidden bg-[#0f1a2b]">
+        <section data-alianzas="" className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[520px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0">
             <Image
               src={IMAGES.hero}

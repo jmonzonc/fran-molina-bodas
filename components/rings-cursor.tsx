@@ -5,29 +5,33 @@ import { usePathname } from "next/navigation"
 
 /** Donde se escribe o se elige una fecha manda el cursor del sistema. */
 const NATIVE = "input, textarea, select, iframe"
-const INTERACTIVE = "a, button, summary, label, [role=switch]"
+const INTERACTIVE = "a, button, summary, label, [role=switch], [data-boton]"
+const TARGET = `[data-alianzas], ${INTERACTIVE}`
 
 type State = "libre" | "enlace" | "foto"
 
 /**
  * Cursor de alianzas. Un punto marca la posición exacta y una alianza fina lo
  * acompaña; sobre enlaces se abre, y sobre las fotos (data-alianzas) llega la
- * segunda alianza y se entrelazan. Mismo listener para el brillo de los botones.
+ * segunda alianza y se entrelazan, con el texto de data-alianzas si lo hay.
+ * Manda el elemento más cercano: un botón dentro de un hero es un enlace. Mismo listener para el brillo de los botones.
  *
  * Solo con ratón y sin contraste reforzado. El cursor del sistema se oculta con
  * el primer movimiento, nunca antes. /admin conserva el suyo.
  */
-export function RingsCursor({ enlargeLabel }: { enlargeLabel: string }) {
+export function RingsCursor() {
   const enabled = !usePathname().startsWith("/admin")
   const rootRef = useRef<HTMLDivElement>(null)
   const dotRef = useRef<HTMLSpanElement>(null)
   const ringsRef = useRef<HTMLDivElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const root = rootRef.current
     const dot = dotRef.current
     const rings = ringsRef.current
-    if (!enabled || !root || !dot || !rings) return
+    const label = labelRef.current
+    if (!enabled || !root || !dot || !rings || !label) return
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
     if (window.matchMedia("(prefers-contrast: more), (forced-colors: active)").matches) return
 
@@ -65,14 +69,19 @@ export function RingsCursor({ enlargeLabel }: { enlargeLabel: string }) {
 
     const read = (el: Element | null) => {
       if (!el || el.closest(NATIVE)) return hide()
-      const state: State = el.closest("[data-alianzas]") ? "foto" : el.closest(INTERACTIVE) ? "enlace" : "libre"
+      const target = el.closest(TARGET)
+      const text = target?.getAttribute("data-alianzas") ?? null
+      const state: State = text !== null ? "foto" : target ? "enlace" : "libre"
+      // Sin texto se deja el anterior: así se desvanece en vez de saltar.
+      if (text) label.textContent = text
+      root.toggleAttribute("data-texto", Boolean(text))
       if (!root.dataset.estado) {
         ringX = x
         ringY = y
       }
       root.dataset.estado = state
       root.toggleAttribute("data-oscuro", el.closest(".sobre-oscuro, img") !== null)
-      root.toggleAttribute("data-oro", el.closest(".luz") !== null)
+      root.toggleAttribute("data-oro", el.closest(".luz, [data-boton]") !== null)
     }
     const readUnderPointer = () => {
       if (root.dataset.estado) read(document.elementFromPoint(x, y))
@@ -166,7 +175,7 @@ export function RingsCursor({ enlargeLabel }: { enlargeLabel: string }) {
             </g>
           </g>
         </svg>
-        <span className="cursor-alianzas-texto">{enlargeLabel}</span>
+        <span ref={labelRef} className="cursor-alianzas-texto"></span>
       </div>
       <span ref={dotRef} className="cursor-alianzas-punto" />
     </div>

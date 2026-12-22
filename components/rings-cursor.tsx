@@ -122,6 +122,7 @@ export function RingsCursor() {
     window.addEventListener("scroll", readUnderPointer, { passive: true })
     window.addEventListener("pointerdown", onDown, { passive: true })
     window.addEventListener("pointerup", onUp, { passive: true })
+    window.addEventListener("pointercancel", onUp, { passive: true })
     window.addEventListener("click", onClick)
     html.addEventListener("pointerleave", hide)
 
@@ -135,6 +136,7 @@ export function RingsCursor() {
       window.removeEventListener("scroll", readUnderPointer)
       window.removeEventListener("pointerdown", onDown)
       window.removeEventListener("pointerup", onUp)
+      window.removeEventListener("pointercancel", onUp)
       window.removeEventListener("click", onClick)
       html.removeEventListener("pointerleave", hide)
     }
@@ -157,21 +159,29 @@ export function RingsCursor() {
               <stop offset="1" className="oro-2" />
             </linearGradient>
             <clipPath id="alianza-cruce">
+              <rect x="0" y="0" width="96" height="31" />
+            </clipPath>
+            <clipPath id="alianza-arriba">
               <rect x="0" y="0" width="96" height="30" />
+            </clipPath>
+            <clipPath id="alianza-abajo">
+              <rect x="0" y="30" width="96" height="30" />
             </clipPath>
           </defs>
           <g stroke="url(#alianza-oro)">
-            <g className="alianza-a">{ring}</g>
+            {/* Canto en dos mitades que no se solapan: es translúcido y doble se oscurecería */}
+            <g className="alianza-a">
+              <g clipPath="url(#alianza-abajo)">{casing}</g>
+              {ring}
+            </g>
             <g className="alianza-b">
               {casing}
               {ring}
             </g>
             {/* La primera vuelve a pasar por encima en el cruce superior: quedan entrelazadas */}
-            <g clipPath="url(#alianza-cruce)" className="alianza-cruce">
-              <g className="alianza-a">
-                {casing}
-                {ring}
-              </g>
+            <g className="alianza-a alianza-cruce">
+              <g clipPath="url(#alianza-arriba)">{casing}</g>
+              <g clipPath="url(#alianza-cruce)">{ring}</g>
             </g>
           </g>
         </svg>

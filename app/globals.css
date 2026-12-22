@@ -493,8 +493,8 @@ main { background: var(--background); }
 }
 .alianza-a { transform: scale(0.82); fill: transparent; }
 .alianza-b { transform: translateX(34px) scale(0.82); opacity: 0; }
-.alianza-canto { stroke: rgb(15 26 43 / 0.4); stroke-width: 4.2; fill: none; }
-.alianza-cruce { opacity: 0; transition: opacity 0.2s 0.25s; }
+.alianza-canto { stroke: rgb(15 26 43 / 0.4); stroke-width: 4.2; fill: none; opacity: 0; transition: opacity 0.3s; }
+.alianza-cruce { opacity: 0; transition: transform 0.75s var(--ease-out-fuerte); }
 
 /* Enlace o botón: la alianza se abre y el punto se recoge */
 [data-estado="enlace"] .alianza-a { transform: scale(1.22); fill: rgb(212 165 116 / 0.14); }
@@ -504,6 +504,7 @@ main { background: var(--background); }
 [data-estado="foto"] svg { stroke-width: 2.3; }
 [data-estado="foto"] .alianza-a { transform: translateX(-10px); }
 [data-estado="foto"] .alianza-b { transform: translateX(10px); opacity: 1; }
+[data-estado="foto"] .alianza-canto,
 [data-estado="foto"] .alianza-cruce { opacity: 1; }
 [data-estado="foto"] .cursor-alianzas-punto::before { transform: scale(0); }
 

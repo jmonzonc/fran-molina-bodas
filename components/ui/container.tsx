@@ -4,12 +4,11 @@ import { cn } from "@/lib/utils"
 
 /**
  * Sistema único de anchos. Sustituye a los max-w-3xl / 4xl / 6xl / 7xl
- * dispersos por secciones, que son la causa de los huecos laterales y del
- * desalineado entre el header (max-w-7xl) y el contenido.
+ * dispersos por secciones.
  *
  *  prose   → texto largo (medida óptima de lectura)
  *  content → sección estándar (cards, grids, formularios)
- *  wide    → galerías, mosaicos y layouts a dos columnas
+ *  wide    → galerías, dos columnas, menú y pie: 1280 px útiles, mismo borde
  *  bleed   → full-bleed sin gutter (hero, franjas de imagen)
  */
 type ContainerWidth = "prose" | "content" | "wide" | "bleed"
@@ -17,7 +16,7 @@ type ContainerWidth = "prose" | "content" | "wide" | "bleed"
 const WIDTHS: Record<ContainerWidth, string> = {
   prose: "max-w-[72ch]",
   content: "max-w-[1200px]",
-  wide: "max-w-[1520px]",
+  wide: "max-w-[1376px]",
   bleed: "max-w-none",
 }
 

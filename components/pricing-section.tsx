@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { Camera, Check, Minus, Star, Video } from "lucide-react"
 
 import { PRICING_DATA } from "@/lib/config"
+import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 
@@ -40,23 +41,19 @@ export function PricingSection() {
     >
       <Container width="content">
         <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mx-auto mb-10 max-w-[46ch] text-center sm:mb-12"
+          {...reveal()}
+          className="mx-auto mb-10 max-w-3xl text-center sm:mb-12"
         >
-          <h2 className="mb-3 font-serif text-[clamp(1.875rem,1.5rem+1.9vw,3.25rem)] leading-[1.08] text-balance text-primary sm:mb-4">
+          <h2 className="mb-3 font-serif text-h2 leading-heading text-primary sm:mb-4">
             {t.title}
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
+          <p className="mx-auto max-w-[52ch] leading-relaxed text-muted-foreground">
             {t.intro}
           </p>
         </motion.header>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          {...reveal()}
           className="overflow-hidden rounded-3xl bg-card shadow-2xl"
         >
           <div className="overflow-x-auto">
@@ -99,7 +96,7 @@ export function PricingSection() {
                   return (
                     <tr
                       key={row.service}
-                      className={`border-b border-border transition-colors last:border-0 ${
+                      className={`border-b border-border transition-colors duration-300 last:border-0 ${
                         isHighlighted
                           ? "bg-accent/5 hover:bg-accent/10"
                           : "hover:bg-accent/5"
@@ -184,7 +181,7 @@ export function PricingSection() {
                             {row.price}
                           </span>
                           {row.individualTotalLabel && (
-                            <span className="text-xs text-muted-foreground/60 line-through">
+                            <span className="text-xs text-muted-foreground line-through">
                               {row.individualTotalLabel}
                             </span>
                           )}
@@ -202,7 +199,7 @@ export function PricingSection() {
             </table>
           </div>
 
-          <div className="border-t border-border bg-muted/30 px-4 py-4 sm:px-6">
+          <div className="border-t border-border bg-muted/20 px-4 py-4 sm:px-6">
             <p className="text-center text-xs italic leading-relaxed text-muted-foreground sm:text-sm">
               {t.note}
             </p>

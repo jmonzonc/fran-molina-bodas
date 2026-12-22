@@ -27,17 +27,22 @@ export function SmoothScroll() {
     frame = requestAnimationFrame(raf)
 
     const onClick = (event: MouseEvent) => {
-      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>(
-        'a[href^="#"], a[href^="/#"]',
-      )
-      if (!anchor) return
-      // "/#x" solo es un ancla local en la home; "#x" lo es en cualquier página.
-      if (anchor.getAttribute("href")!.startsWith("/#") && window.location.pathname !== "/") return
-      const id = anchor.getAttribute("href")!.replace(/^\/?#/, "")
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#"]')
+      if (!anchor || anchor.dataset.salto !== undefined) return
+      // Solo anclas de la página actual: "#x" en cualquiera, "/ca#x" en la home catalana…
+      if (anchor.origin !== window.location.origin || anchor.pathname !== window.location.pathname) return
+      const id = decodeURIComponent(anchor.hash.slice(1))
       const target = id ? document.getElementById(id) : null
       if (!target) return
       event.preventDefault()
-      lenis.scrollTo(target, { offset: id === "contacto" || id === "portfolio" ? 0 : -72, duration: 1.4 })
+      // Al bajar el menú se esconde y la sección queda a ras; al subir reaparece (80 px).
+      // Lenis ya descuenta scroll-margin y scroll-padding.
+      const goesUp = target.getBoundingClientRect().top < 0
+      lenis.scrollTo(target, { offset: goesUp ? -80 : 0, duration: 1.4 })
+      target.setAttribute("tabindex", "-1")
+      target.style.outline = "none"
+      target.focus({ preventScroll: true })
       history.replaceState(null, "", `#${id}`)
     }
 

@@ -31,7 +31,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 1.5rem;
+  /* rounded-md 10 · lg 12 · xl 14 · 2xl 16 · 3xl 24: cuanto mayor el nombre, mayor el radio */
+  --radius: 0.75rem;
+  --focus: var(--accent-ink);
   --sidebar: #f9fafb;
   --sidebar-foreground: #111827;
   --sidebar-primary: #1a365d;
@@ -110,7 +112,7 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 2px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -122,23 +124,30 @@
 
   /* ══════════════════════════════════════════════════════════
      ESCALA TIPOGRÁFICA FLUIDA
-     Sustituye a text-3xl md:text-4xl lg:text-5xl encadenados.
-     Uso: className="text-[length:var(--text-h2)]" o directamente
-     el clamp inline como en process-section / faq-section.
+     Uso: text-h2, leading-heading, tracking-eyebrow…
      ══════════════════════════════════════════════════════════ */
   --text-eyebrow: 0.75rem;
   --text-body-sm: clamp(0.875rem, 0.85rem + 0.15vw, 0.9375rem);
   --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --text-body-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   --text-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
-  --text-h2: clamp(1.875rem, 1.5rem + 1.9vw, 3.25rem);
+  --text-h2: clamp(2rem, 1.5rem + 2vw, 3.25rem);
   --text-h1: clamp(2.25rem, 1.6rem + 3.2vw, 4.5rem);
 
   --leading-display: 1.06;
-  --leading-heading: 1.15;
+  --leading-heading: 1.08;
   --leading-body: 1.65;
 
   --tracking-eyebrow: 0.22em;
+
+  --ease-suave: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Sombras teñidas con el azul de la marca, en dos capas (contacto + ambiente) */
+  --shadow-sm: 0 1px 2px rgb(26 54 93 / 0.06);
+  --shadow-md: 0 1px 2px rgb(26 54 93 / 0.05), 0 6px 16px -6px rgb(26 54 93 / 0.1);
+  --shadow-lg: 0 1px 2px rgb(26 54 93 / 0.05), 0 10px 24px -10px rgb(26 54 93 / 0.16);
+  --shadow-xl: 0 2px 4px rgb(26 54 93 / 0.04), 0 18px 38px -16px rgb(26 54 93 / 0.2);
+  --shadow-2xl: 0 2px 6px rgb(26 54 93 / 0.05), 0 32px 60px -24px rgb(26 54 93 / 0.28);
 }
 
 @layer base {
@@ -162,10 +171,19 @@
     text-wrap: pretty;
   }
 
-  /* Compensa el header fijo al saltar a un ancla (#servicios, #faq…) */
+  /* Compensa el menú fijo al saltar a un ancla; en escritorio lo resuelve SmoothScroll */
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 4rem;
+    scrollbar-color: #b9a98f var(--background);
+    accent-color: var(--primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -307,9 +325,9 @@ main { background: var(--background); }
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(212 165 116 / 0.16), transparent 60%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(212 165 116 / 0.12), transparent 65%);
   opacity: 0;
-  transition: opacity 0.4s var(--ease-out-fuerte);
+  transition: opacity 0.6s var(--ease-out-fuerte);
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -318,4 +336,35 @@ main { background: var(--background); }
 
 /* Superficies del navegador con la paleta de la marca */
 ::selection { background: rgb(212 165 116 / 0.35); color: inherit; }
-:focus-visible { outline: 2px solid #d4a574; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* El dorado claro solo contrasta como foco sobre fondo oscuro */
+.sobre-oscuro { --focus: var(--accent); caret-color: var(--accent); }
+/* Elementos recortados por su contenedor: el foco va por dentro y encima de la foto */
+.foco-interior:focus-visible { outline: none; }
+.foco-interior:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 2;
+  border: 2px solid var(--focus);
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+/* Cifras de caja alta: Playfair trae las antiguas por defecto (€2.200 bailaba) */
+.font-serif { font-variant-numeric: lining-nums; }
+.tabular .font-serif { font-variant-numeric: lining-nums tabular-nums; }
+
+/* Texto sobre fotografía */
+.hero-v2-content { text-shadow: 0 1px 24px rgb(0 0 0 / 0.35); }
+
+/* El índice de /servicios baja cuando reaparece el menú, para que no lo tape */
+.subnav-fijo { top: 0; transition: top 0.5s var(--ease-out-fuerte); }
+:root[data-menu="visible"] .subnav-fijo { top: 4rem; }
+@media (min-width: 768px) {
+  :root[data-menu="visible"] .subnav-fijo { top: 5rem; }
+}
+
+/* Aviso de cookies */
+@keyframes aviso-entrar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.aviso-entrar { animation: aviso-entrar 0.5s var(--ease-out-fuerte) both; }

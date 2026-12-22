@@ -20,7 +20,7 @@ export function YouTubeFacade({
       id={id}
       className="group/video relative aspect-video w-full overflow-hidden rounded-2xl bg-[#0f1a2b] shadow-2xl ring-1 ring-white/10"
     >
-      <summary className="absolute inset-0 flex cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden group-open/video:hidden">
+      <summary className="foco-interior sobre-oscuro absolute inset-0 flex cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden group-open/video:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
@@ -29,7 +29,7 @@ export function YouTubeFacade({
           alt={title}
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/video:scale-[1.04]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-suave group-hover/video:scale-[1.03]"
         />
         <span
           className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/80 via-black/10 to-black/20 transition-opacity duration-500 group-hover/video:opacity-80"
@@ -38,10 +38,10 @@ export function YouTubeFacade({
         <span className="relative flex flex-col items-center gap-4">
           <span className="relative flex h-20 w-20 items-center justify-center">
             <span
-              className="absolute inset-0 animate-ping rounded-full bg-[#d4a574]/30 [animation-duration:2.4s]"
+              className="absolute inset-0 rounded-full border border-[#d4a574]/60 transition-transform duration-700 ease-suave group-hover/video:scale-[1.18]"
               aria-hidden="true"
             />
-            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#d4a574] shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/video:scale-110">
+            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#d4a574] shadow-2xl transition-colors duration-500 group-hover/video:bg-[#dcb287]">
               <svg className="ml-1 h-8 w-8 text-[#1a365d]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>

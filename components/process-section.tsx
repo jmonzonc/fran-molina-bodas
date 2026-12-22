@@ -4,6 +4,9 @@ import { useRef, useState } from "react"
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion"
 
 import { Container, Section } from "@/components/ui/container"
+import { EASE_SUAVE } from "@/lib/motion"
+import { NoBreakRanges } from "@/components/no-break-ranges"
+import { TextLink } from "@/components/text-link"
 import { useI18n } from "@/components/i18n-provider"
 
 const STEP_IDS = ["reunion", "preboda", "boda", "entrega"] as const
@@ -38,23 +41,19 @@ export function ProcessSection() {
           {/* Columna editorial fija */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
-              <p className="text-accent-ink text-xs uppercase tracking-[0.22em] mb-5">
+              <p className="mb-5 text-xs uppercase tracking-eyebrow text-accent-ink">
                 {t.eyebrow}
               </p>
-              <h2 className="font-serif text-primary text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] text-balance mb-6">
+              <h2 className="mb-6 font-serif text-h2 leading-heading text-primary">
                 {t.title}
               </h2>
               <p className="text-muted-foreground text-[clamp(1rem,1.1vw,1.125rem)] leading-relaxed max-w-[42ch]">
                 {t.intro}
               </p>
 
-              <a
-                href="#contacto"
-                className="mt-10 inline-flex items-center gap-2 text-accent-ink font-medium underline underline-offset-[6px] decoration-accent/30 hover:decoration-accent transition-colors"
-              >
+              <TextLink href="#contacto" className="mt-8">
                 {t.cta}
-                <span aria-hidden="true">→</span>
-              </a>
+              </TextLink>
             </div>
           </div>
 
@@ -77,7 +76,7 @@ export function ProcessSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "0px 0px -40% 0px" }}
                 onViewportEnter={() => setReached((r) => Math.max(r, index + 1))}
-                transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+                transition={{ duration: 0.5, ease: EASE_SUAVE }}
                 className={`group relative flex gap-6 sm:gap-8 pb-12 last:pb-0 ${index < reached ? "is-reached" : ""}`}
               >
                 <span
@@ -92,12 +91,12 @@ export function ProcessSection() {
                     <h3 className="font-serif text-primary text-[clamp(1.35rem,2vw,1.75rem)] leading-tight">
                       {step.title}
                     </h3>
-                    <span className="text-muted-foreground/70 text-xs uppercase tracking-[0.14em]">
+                    <span className="text-muted-foreground text-xs uppercase tracking-[0.14em]">
                       {step.meta}
                     </span>
                   </div>
                   <p className="text-muted-foreground leading-relaxed max-w-[58ch]">
-                    {step.description}
+                    <NoBreakRanges text={step.description} />
                   </p>
                 </div>
               </motion.li>

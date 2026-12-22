@@ -5,11 +5,12 @@ import Link from "next/link"
 import { Check, MapPin, Plus } from "lucide-react"
 
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
-import type { LocationData } from "@/lib/locations"
+import type { LocationData, LocationKey } from "@/lib/locations"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-registry"
 import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
 import { portfolioById } from "@/lib/portfolio-data"
 import { schemaPrice } from "@/lib/format"
+import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
 import { Container, Section } from "@/components/ui/container"
 import { RevealImage } from "@/components/servicios/reveal-image"
 import { Spotlight } from "@/components/spotlight"
@@ -33,10 +34,17 @@ const UI: Record<Locale, {
   en: { cta: "Check availability", allPortfolio: "See the full portfolio", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home" },
 }
 
-const abs = (src: string) => (src.startsWith("/") ? `${SITE_URL}${src}` : src)
+/** 1200×630 en public/: WhatsApp e Instagram descartan originales de varios MB. */
+const OG_IMAGE: Record<LocationKey, string> = {
+  tarragona: "/og-fotografo-bodas-tarragona.jpg",
+  barcelona: "/og-fotografo-bodas-barcelona.jpg",
+  girona: "/og-fotografo-bodas-girona.jpg",
+  videoTarragona: "/og-video-boda-tarragona.jpg",
+}
 
 export function locationMetadata(d: LocationData): Metadata {
   const url = `${SITE_URL}/${d.slug}`
+  const image = `${SITE_URL}${OG_IMAGE[d.key]}`
   return {
     title: { absolute: d.metaTitle },
     description: d.metaDescription,
@@ -56,8 +64,9 @@ export function locationMetadata(d: LocationData): Metadata {
       type: "website",
       locale: OG_LOCALE[d.lang],
       siteName: BUSINESS_INFO.name,
-      images: [{ url: abs(d.heroImage), alt: d.heroAlt }],
+      images: [{ url: image, width: 1200, height: 630, alt: d.h1 }],
     },
+    twitter: { card: "summary_large_image", title: d.metaTitle, description: d.ogDescription, images: [image] },
   }
 }
 
@@ -80,15 +89,10 @@ function schemas(d: LocationData) {
         price: schemaPrice(Number(o.price.replace(/\D/g, ""))),
       })),
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: d.faqs.map((f) => ({
-        "@type": "Question",
-        name: f.question,
-        acceptedAnswer: { "@type": "Answer", text: f.answer },
-      })),
-    },
+    faqSchema(d.faqs, d.lang),
+    ...(d.videos ?? []).map((v) =>
+      youtubeVideoSchema({ videoId: v.videoId, name: v.title, description: v.caption }),
+    ),
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",

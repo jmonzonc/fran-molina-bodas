@@ -1,10 +1,21 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from "next/server"
+
+import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSession, passwordMatches } from "@/lib/admin-session"
 
 export async function POST(request: Request) {
-  const { password } = await request.json();
-  
-  if (password === process.env.ADMIN_PASSWORD) {
-    return NextResponse.json({ ok: true });
+  const body: { password?: unknown } | null = await request.json().catch(() => null)
+
+  if (!passwordMatches(body?.password)) {
+    return NextResponse.json({ ok: false }, { status: 401 })
   }
-  return NextResponse.json({ ok: false }, { status: 401 });
+
+  const response = NextResponse.json({ ok: true })
+  response.cookies.set(ADMIN_COOKIE, createSession(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/api",
+    maxAge: ADMIN_SESSION_SECONDS,
+  })
+  return response
 }

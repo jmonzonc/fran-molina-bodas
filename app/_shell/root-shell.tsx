@@ -20,9 +20,9 @@ import {
   PACK_COMPLETO,
 } from "@/lib/config"
 import { schemaPrice } from "@/lib/format"
+import { IN_LANGUAGE } from "@/lib/schema"
 import { I18nProvider } from "@/components/i18n-provider"
 import { getDict } from "@/lib/i18n/dictionaries"
-import { getContent } from "@/lib/i18n/content"
 import { OG_LOCALE, ROUTES, languageAlternates, type Locale } from "@/lib/i18n/config"
 import "../globals.css"
 
@@ -63,9 +63,8 @@ const esMetadata: Metadata = {
     template: `%s | ${BUSINESS_INFO.name}`,
   },
   description:
-    "Fotógrafo y videógrafo de bodas premium en Tarragona y Costa Daurada. " +
-    "Reportajes de preboda, boda completa y postboda con estilo natural y elegante mediterráneo desde 2018. " +
-    `Pack completo desde ${PACK_COMPLETO.price}.`,
+    `Fotógrafo y videógrafo de bodas en Tarragona y Costa Daurada desde ${BUSINESS_INFO.foundedYear}. ` +
+    `Preboda, boda completa, Same Day Edit y postboda. Pack Completo desde ${PACK_COMPLETO.price}.`,
   authors: [{ name: "Fran Momarch", url: SITE_URL }],
   creator: "Fran Momarch",
   publisher: BUSINESS_INFO.name,
@@ -174,7 +173,6 @@ const personSchema = {
   url: SITE_URL,
   email: EMAIL,
   telephone: PHONE_DISPLAY,
-  image: `${SITE_URL}/images/fran-molina-march-fotografo-bodas-tarragona.jpg`,
   sameAs: [
     SOCIAL_LINKS.instagram,
     SOCIAL_LINKS.facebook,
@@ -206,8 +204,8 @@ const localBusinessSchema = {
   url: SITE_URL,
   telephone: PHONE_DISPLAY,
   email: EMAIL,
-  logo: `${SITE_URL}/images/logo.png`,
-  image: `${SITE_URL}/images/og-image.jpg`,
+  logo: `${SITE_URL}/icon-512.png`,
+  image: `${SITE_URL}/og-fotografo-bodas-tarragona.jpg`,
   priceRange: BUSINESS_INFO.priceRange,
   currenciesAccepted: "EUR",
   paymentAccepted: "Transferencia bancaria, tarjeta de crédito",
@@ -227,7 +225,6 @@ const localBusinessSchema = {
     "@type": "PostalAddress",
     addressLocality: BUSINESS_INFO.location.city,
     addressRegion: "Cataluña",
-    postalCode: "43000",
     addressCountry: BUSINESS_INFO.location.country,
   },
   geo: {
@@ -290,7 +287,8 @@ const websiteSchema = {
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
   url: SITE_URL,
-  name: `${BUSINESS_INFO.name} — Fotógrafo de Bodas Tarragona`,
+  name: BUSINESS_INFO.shortName,
+  alternateName: BUSINESS_INFO.name,
   description:
     "Web oficial de Fran Momarch, fotógrafo y videógrafo de bodas premium " +
     "en Tarragona y la Costa Daurada.",
@@ -298,47 +296,7 @@ const websiteSchema = {
   publisher: { "@id": `${SITE_URL}/#business` },
 }
 
-/**
- * ⚠️  contentUrl apunta a una URL firmada de Supabase con token embebido.
- * Cuando el bucket pase a público, sustituir por la URL limpia: Google
- * descarta VideoObject cuyo contentUrl devuelve 403 tras la expiración.
- */
-const videoObjectSchema = {
-  "@context": "https://schema.org",
-  "@type": "VideoObject",
-  name: "Vídeo de bodas en Tarragona — Fran Momarch Fotografía",
-  description:
-    "Showreel de fotografía y vídeo de bodas premium en Tarragona y la Costa Daurada. Estilo cinematográfico natural.",
-  thumbnailUrl: `${SITE_URL}/images/hero-poster.jpg`,
-  uploadDate: "2026-03-23",
-  contentUrl:
-    "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/loop%20video.mp4?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzL2xvb3AgdmlkZW8ubXA0IiwiaWF0IjoxNzc1MjI4NTAzLCJleHAiOjIwOTA1ODg1MDN9.su-8GN2oqVOuv92gQCXwINxy2cClzQQKI6-FsAOUePs",
-}
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
-  ],
-}
-
 const HTML_LANG: Record<Locale, string> = { es: "es", ca: "ca", en: "en" }
-const IN_LANGUAGE: Record<Locale, string> = { es: "es-ES", ca: "ca-ES", en: "en-GB" }
-
-function faqSchemaFor(lang: Locale) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    inLanguage: IN_LANGUAGE[lang],
-    mainEntity: getContent(lang).faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
-    })),
-  }
-}
-
 // ─── Root Shell (un root layout por idioma lo envuelve) ───────────────────────
 
 export function RootShell({
@@ -366,9 +324,6 @@ export function RootShell({
               personSchema,
               localBusinessSchema,
               { ...websiteSchema, inLanguage: IN_LANGUAGE[lang] },
-              videoObjectSchema,
-              breadcrumbSchema,
-              faqSchemaFor(lang),
             ]),
           }}
         />

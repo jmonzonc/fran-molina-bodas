@@ -2,18 +2,20 @@ import type { Metadata } from "next"
 
 import { BUSINESS_INFO, PACK_COMPLETO, SITE_URL } from "@/lib/config"
 import { languageAlternates } from "@/lib/i18n/config"
+import { getDict } from "@/lib/i18n/dictionaries"
 import { ServicesPage } from "@/components/pages/services-page"
 
+const t = getDict("es").meta
+
 export const metadata: Metadata = {
-  title: "Servicios de Fotografía y Vídeo de Bodas | Fran Momarch — Tarragona",
-  description:
-    "Servicios de fotografía y vídeo de bodas en Tarragona: preboda, boda completa, same day edit y postboda. Descubre cómo trabajamos.",
+  title: { absolute: t.servicesTitle },
+  description: t.servicesDescription,
   alternates: {
     canonical: `${SITE_URL}/servicios`,
     languages: languageAlternates("services", SITE_URL),
   },
   openGraph: {
-    title: "Servicios de Fotografía y Vídeo de Bodas | Fran Momarch — Tarragona",
+    title: t.servicesTitle,
     description: `Preboda, boda completa, same day edit y postboda. Conoce nuestro proceso y cada servicio en detalle. Pack completo desde ${PACK_COMPLETO.price}.`,
     url: `${SITE_URL}/servicios`,
     type: "website",
@@ -28,8 +30,13 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: t.servicesTitle,
+    description: t.servicesDescription,
+    images: [`${SITE_URL}/images/og-image.jpg`],
+  },
 }
-
 
 export default function Page() {
   return <ServicesPage lang="es" />

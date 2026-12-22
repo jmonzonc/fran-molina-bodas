@@ -87,7 +87,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/4.JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzQuSlBHIiwiaWF0IjoxNzc1NjcxNzMyLCJleHAiOjIwOTEwMzE3MzJ9.DTiLk2R8b7k683nZxbOOI2LjV2yeDNQjkuDJPApZRhM",
     title: "Fotógrafo de boda en Tarragona — Playa",
     description: "Recuerdos junto al mar",
-    alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar",
+    alt: "Sesión de postboda junto al mar, Tarragona",
   },
   {
     id: 9,
@@ -105,7 +105,7 @@ export const PORTFOLIO_ITEMS: PortfolioItem[] = [
       "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/2%20(1).JPG?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzLzIgKDEpLkpQRyIsImlhdCI6MTc3NDM4MDM3NCwiZXhwIjoyMDg5NzQwMzc0fQ.ZsEnvq5fFdUxTKP-Qt1veSYYkp_u9J2WKSya0tO23nU",
     title: "Fotógrafo de boda en Tarragona — Atardecer",
     description: "Recuerdos en la playa",
-    alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar",
+    alt: "Sesión de postboda al atardecer, Tarragona",
   },
   {
     id: 11,

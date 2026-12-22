@@ -18,7 +18,7 @@ import { Container, Section } from "@/components/ui/container"
  * 4. Layout en dos columnas: recupera el ancho muerto de max-w-3xl.
  * 5. Textos y precios interpolados desde lib/faqs.ts (fuente única).
  *
- * El JSON-LD FAQPage vive en app/layout.tsx importando `faqPageSchema`.
+ * El JSON-LD FAQPage lo emite cada página que pinta la sección (lib/schema.ts).
  */
 export function FaqSection({ lang }: { lang: Locale }) {
   const t = getDict(lang).faq

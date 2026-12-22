@@ -19,6 +19,8 @@ import type { NextConfig } from "next"
 const nextConfig: NextConfig = {
   experimental: {
     viewTransition: true,
+    // 404 propia con varios root layouts (app/global-not-found.tsx).
+    globalNotFound: true,
   },
   images: {
     formats: ["image/avif", "image/webp"],

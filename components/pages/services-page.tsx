@@ -15,6 +15,7 @@ import {
   getWhatsAppLink,
 } from "@/lib/config"
 import { schemaPrice } from "@/lib/format"
+import { SERVICE_VIDEOS, faqSchema } from "@/lib/schema"
 import type { Locale } from "@/lib/i18n/config"
 import { ROUTES, homeAnchor } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
@@ -88,32 +89,6 @@ function breadcrumbSchema(lang: Locale) {
       { "@type": "ListItem", position: 2, name: t.breadcrumbHere, item: `${SITE_URL}${ROUTES[lang].services}` },
     ],
   }
-}
-
-const sameDayEditVideoSchema = {
-  "@context": "https://schema.org",
-  "@type": "VideoObject",
-  name: "Ejemplo de Same Day Edit — Fran Momarch Bodas",
-  description:
-    "Ejemplo real de un Same Day Edit: resumen editado el mismo día de la boda para proyectar durante el banquete, con los momentos vividos horas antes.",
-  thumbnailUrl: "https://i.ytimg.com/vi/VqVdUwGVQMg/maxresdefault.jpg",
-  uploadDate: "2026-03-23",
-  embedUrl: "https://www.youtube.com/embed/VqVdUwGVQMg",
-  contentUrl: "https://www.youtube.com/watch?v=VqVdUwGVQMg",
-  publisher: { "@id": `${SITE_URL}/#business` },
-}
-
-const ceremoniaVideoSchema = {
-  "@context": "https://schema.org",
-  "@type": "VideoObject",
-  name: "Ejemplo de ceremonia editada — Fran Momarch Bodas",
-  description:
-    "Ejemplo real de una ceremonia de boda completamente editada, entregada en la galería online privada de los novios.",
-  thumbnailUrl: "https://i.ytimg.com/vi/n5mSVcUFwcM/maxresdefault.jpg",
-  uploadDate: "2026-03-23",
-  embedUrl: "https://www.youtube.com/embed/n5mSVcUFwcM",
-  contentUrl: "https://www.youtube.com/watch?v=n5mSVcUFwcM",
-  publisher: { "@id": `${SITE_URL}/#business` },
 }
 
 // ─── IMÁGENES ────────────────────────────────────────────────
@@ -227,8 +202,8 @@ export function ServicesPage({ lang }: { lang: Locale }) {
           __html: JSON.stringify([
             serviceSchema,
             breadcrumbSchema(lang),
-            sameDayEditVideoSchema,
-            ceremoniaVideoSchema,
+            ...SERVICE_VIDEOS,
+            faqSchema(c.faqs, lang),
           ]),
         }}
       />

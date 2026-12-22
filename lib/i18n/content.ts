@@ -54,9 +54,9 @@ const PORTFOLIO_ES: Record<number, PortfolioText> = {
   5: { place: "Barcelona — Castellardal", description: "Ramo de novia", alt: "La novia y el ramo, Castellardal, Barcelona" },
   6: { place: "Girona — Celebración", description: "Mejor con amigos", alt: "Celebrando juntos en Can Riera de la Pineda, Girona" },
   7: { place: "Barcelona — Preboda", description: "Momentos románticos", alt: "Preboda romántica en Barcelona, sesión de fotos para parejas" },
-  8: { place: "Tarragona — Playa", description: "Recuerdos junto al mar", alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar" },
+  8: { place: "Tarragona — Playa", description: "Recuerdos junto al mar", alt: "Sesión de postboda junto al mar, Tarragona" },
   9: { place: "Girona — Llegada", description: "El comienzo", alt: "Pareja entrando en la ceremonia en una motocicleta" },
-  10: { place: "Tarragona — Atardecer", description: "Recuerdos en la playa", alt: "Sesión de postboda en el Bosque de la Marquesa, recuerdos junto al mar" },
+  10: { place: "Tarragona — Atardecer", description: "Recuerdos en la playa", alt: "Sesión de postboda al atardecer, Tarragona" },
   11: { place: "Tarragona — El Rourell, pareja", description: "Momento especial", alt: "Momento íntimo en pareja, Tarragona" },
   12: { place: "Girona — Preboda en pareja", description: "Nuevo capítulo", alt: "Sesión preboda en Girona" },
 }

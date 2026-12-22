@@ -4,12 +4,7 @@ import type { Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
 import { HeroVideo } from "@/components/hero-video"
 
-/**
- * ⚠️  URL firmada de Supabase: el token viaja en el bundle. Migrar a bucket
- * público o Vercel Blob y sustituir esta constante.
- */
-const HERO_VIDEO_MP4 =
-  "https://clmmicwprzdhnkbeczoi.supabase.co/storage/v1/object/sign/Web's%20components/loop%20video.mp4?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9iZjI4ZmRhYS05MDQzLTQ1NDQtODIzNy1kZjI4MmYxYTBkMzEiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWIncyBjb21wb25lbnRzL2xvb3AgdmlkZW8ubXA0IiwiaWF0IjoxNzc1MjI4NTAzLCJleHAiOjIwOTA1ODg1MDN9.su-8GN2oqVOuv92gQCXwINxy2cClzQQKI6-FsAOUePs"
+const HERO_VIDEO_MP4 = "/videos/hero-loop.mp4"
 
 const HERO_POSTER = "/images/hero-poster.jpg"
 

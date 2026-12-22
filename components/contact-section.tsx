@@ -163,7 +163,7 @@ export function ContactSection() {
   return (
     <section
       id="contacto"
-      className="sobre-oscuro relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
+      className="sobre-oscuro grano relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/ContactPage"

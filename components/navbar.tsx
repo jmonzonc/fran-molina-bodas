@@ -156,7 +156,7 @@ export function Navbar() {
   // Las páginas legales y /admin no tienen hero oscuro: ahí el menú va siempre con fondo.
   const hasHero = (Object.values(ROUTES[lang]) as string[]).includes(pathname)
   const bg =
-    scrolled || mobileOpen || !hasHero ? "bg-[#111827]/90 backdrop-blur-md shadow-lg" : "bg-transparent"
+    scrolled || mobileOpen || !hasHero ? `bg-[#111827]/90 backdrop-blur-md ${hidden && !mobileOpen ? "" : "shadow-lg"}` : "bg-transparent"
 
   return (
     <nav

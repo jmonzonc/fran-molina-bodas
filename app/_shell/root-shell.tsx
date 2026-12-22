@@ -6,6 +6,7 @@ import { Navbar } from "@/components/navbar"
 import { CookieBanner } from "@/components/cookie-banner"
 import { SmoothScroll } from "@/components/smooth-scroll"
 import { ScrollProgress } from "@/components/scroll-progress"
+import { ViewfinderCursor } from "@/components/viewfinder-cursor"
 import { FloatingWhatsApp } from "@/components/floating-whatsapp"
 import {
   SITE_URL,
@@ -384,6 +385,7 @@ export function RootShell({
             <ViewTransition name="pagina">{children}</ViewTransition>
           </div>
           <FloatingWhatsApp />
+          <ViewfinderCursor enlargeLabel={getDict(lang).portfolio.enlarge} />
           <CookieBanner />
         </I18nProvider>
       </body>

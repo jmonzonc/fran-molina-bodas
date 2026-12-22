@@ -271,7 +271,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ 02 LA BODA ═══ */}
-        <Section id="boda" className="scroll-mt-14 bg-gradient-to-b from-secondary/20 to-background">
+        <Section id="boda" className="scroll-mt-14 bg-lino">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className="lg:order-2">
@@ -311,7 +311,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                     key={op.name}
                     className={`group flex flex-col rounded-3xl border p-6 sm:p-7 ${op.featured ? "sm:col-span-2 lg:col-span-1" : ""} transition-[transform,box-shadow,border-color] duration-500 ease-suave hover:-translate-y-0.5 hover:shadow-2xl ${
                       op.featured
-                        ? "sobre-oscuro border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
+                        ? "sobre-oscuro grano border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
                         : "border-border bg-card shadow-md hover:border-accent/40"
                     }`}
                   >
@@ -362,7 +362,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ 03 SAME DAY EDIT ═══ */}
-        <Section id="same-day-edit" className="sobre-oscuro scroll-mt-14 bg-[#111827]">
+        <Section id="same-day-edit" className="sobre-oscuro grano scroll-mt-14 bg-[#111827]">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
               <div>
@@ -407,7 +407,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ PACK COMPLETO ═══ */}
-        <section id="pack-completo" className="sobre-oscuro relative scroll-mt-14 overflow-hidden bg-[#1a365d] py-[clamp(3.75rem,7vw,6.5rem)]">
+        <section id="pack-completo" className="sobre-oscuro grano relative scroll-mt-14 overflow-hidden bg-[#1a365d] py-[clamp(3.75rem,7vw,6.5rem)]">
           <div className="pointer-events-none absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-[#d4a574]/10 blur-3xl" aria-hidden="true" />
           <Container width="content" className="relative">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
@@ -439,7 +439,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                       />
                     </div>
                   </div>
-                  <p className="pt-1 text-sm font-medium text-emerald-300">{t.pack.youSave(PACK_COMPLETO.savingsLabel)}</p>
+                  <p className="pt-1 text-sm font-medium text-[#d4a574]">{t.pack.youSave(PACK_COMPLETO.savingsLabel)}</p>
                 </div>
               </div>
 

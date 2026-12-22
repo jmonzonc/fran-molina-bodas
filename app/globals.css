@@ -5,8 +5,10 @@
 
 :root {
   /* Luxury Wedding Photographer Color Palette */
-  --background: #f9fafb;
+  --background: #fbfaf7;
   --foreground: #111827;
+  /* Segunda superficie clara: alterna con --background, sin degradados */
+  --lino: #f5f0e6;
   --card: #ffffff;
   --card-foreground: #111827;
   --popover: #ffffff;
@@ -23,8 +25,8 @@
   --accent-foreground: #1a365d;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: #e5e7eb;
-  --input: #e5e7eb;
+  --border: #e8e2d6;
+  --input: #e8e2d6;
   --ring: #d4a574;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -85,6 +87,7 @@
   --font-serif: var(--font-serif), 'Cormorant Garamond', serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
+  --color-lino: var(--lino);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -262,6 +265,12 @@ main { background: var(--background); }
 @keyframes hv2-aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes hv2-subir { from { transform: translateY(14px); } to { transform: none; } }
 @keyframes hv2-kenburns { from { transform: scale(1.1); } to { transform: scale(1); } }
+/* Escritorio: la foto entra desenfocada y el objetivo la clava */
+@keyframes hv2-enfocar {
+  from { transform: scale(1.07); filter: blur(14px); }
+  45% { filter: blur(5px); }
+  to { transform: scale(1); filter: blur(0); }
+}
 @keyframes hv2-bajar {
   0% { transform: translateY(-100%); }
   60%, 100% { transform: translateY(200%); }
@@ -276,6 +285,9 @@ main { background: var(--background); }
   animation-delay: var(--d, 0.6s);
 }
 .hero-v2-media img { animation: hv2-kenburns 2.4s var(--ease-out-fuerte) both; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-v2-media img { animation: hv2-enfocar 1.9s var(--ease-out-fuerte) both; }
+}
 .hero-v2-scroll { animation: hv2-bajar 2.2s var(--ease-cine) 2s infinite; }
 
 /* Móvil: el titular se pinta como texto normal (sin máscaras por palabra).
@@ -314,8 +326,161 @@ main { background: var(--background); }
 }
 
 /* Lightbox v2 */
-@keyframes lb-entrar { from { opacity: 0; } to { opacity: 1; } }
-.lightbox-v2[open] { animation: lb-entrar 0.35s var(--ease-out-fuerte); }
+/* Se abre como un diafragma desde el punto pulsado (--ix/--iy) y se cierra hacia él */
+.lightbox-v2 {
+  clip-path: circle(0 at var(--ix, 50%) var(--iy, 50%));
+  opacity: 0;
+  transition:
+    clip-path 0.45s var(--ease-cine),
+    opacity 0.45s var(--ease-cine),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+.lightbox-v2::backdrop { background: transparent; }
+.lightbox-v2[open] {
+  clip-path: circle(125vmax at var(--ix, 50%) var(--iy, 50%));
+  opacity: 1;
+  transition-duration: 0.85s, 0.3s, 0.85s, 0.85s;
+}
+@starting-style {
+  .lightbox-v2[open] { clip-path: circle(0 at var(--ix, 50%) var(--iy, 50%)); opacity: 0; }
+}
+
+/* ── Visor de cámara ───────────────────────────────────────────────
+   Un solo motivo: las esquinas del visor. En las fotos encuadran, en el
+   cursor enfocan y en los iconos de servicio hacen de marco. */
+.visor {
+  --visor-largo: 22px;
+  --visor-grosor: 1.5px;
+  --visor-color: rgb(255 255 255 / 0.9);
+  --_h: linear-gradient(var(--visor-color) 0 0);
+  background:
+    var(--_h) 0 0 / var(--visor-largo) var(--visor-grosor),
+    var(--_h) 0 0 / var(--visor-grosor) var(--visor-largo),
+    var(--_h) 100% 0 / var(--visor-largo) var(--visor-grosor),
+    var(--_h) 100% 0 / var(--visor-grosor) var(--visor-largo),
+    var(--_h) 0 100% / var(--visor-largo) var(--visor-grosor),
+    var(--_h) 0 100% / var(--visor-grosor) var(--visor-largo),
+    var(--_h) 100% 100% / var(--visor-largo) var(--visor-grosor),
+    var(--_h) 100% 100% / var(--visor-grosor) var(--visor-largo);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Encuadre: las esquinas entran desde el borde de la foto y se asientan */
+.visor-foto {
+  position: absolute;
+  inset: 14px;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 0.45s var(--ease-out-fuerte), transform 0.7s var(--ease-out-fuerte);
+}
+.visor-icono {
+  position: absolute;
+  inset: 0;
+  --visor-largo: 12px;
+  --visor-color: rgb(212 165 116 / 0.75);
+  transition: transform 0.6s var(--ease-out-fuerte);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover > .visor-foto,
+  .group:hover > * > .visor-foto { opacity: 1; transform: none; }
+  .group:hover .visor-icono { transform: scale(0.88); }
+
+  /* Profundidad de campo: la foto señalada queda a foco y las vecinas se van */
+  .enfoque .enfoque-foto img {
+    transition: transform 1.2s var(--ease-out-fuerte), filter 0.7s var(--ease-out-fuerte);
+  }
+  .enfoque:has(.enfoque-foto:hover) .enfoque-foto:not(:hover) img {
+    filter: blur(1.75px) saturate(0.88);
+    transform: scale(1.012);
+    transition-delay: 0.12s;
+  }
+}
+
+/* Cursor de enfoque: solo lo activa ViewfinderCursor (ratón y JS disponibles) */
+.cursor-visor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 55;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out-fuerte);
+}
+.cursor-visor[data-activo] { opacity: 1; }
+.cursor-visor-marco {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  left: -34px;
+  top: -34px;
+  --visor-largo: 16px;
+  --visor-grosor: 2px;
+  --visor-color: #fff;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.45));
+  transform: scale(1.5);
+  transition: transform 0.55s var(--ease-out-fuerte);
+}
+/* Buscando foco (blanco) → foco clavado (dorado) → disparo (se cierra) */
+.cursor-visor[data-activo] .cursor-visor-marco { transform: scale(1); }
+.cursor-visor[data-foco] .cursor-visor-marco { --visor-color: #ecc79c; transform: scale(0.86); }
+.cursor-visor[data-disparo] .cursor-visor-marco { transform: scale(0.66); transition-duration: 0.12s; }
+.cursor-visor-punto {
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgb(0 0 0 / 0.5);
+  transition: background-color 0.3s;
+}
+.cursor-visor[data-foco] .cursor-visor-punto { background: #ecc79c; }
+.cursor-visor-texto {
+  position: absolute;
+  top: 42px;
+  left: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgb(15 26 43 / 0.72);
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+:root[data-cursor-visor] [data-visor],
+:root[data-cursor-visor] [data-visor] * { cursor: none; }
+
+/* Luz de relleno: un reflejo tenue sigue al puntero dentro del botón dorado */
+.luz { position: relative; isolation: isolate; overflow: hidden; }
+.luz::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(110px circle at var(--lx, 50%) var(--ly, 50%), rgb(255 246 230 / 0.6), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-out-fuerte);
+}
+@media (hover: hover) and (pointer: fine) {
+  .luz:hover::before { opacity: 1; }
+}
+
+/* Grano fotográfico: rompe las bandas de los degradados oscuros */
+.grano { position: relative; }
+.grano::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 256px;
+}
 
 /* Halo que sigue al puntero (tarjetas de servicio) */
 .spotlight { position: relative; isolation: isolate; }

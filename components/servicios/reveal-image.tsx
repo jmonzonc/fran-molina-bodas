@@ -7,7 +7,7 @@ import { EASE_SUAVE } from "@/lib/motion"
 
 /**
  * Foto de capítulo: se descubre de abajo arriba (clip-path) mientras la
- * imagen se asienta desde un leve zoom. Una sola vez, al entrar.
+ * imagen entra en foco. Una sola vez, al entrar.
  */
 export function RevealImage({
   src,
@@ -32,8 +32,8 @@ export function RevealImage({
     >
       <motion.div
         className="absolute inset-0"
-        initial={reduce ? false : { scale: 1.15 }}
-        whileInView={{ scale: 1 }}
+        initial={reduce ? false : { scale: 1.06, filter: "blur(10px)" }}
+        whileInView={{ scale: 1, filter: "blur(0px)" }}
         viewport={{ once: true, margin: "-10%" }}
         transition={{ duration: 1.6, ease: EASE_SUAVE }}
       >
@@ -47,6 +47,7 @@ export function RevealImage({
           className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.02]"
         />
       </motion.div>
+      <span className="visor visor-foto" aria-hidden="true" />
     </motion.div>
   )
 }

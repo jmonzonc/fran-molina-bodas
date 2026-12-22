@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion"
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE } from "@/lib/motion"
@@ -45,11 +45,13 @@ const SIZES: Record<(typeof LAYOUT)[number], string> = {
 function PortfolioCard({
   item,
   index,
+  total,
   onOpen,
 }: {
   item: GalleryItem
   index: number
-  onOpen: () => void
+  total: number
+  onOpen: (origin: { x: number; y: number }) => void
 }) {
   const reduce = useReducedMotion()
   const { t } = useI18n()
@@ -62,13 +64,22 @@ function PortfolioCard({
       animate={{ opacity: 1, clipPath: "inset(0% 0 0 0 round 1rem)" }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.7, ease: EASE_SUAVE, delay: (index % 3) * 0.06 }}
-      className={`group relative overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
+      className={`enfoque-foto group relative overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
       itemScope
       itemType="https://schema.org/ImageObject"
     >
       <button
         type="button"
-        onClick={onOpen}
+        data-visor
+        onClick={(e) => {
+          const box = e.currentTarget.getBoundingClientRect()
+          // Con teclado clientX/Y son 0: el diafragma se abre desde el centro de la foto.
+          const byPointer = e.detail > 0
+          onOpen({
+            x: byPointer ? e.clientX : box.left + box.width / 2,
+            y: byPointer ? e.clientY : box.top + box.height / 2,
+          })
+        }}
         className="foco-interior sobre-oscuro absolute inset-0 block h-full w-full cursor-zoom-in rounded-2xl text-left"
         aria-label={`${t.portfolio.enlarge}: ${item.alt}`}
       >
@@ -82,10 +93,17 @@ function PortfolioCard({
           itemProp="contentUrl"
         />
         <span
-          className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/90 via-[#0f1a2b]/45 via-35% to-transparent to-70% opacity-90 transition-opacity duration-700 group-hover:opacity-100"
+          className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/85 via-[#0f1a2b]/40 via-30% to-transparent to-60%"
           aria-hidden="true"
         />
-        <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+        <span className="visor visor-foto" aria-hidden="true" />
+        <span
+          className="tabular absolute right-7 top-6 text-[11px] font-medium tracking-[0.12em] text-white opacity-0 transition-opacity duration-500 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)] group-hover:opacity-100"
+          aria-hidden="true"
+        >
+          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </span>
+        <span className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
           <span>
             <span className="block text-[11px] font-medium uppercase tracking-eyebrow text-[#d4a574]">
               {t.portfolio.filters[item.category]}
@@ -99,12 +117,6 @@ function PortfolioCard({
               </span>
             )}
           </span>
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white opacity-0 backdrop-blur-md transition-opacity duration-500 group-hover:opacity-100 group-has-focus-visible:opacity-100"
-            aria-hidden="true"
-          >
-            <Plus className="h-5 w-5" />
-          </span>
         </span>
       </button>
     </motion.article>
@@ -114,11 +126,13 @@ function PortfolioCard({
 function Lightbox({
   items,
   index,
+  origin,
   onClose,
   onMove,
 }: {
   items: GalleryItem[]
   index: number | null
+  origin: { x: number; y: number }
   onClose: () => void
   onMove: (delta: number) => void
 }) {
@@ -162,7 +176,11 @@ function Lightbox({
     }
   }, [isOpen])
 
-  const item = index !== null ? items[index] : null
+  // Mientras el diafragma se cierra sigue a la vista la última foto.
+  const [shown, setShown] = useState<number | null>(null)
+  if (index !== null && index !== shown) setShown(index)
+  const position = index ?? shown
+  const item = position !== null ? (items[position] ?? null) : null
 
   return (
     <dialog
@@ -177,14 +195,15 @@ function Lightbox({
         startX.current = null
       }}
       data-lenis-prevent
-      className="lightbox-v2 sobre-oscuro m-0 touch-pan-y touch-pinch-zoom h-[100dvh] max-h-none w-screen max-w-none bg-[#0f1a2b]/97 p-0 text-white backdrop:bg-[#0f1a2b]/80"
+      style={{ ["--ix" as string]: `${origin.x}px`, ["--iy" as string]: `${origin.y}px` }}
+      className="lightbox-v2 sobre-oscuro m-0 touch-pan-y touch-pinch-zoom h-[100dvh] max-h-none w-screen max-w-none bg-[#0f1a2b] p-0 text-white "
       aria-label={t.portfolio.galleryAria}
     >
       {item && (
         <div className="grid h-full grid-rows-[auto_1fr_auto]">
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
             <p className="tabular text-sm text-white/70">
-              {(index ?? 0) + 1} / {items.length}
+              {(position ?? 0) + 1} / {items.length}
             </p>
             <button
               type="button"
@@ -273,6 +292,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("Todas")
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
+  const [origin, setOrigin] = useState({ x: 0, y: 0 })
   const { t, c } = useI18n()
 
   const items = useMemo<GalleryItem[]>(
@@ -356,7 +376,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
 
         <motion.div
           layout
-          className="grid auto-rows-[18rem] grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-3"
+          className="enfoque grid auto-rows-[18rem] grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item, index) => (
@@ -364,7 +384,11 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
                 key={item.id}
                 item={item}
                 index={index}
-                onOpen={() => setOpen(index)}
+                total={filteredItems.length}
+                onOpen={(origin) => {
+                  setOrigin(origin)
+                  setOpen(index)
+                }}
               />
             ))}
           </AnimatePresence>
@@ -386,6 +410,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
       <Lightbox
         items={filteredItems}
         index={open}
+        origin={origin}
         onClose={() => setOpen(null)}
         onMove={move}
       />

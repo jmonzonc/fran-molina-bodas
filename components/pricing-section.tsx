@@ -36,7 +36,7 @@ export function PricingSection() {
     <Section
       id="precios"
       rhythm="loose"
-      className="bg-gradient-to-r from-primary/5 to-secondary/10"
+      className="bg-lino"
       aria-label={t.sectionAria}
     >
       <Container width="content">
@@ -54,35 +54,35 @@ export function PricingSection() {
 
         <motion.div
           {...reveal()}
-          className="overflow-hidden rounded-3xl bg-card shadow-2xl"
+          className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
         >
           <div className="overflow-x-auto">
             <table
               className="w-full"
               aria-label={t.tableAria}
             >
-              <thead className="bg-accent/10">
+              <thead className="border-b border-border bg-card">
                 <tr>
                   <th
-                    className="px-4 py-4 text-left text-sm font-medium text-primary sm:px-6 sm:text-base"
+                    className="px-4 py-4 text-left text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground sm:px-6"
                     scope="col"
                   >
                     {t.colService}
                   </th>
                   <th
-                    className="hidden px-6 py-4 text-center font-medium text-primary sm:table-cell"
+                    className="hidden px-6 py-4 text-center text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground sm:table-cell"
                     scope="col"
                   >
                     {t.colPhoto}
                   </th>
                   <th
-                    className="hidden px-6 py-4 text-center font-medium text-primary sm:table-cell"
+                    className="hidden px-6 py-4 text-center text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground sm:table-cell"
                     scope="col"
                   >
                     {t.colVideo}
                   </th>
                   <th
-                    className="px-4 py-4 text-right text-sm font-medium text-primary sm:px-6 sm:text-base"
+                    className="px-4 py-4 text-right text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground sm:px-6"
                     scope="col"
                   >
                     {t.colFrom}
@@ -102,7 +102,7 @@ export function PricingSection() {
                           : "hover:bg-accent/5"
                       }`}
                     >
-                      <td className="px-4 py-4 align-top sm:px-6">
+                      <td className="px-4 py-5 align-top sm:px-6">
                         <div className="flex items-start gap-2">
                           {isHighlighted && (
                             <Star
@@ -121,7 +121,7 @@ export function PricingSection() {
 
                             <div className="mt-1.5 flex gap-2 sm:hidden">
                               {row.photography && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 px-2 py-0.5 text-[11px] font-medium text-accent-ink">
                                   <Camera
                                     className="h-3 w-3"
                                     aria-hidden="true"
@@ -130,7 +130,7 @@ export function PricingSection() {
                                 </span>
                               )}
                               {row.video && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 px-2 py-0.5 text-[11px] font-medium text-accent-ink">
                                   <Video
                                     className="h-3 w-3"
                                     aria-hidden="true"
@@ -147,37 +147,37 @@ export function PricingSection() {
                         </div>
                       </td>
 
-                      <td className="hidden px-6 py-4 text-center align-top sm:table-cell">
+                      <td className="hidden px-6 py-5 text-center align-top sm:table-cell">
                         {row.photography ? (
                           <Check
-                            className="mx-auto h-5 w-5 text-emerald-600"
+                            className="mx-auto h-5 w-5 text-accent-ink"
                             aria-label={t.included}
                           />
                         ) : (
                           <Minus
-                            className="mx-auto h-5 w-5 text-muted-foreground/40"
+                            className="mx-auto h-5 w-5 text-muted-foreground/50"
                             aria-label={t.notIncluded}
                           />
                         )}
                       </td>
 
-                      <td className="hidden px-6 py-4 text-center align-top sm:table-cell">
+                      <td className="hidden px-6 py-5 text-center align-top sm:table-cell">
                         {row.video ? (
                           <Check
-                            className="mx-auto h-5 w-5 text-emerald-600"
+                            className="mx-auto h-5 w-5 text-accent-ink"
                             aria-label={t.included}
                           />
                         ) : (
                           <Minus
-                            className="mx-auto h-5 w-5 text-muted-foreground/40"
+                            className="mx-auto h-5 w-5 text-muted-foreground/50"
                             aria-label={t.notIncluded}
                           />
                         )}
                       </td>
 
-                      <td className="tabular whitespace-nowrap px-4 py-4 text-right align-top sm:px-6">
+                      <td className="tabular whitespace-nowrap px-4 py-5 text-right align-top sm:px-6">
                         <div className="flex flex-col items-end">
-                          <span className="text-sm font-semibold text-accent-ink sm:text-base">
+                          <span className="font-serif text-lg text-accent-ink sm:text-xl">
                             {row.price}
                           </span>
                           {row.individualTotalLabel && (
@@ -186,7 +186,7 @@ export function PricingSection() {
                             </span>
                           )}
                           {row.savingsLabel && (
-                            <span className="mt-0.5 text-[11px] font-medium text-emerald-700">
+                            <span className="mt-0.5 text-[11px] font-medium text-accent-ink">
                               −{row.savingsLabel}
                             </span>
                           )}
@@ -199,7 +199,7 @@ export function PricingSection() {
             </table>
           </div>
 
-          <div className="border-t border-border bg-muted/20 px-4 py-4 sm:px-6">
+          <div className="border-t border-border bg-card px-4 py-4 sm:px-6">
             <p className="text-center text-xs italic leading-relaxed text-muted-foreground sm:text-sm">
               {t.note}
             </p>

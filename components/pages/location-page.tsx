@@ -216,7 +216,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
         {/* ═══ PORTFOLIO ═══ */}
         {!d.videos && (
-          <Section className="bg-gradient-to-b from-secondary/20 to-background">
+          <Section className="bg-lino">
             <Container width="wide">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <H2>{d.portfolioTitle}</H2>
@@ -224,11 +224,11 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   {ui.allPortfolio}
                 </TextLink>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:h-[clamp(30rem,42vw,40rem)] lg:grid-cols-4 lg:grid-rows-2">
+              <div className="enfoque grid grid-cols-2 gap-3 sm:gap-5 lg:h-[clamp(30rem,42vw,40rem)] lg:grid-cols-4 lg:grid-rows-2">
                 {photos.map((p, i) => (
                   <figure
                     key={p.id}
-                    className={`group relative overflow-hidden rounded-2xl bg-muted lg:h-auto ${
+                    className={`enfoque-foto group relative overflow-hidden rounded-2xl bg-muted lg:h-auto ${
                       i === 0
                         ? "col-span-2 h-[clamp(18rem,60vw,28rem)] lg:row-span-2"
                         : i === 3
@@ -244,6 +244,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                       sizes={i === 0 || i === 3 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}
                       className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.02]"
                     />
+                    <span className="visor visor-foto" aria-hidden="true" />
                   </figure>
                 ))}
               </div>

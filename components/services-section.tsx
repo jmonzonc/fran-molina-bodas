@@ -1,14 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import {
-  Camera,
-  Film,
-  Sparkles,
-  Crown,
-  Check,
-  type LucideIcon,
-} from "lucide-react"
+import { Check } from "lucide-react"
 
 import { getWhatsAppLink } from "@/lib/config"
 import { cta } from "@/lib/cta"
@@ -16,12 +9,13 @@ import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 import { NoBreakRanges } from "@/components/no-break-ranges"
+import { OliveDivider, OliveIcon, RingsIcon, SeaIcon, WreathIcon } from "@/components/wedding-icons"
 import { Spotlight } from "@/components/spotlight"
 
-const SERVICE_ICONS: Record<string, LucideIcon> = {
-  preboda: Camera,
-  "boda-completa": Film,
-  postboda: Sparkles,
+const SERVICE_ICONS: Record<string, typeof RingsIcon> = {
+  preboda: OliveIcon,
+  "boda-completa": RingsIcon,
+  postboda: SeaIcon,
 }
 
 /**
@@ -89,18 +83,14 @@ export function ServicesSection() {
               backgroundImage:
                 "linear-gradient(to bottom right, #1a365d 0%, #0f2440 100%)",
             }}
-            className="sobre-oscuro grano overflow-hidden rounded-3xl border border-white/10 p-6 shadow-2xl transition-colors duration-700 hover:border-accent/30 sm:p-8 md:p-12"
+            className="group sobre-oscuro grano invitacion overflow-hidden rounded-3xl border border-white/10 p-8 shadow-2xl transition-colors duration-700 hover:border-accent/30 sm:p-10 md:p-14"
           >
+            <span className="invitacion-marco" aria-hidden="true" />
             <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
               <div>
                 <div className="mb-5 flex items-center gap-4">
-                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-                    <span className="visor visor-icono" aria-hidden="true" />
-                    <Crown
-                      className="h-6 w-6 text-accent"
-                      strokeWidth={1.25}
-                      aria-hidden="true"
-                    />
+                  <div className="shrink-0">
+                    <WreathIcon className="h-16 w-16 text-accent" />
                   </div>
                   <div className="min-w-0">
                     <h3
@@ -172,18 +162,15 @@ export function ServicesSection() {
         </motion.article>
 
         {/* ─── SEPARADOR ─── */}
-        <div className="mb-10 flex items-center gap-6 sm:mb-12">
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            {t.orIndividual}
-          </p>
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <div className="mb-10 text-center sm:mb-12">
+          <OliveDivider className="mb-3" />
+          <p className="text-xs uppercase tracking-eyebrow text-muted-foreground">{t.orIndividual}</p>
         </div>
 
         {/* ─── SERVICIOS INDIVIDUALES ─── */}
         <div className="grid grid-cols-1 gap-6 sm:gap-6 md:grid-cols-[1fr_1.45fr_1fr] lg:gap-8">
           {SERVICES.map((service, index) => {
-            const Icon = SERVICE_ICONS[service.id] || Camera
+            const Icon = SERVICE_ICONS[service.id] || RingsIcon
 
             return (
               <motion.article
@@ -195,12 +182,9 @@ export function ServicesSection() {
               >
                 <Spotlight className="group flex w-full flex-col rounded-3xl border border-border/60 bg-card p-6 shadow-lg transition-[transform,box-shadow,border-color] duration-500 ease-suave hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-2xl sm:p-8">
                   <div className="mb-5 flex justify-center sm:mb-6">
-                    <div className="relative flex h-20 w-20 items-center justify-center">
-                      <span className="visor visor-icono" aria-hidden="true" />
+                    <div className="medallon h-24 w-24">
                       <Icon
-                        className="h-9 w-9 text-accent-ink"
-                        strokeWidth={1.25}
-                        aria-hidden="true"
+                        className="h-14 w-14 text-accent-ink"
                       />
                     </div>
                   </div>

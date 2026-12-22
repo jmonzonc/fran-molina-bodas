@@ -1,11 +1,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Camera, Check, Minus, Star, Video } from "lucide-react"
+import { Camera, Check, Minus, Video } from "lucide-react"
 
 import { PRICING_DATA } from "@/lib/config"
 import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
+import { RingsIcon } from "@/components/wedding-icons"
 import { Container, Section } from "@/components/ui/container"
 
 /**
@@ -54,9 +55,10 @@ export function PricingSection() {
 
         <motion.div
           {...reveal()}
-          className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
+          className="invitacion rounded-3xl bg-card p-3.5 shadow-xl"
         >
-          <div className="overflow-x-auto">
+          <span className="invitacion-marco" aria-hidden="true" />
+          <div className="overflow-x-auto rounded-xl">
             <table
               className="w-full"
               aria-label={t.tableAria}
@@ -105,9 +107,9 @@ export function PricingSection() {
                       <td className="px-4 py-5 align-top sm:px-6">
                         <div className="flex items-start gap-2">
                           {isHighlighted && (
-                            <Star
-                              className="mt-1 h-4 w-4 shrink-0 fill-accent text-accent"
-                              aria-hidden="true"
+                            <RingsIcon
+                              className="-ml-1 -mt-0.5 h-7 w-7 shrink-0 text-accent-ink"
+                              strokeWidth={1.8}
                             />
                           )}
                           <div className="min-w-0">

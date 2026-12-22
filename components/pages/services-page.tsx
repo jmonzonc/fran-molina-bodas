@@ -1,7 +1,7 @@
 import { Fragment } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Check, Clock, Images, Film, Heart, Sparkles } from "lucide-react"
+import { Check, Clock, Images, Film, Sparkles } from "lucide-react"
 
 import {
   SITE_URL,
@@ -29,6 +29,7 @@ import { ProcessSection } from "@/components/process-section"
 import { FaqSection } from "@/components/faq-section"
 import { ContactSection } from "@/components/contact-section"
 import { NoBreakRanges } from "@/components/no-break-ranges"
+import { RingsIcon } from "@/components/wedding-icons"
 import { Spotlight } from "@/components/spotlight"
 
 /**
@@ -173,7 +174,7 @@ function PrecioCta({
   )
 }
 
-const OPCIONES_ICONS = [Images, Film, Heart] as const
+const OPCIONES_ICONS = [Images, Film, RingsIcon] as const
 const OPCIONES_KEYS = ["bodaFoto", "bodaVideo", "bodaCompleta"] as const
 
 // ─── PÁGINA ──────────────────────────────────────────────────

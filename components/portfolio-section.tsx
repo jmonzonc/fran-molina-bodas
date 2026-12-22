@@ -45,13 +45,11 @@ const SIZES: Record<(typeof LAYOUT)[number], string> = {
 function PortfolioCard({
   item,
   index,
-  total,
   onOpen,
 }: {
   item: GalleryItem
   index: number
-  total: number
-  onOpen: (origin: { x: number; y: number }) => void
+  onOpen: () => void
 }) {
   const reduce = useReducedMotion()
   const { t } = useI18n()
@@ -64,22 +62,14 @@ function PortfolioCard({
       animate={{ opacity: 1, clipPath: "inset(0% 0 0 0 round 1rem)" }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.7, ease: EASE_SUAVE, delay: (index % 3) * 0.06 }}
-      className={`enfoque-foto group relative overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
+      className={`velo-foto group relative overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
       itemScope
       itemType="https://schema.org/ImageObject"
     >
       <button
         type="button"
-        data-visor
-        onClick={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          // Con teclado clientX/Y son 0: el diafragma se abre desde el centro de la foto.
-          const byPointer = e.detail > 0
-          onOpen({
-            x: byPointer ? e.clientX : box.left + box.width / 2,
-            y: byPointer ? e.clientY : box.top + box.height / 2,
-          })
-        }}
+        data-alianzas
+        onClick={onOpen}
         className="foco-interior sobre-oscuro absolute inset-0 block h-full w-full cursor-zoom-in rounded-2xl text-left"
         aria-label={`${t.portfolio.enlarge}: ${item.alt}`}
       >
@@ -96,13 +86,7 @@ function PortfolioCard({
           className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/85 via-[#0f1a2b]/40 via-30% to-transparent to-60%"
           aria-hidden="true"
         />
-        <span className="visor visor-foto" aria-hidden="true" />
-        <span
-          className="tabular absolute right-7 top-6 text-[11px] font-medium tracking-[0.12em] text-white opacity-0 transition-opacity duration-500 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)] group-hover:opacity-100"
-          aria-hidden="true"
-        >
-          {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-        </span>
+        <span className="hilo" aria-hidden="true" />
         <span className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
           <span>
             <span className="block text-[11px] font-medium uppercase tracking-eyebrow text-[#d4a574]">
@@ -112,7 +96,7 @@ function PortfolioCard({
               {item.place}
             </span>
             {item.description && (
-              <span className="mt-0.5 block text-sm text-white/80" itemProp="description">
+              <span className="mt-0.5 block font-serif text-[15px] italic text-white/85" itemProp="description">
                 {item.description}
               </span>
             )}
@@ -126,13 +110,11 @@ function PortfolioCard({
 function Lightbox({
   items,
   index,
-  origin,
   onClose,
   onMove,
 }: {
   items: GalleryItem[]
   index: number | null
-  origin: { x: number; y: number }
   onClose: () => void
   onMove: (delta: number) => void
 }) {
@@ -176,7 +158,7 @@ function Lightbox({
     }
   }, [isOpen])
 
-  // Mientras el diafragma se cierra sigue a la vista la última foto.
+  // Mientras el velo cae sigue a la vista la última foto.
   const [shown, setShown] = useState<number | null>(null)
   if (index !== null && index !== shown) setShown(index)
   const position = index ?? shown
@@ -195,21 +177,20 @@ function Lightbox({
         startX.current = null
       }}
       data-lenis-prevent
-      style={{ ["--ix" as string]: `${origin.x}px`, ["--iy" as string]: `${origin.y}px` }}
-      className="lightbox-v2 sobre-oscuro m-0 touch-pan-y touch-pinch-zoom h-[100dvh] max-h-none w-screen max-w-none bg-[#0f1a2b] p-0 text-white "
+      className="lightbox-v2 m-0 touch-pan-y touch-pinch-zoom h-[100dvh] max-h-none w-screen max-w-none bg-lino p-0 text-primary "
       aria-label={t.portfolio.galleryAria}
     >
       {item && (
         <div className="grid h-full grid-rows-[auto_1fr_auto]">
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
-            <p className="tabular text-sm text-white/70">
+            <p className="font-serif text-base italic text-muted-foreground">
               {(position ?? 0) + 1} / {items.length}
             </p>
             <button
               type="button"
               onClick={onClose}
               autoFocus
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15"
               aria-label={t.portfolio.close}
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -221,7 +202,7 @@ function Lightbox({
               <motion.div
                 key={item.id}
                 custom={direction}
-                className="absolute inset-0 px-4 sm:px-20"
+                className="absolute inset-0 px-4 pb-6 pt-2 sm:px-20"
                 initial={{ opacity: 0, x: direction * 24 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: direction * -24 }}
@@ -234,7 +215,7 @@ function Lightbox({
                     fill
                     quality={90}
                     sizes="100vw"
-                    className="object-contain"
+                    className="object-contain drop-shadow-[0_8px_14px_rgb(26_54_93/0.2)]"
                   />
                 </div>
               </motion.div>
@@ -243,7 +224,7 @@ function Lightbox({
             <button
               type="button"
               onClick={() => go(-1)}
-              className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 sm:flex"
+              className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15 sm:flex"
               aria-label={t.portfolio.prev}
             >
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -251,7 +232,7 @@ function Lightbox({
             <button
               type="button"
               onClick={() => go(1)}
-              className="absolute right-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20 sm:flex"
+              className="absolute right-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15 sm:flex"
               aria-label={t.portfolio.next}
             >
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -262,13 +243,13 @@ function Lightbox({
             <button
               type="button"
               onClick={() => go(-1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 active:bg-white/20 sm:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-primary active:bg-accent/20 sm:hidden"
               aria-label={t.portfolio.prev}
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <div aria-live="polite">
-            <p className="text-[11px] font-medium uppercase tracking-eyebrow text-[#d4a574]">
+            <p className="text-[11px] font-medium uppercase tracking-eyebrow text-accent-ink">
               {t.portfolio.filters[item.category]}
             </p>
             <p className="mt-1 font-serif text-lg leading-snug">{item.place}</p>
@@ -276,7 +257,7 @@ function Lightbox({
             <button
               type="button"
               onClick={() => go(1)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 active:bg-white/20 sm:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent/50 text-primary active:bg-accent/20 sm:hidden"
               aria-label={t.portfolio.next}
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -292,7 +273,6 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
   const [activeFilter, setActiveFilter] = useState<FilterCategory>("Todas")
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState<number | null>(null)
-  const [origin, setOrigin] = useState({ x: 0, y: 0 })
   const { t, c } = useI18n()
 
   const items = useMemo<GalleryItem[]>(
@@ -376,7 +356,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
 
         <motion.div
           layout
-          className="enfoque grid auto-rows-[18rem] grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-3"
+          className="velo grid auto-rows-[18rem] grid-cols-1 gap-4 sm:gap-5 md:grid-flow-dense md:grid-cols-3"
         >
           <AnimatePresence mode="popLayout">
             {visibleItems.map((item, index) => (
@@ -384,11 +364,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
                 key={item.id}
                 item={item}
                 index={index}
-                total={filteredItems.length}
-                onOpen={(origin) => {
-                  setOrigin(origin)
-                  setOpen(index)
-                }}
+                onOpen={() => setOpen(index)}
               />
             ))}
           </AnimatePresence>
@@ -410,7 +386,6 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
       <Lightbox
         items={filteredItems}
         index={open}
-        origin={origin}
         onClose={() => setOpen(null)}
         onMove={move}
       />

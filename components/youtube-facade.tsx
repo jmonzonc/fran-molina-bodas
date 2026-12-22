@@ -35,10 +35,10 @@ export function YouTubeFacade({
           className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/80 via-black/10 to-black/20 transition-opacity duration-500 group-hover/video:opacity-80"
           aria-hidden="true"
         />
-        <span className="relative flex flex-col items-center gap-9">
+        <span className="relative flex flex-col items-center gap-7">
           <span className="relative flex h-20 w-20 items-center justify-center">
             <span
-              className="visor absolute -inset-5 transition-transform duration-700 ease-suave group-hover/video:scale-[0.88]"
+              className="absolute -inset-2.5 rounded-full border border-[#f3deba]/80 transition-transform duration-700 ease-suave group-hover/video:scale-[1.08]"
               aria-hidden="true"
             />
             <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#d4a574] shadow-2xl transition-colors duration-500 group-hover/video:bg-[#dcb287]">

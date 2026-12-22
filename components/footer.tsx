@@ -26,7 +26,7 @@ function SocialIcon({ href, label, icon: Icon }: SocialLink) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-accent hover:text-[#1a365d] transition-all duration-300"
+      className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-white/85 transition-colors duration-300 hover:bg-accent/20 hover:text-accent"
       aria-label={label}
     >
       <Icon className="w-5 h-5" aria-hidden="true" />
@@ -52,37 +52,37 @@ export function Footer() {
 
   return (
     <footer
-      className="bg-[#111827] text-white/80 py-12 border-t border-white/10"
+      className="sobre-oscuro bg-[#111827] text-white/80 py-12 border-t border-white/10"
       role="contentinfo"
     >
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="mx-auto max-w-[1376px] px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr] md:gap-14">
 
           <div>
             <h3 className="font-serif text-2xl text-white mb-4">
               {BUSINESS_INFO.name}
             </h3>
-            <p className="text-white/60 leading-relaxed">
+            <p className="max-w-[46ch] leading-relaxed text-white/70">
               {t.description}
             </p>
           </div>
 
           <nav aria-label={t.contactAria}>
             <h4 className="font-medium text-white mb-4">{t.contact}</h4>
-            <address className="not-italic space-y-3">
-              <p className="flex items-center gap-3">
+            <address className="space-y-1 not-italic">
+              <p className="flex min-h-11 items-center gap-3 md:min-h-9">
                 <Phone className="w-4 h-4 text-accent" aria-hidden="true" />
-                <a href={PHONE_LINK} className="hover:text-accent transition-colors">
+                <a href={PHONE_LINK} className="tabular inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent md:min-h-9">
                   {PHONE_DISPLAY}
                 </a>
               </p>
-              <p className="flex items-center gap-3">
+              <p className="flex min-h-11 items-center gap-3 md:min-h-9">
                 <Mail className="w-4 h-4 text-accent" aria-hidden="true" />
-                <a href={`mailto:${EMAIL}`} className="break-all transition-colors hover:text-accent">
+                <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center break-all transition-colors duration-300 hover:text-accent md:min-h-9">
                   {EMAIL}
                 </a>
               </p>
-              <p className="flex items-center gap-3">
+              <p className="flex min-h-11 items-center gap-3 md:min-h-9">
                 <MapPin className="w-4 h-4 text-accent" aria-hidden="true" />
                 <span>
                   {BUSINESS_INFO.location.city}, {BUSINESS_INFO.location.region}
@@ -93,36 +93,36 @@ export function Footer() {
 
           <nav aria-label={t.socialAria}>
             <h4 className="font-medium text-white mb-4">{t.follow}</h4>
-            <div className="flex gap-4 mb-6">
+            <div className="mb-6 flex gap-3">
               {SOCIAL_CONFIG.map((social) => (
                 <SocialIcon key={social.href} {...social} />
               ))}
             </div>
-            <p className="text-white/40 text-xs leading-relaxed">
+            <p className="max-w-[40ch] text-xs leading-relaxed text-white/60">
               {t.tagline}
             </p>
           </nav>
         </div>
 
-        <div className="mt-10 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-white/50 text-sm">
-          <div className="flex flex-col items-center md:items-start gap-1">
+        <div className="mt-10 pt-8 border-t border-white/10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center text-sm text-white/65">
+          <div className="flex flex-col items-start gap-1">
             <p>© {currentYear} {BUSINESS_INFO.name}. {t.rights}</p>
-            <p className="text-white/35 text-xs">
+            <p className="text-xs text-white/60">
               {lang === "en" ? "Web design" : lang === "ca" ? "Disseny web" : "Diseño web"}:{" "}
-              <a href="https://www.undalab.es" target="_blank" rel="noopener" className="text-white/60 hover:text-accent transition-colors">undalab</a>
+              <a href="https://www.undalab.es" target="_blank" rel="noopener" className="text-white/80 transition-colors duration-300 hover:text-accent">undalab</a>
             </p>
           </div>
-          <nav aria-label={t.legalAria} className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
-            {t.legalNote && <span className="text-white/35">{t.legalNote}:</span>}
+          <nav aria-label={t.legalAria} className="flex flex-wrap items-center gap-x-5 md:gap-x-6">
+            {t.legalNote && <span className="text-white/60">{t.legalNote}:</span>}
             {LEGAL_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="hover:text-accent transition-colors">
+              <a key={link.href} href={link.href} className="inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent">
                 {link.label}
               </a>
             ))}
             <button
               type="button"
               onClick={openCookiePreferences}
-              className="hover:text-accent transition-colors"
+              className="inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent"
             >
               {t.cookieSettings}
             </button>

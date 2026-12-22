@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadPage() {
   return (
-    <main className="min-h-screen bg-white py-20 px-6">
+    <main className="min-h-screen bg-white px-6 pb-20 pt-28 md:pt-36">
       <article className="max-w-3xl mx-auto">
         <h1 className="text-4xl font-serif mb-2 text-neutral-900">
           Política de Privacidad

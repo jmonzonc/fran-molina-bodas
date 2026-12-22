@@ -13,6 +13,7 @@ import {
   WHATSAPP_MESSAGES,
   getWhatsAppLink,
 } from "@/lib/config"
+import { cta } from "@/lib/cta"
 import { schemaPrice } from "@/lib/format"
 import { SERVICE_VIDEOS, faqSchema } from "@/lib/schema"
 import type { Locale } from "@/lib/i18n/config"
@@ -27,6 +28,7 @@ import { RevealImage } from "@/components/servicios/reveal-image"
 import { ProcessSection } from "@/components/process-section"
 import { FaqSection } from "@/components/faq-section"
 import { ContactSection } from "@/components/contact-section"
+import { NoBreakRanges } from "@/components/no-break-ranges"
 import { Spotlight } from "@/components/spotlight"
 
 /**
@@ -109,7 +111,7 @@ const SUBNAV_IDS = ["preboda", "boda", "same-day-edit", "postboda", "pack-comple
 
 function Capitulo({ n, children, dark = false }: { n: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
+    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-eyebrow ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
       <span className="font-serif text-2xl normal-case tracking-normal">{n}</span>
       <span className="h-px w-8 bg-current opacity-50" aria-hidden="true" />
       {children}
@@ -119,7 +121,7 @@ function Capitulo({ n, children, dark = false }: { n: string; children: React.Re
 
 function Titulo({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <h2 className={`mb-5 font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.06] text-balance ${dark ? "text-white" : "text-primary"}`}>
+    <h2 className={`mb-5 font-serif text-h2 leading-heading ${dark ? "text-white" : "text-primary"}`}>
       {children}
     </h2>
   )
@@ -133,7 +135,7 @@ function Incluye({ items, dark = false }: { items: string[]; dark?: boolean }) {
           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#d4a574]/15 text-[#d4a574]">
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          {item}
+          <span><NoBreakRanges text={item} /></span>
         </li>
       ))}
     </ul>
@@ -156,17 +158,16 @@ function PrecioCta({
   return (
     <div className={`mt-9 flex flex-wrap items-center gap-x-8 gap-y-4 border-t pt-7 ${dark ? "border-white/10" : "border-border"}`}>
       <p className="tabular">
-        <span className={`block text-xs uppercase tracking-[0.18em] ${dark ? "text-white/50" : "text-muted-foreground"}`}>{from}</span>
+        <span className={`block text-xs uppercase tracking-[0.18em] ${dark ? "text-white/65" : "text-muted-foreground"}`}>{from}</span>
         <span className={`font-serif text-4xl ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>{price}</span>
       </p>
       <a
         href={getWhatsAppLink(message)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group relative inline-flex h-13 items-center overflow-hidden rounded-2xl bg-[#d4a574] px-7 py-4 text-sm font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5"
+        className={cta()}
       >
-        <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden="true" />
-        <span className="relative">{label}</span>
+        {label}
       </a>
     </div>
   )
@@ -209,7 +210,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
 
       <main itemScope itemType="https://schema.org/WebPage">
         {/* ═══ HERO ═══ */}
-        <section className="hero-v2 relative h-[72svh] min-h-[520px] w-full overflow-hidden bg-[#0f1a2b]">
+        <section className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[520px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0">
             <Image
               src={IMAGES.hero}
@@ -246,7 +247,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         <ServiciosSubnav items={SUBNAV} label={t.subnavAria} />
 
         {/* ═══ 01 PREBODA ═══ */}
-        <Section id="preboda" className="scroll-mt-16 bg-background">
+        <Section id="preboda" className="scroll-mt-14 bg-background">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <RevealImage src={IMAGES.preboda} alt={t.preboda.alt} className="h-[clamp(22rem,45vw,36rem)]" />
@@ -270,7 +271,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ 02 LA BODA ═══ */}
-        <Section id="boda" className="scroll-mt-16 bg-gradient-to-b from-secondary/20 to-background">
+        <Section id="boda" className="scroll-mt-14 bg-gradient-to-b from-secondary/20 to-background">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className="lg:order-2">
@@ -308,9 +309,9 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                 return (
                   <Spotlight
                     key={op.name}
-                    className={`group flex flex-col rounded-3xl border p-6 sm:p-7 ${op.featured ? "sm:col-span-2 lg:col-span-1" : ""} transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1.5 hover:shadow-2xl ${
+                    className={`group flex flex-col rounded-3xl border p-6 sm:p-7 ${op.featured ? "sm:col-span-2 lg:col-span-1" : ""} transition-[transform,box-shadow,border-color] duration-500 ease-suave hover:-translate-y-0.5 hover:shadow-2xl ${
                       op.featured
-                        ? "border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
+                        ? "sobre-oscuro border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
                         : "border-border bg-card shadow-md hover:border-accent/40"
                     }`}
                   >
@@ -319,26 +320,22 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                         {t.boda.recommended}
                       </span>
                     )}
-                    <Icon className="mb-4 h-8 w-8 text-[#d4a574] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" strokeWidth={1.5} aria-hidden="true" />
+                    <Icon className="mb-4 h-8 w-8 text-[#d4a574]" strokeWidth={1.5} aria-hidden="true" />
                     <h3 className={`font-serif text-2xl ${op.featured ? "text-white" : "text-primary"}`}>{op.name}</h3>
-                    <p className={`mt-2 flex-1 text-sm leading-relaxed ${op.featured ? "text-white/70" : "text-muted-foreground"}`}>{op.text}</p>
+                    <p className={`mt-2 flex-1 text-sm leading-relaxed ${op.featured ? "text-white/70" : "text-muted-foreground"}`}><NoBreakRanges text={op.text} /></p>
                     <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
                       <p className="tabular">
-                        <span className={`block text-[11px] uppercase tracking-[0.18em] ${op.featured ? "text-white/50" : "text-muted-foreground"}`}>{t.from}</span>
+                        <span className={`block text-[11px] uppercase tracking-[0.18em] ${op.featured ? "text-white/65" : "text-muted-foreground"}`}>{t.from}</span>
                         <span className={`font-serif text-3xl ${op.featured ? "text-[#d4a574]" : "text-accent-ink"}`}>{op.price}</span>
                         {op.featured && (
-                          <span className="ml-2 text-sm text-white/40 line-through">{c.bodaCompleta.individualTotalLabel}</span>
+                          <span className="ml-2 text-sm text-white/65 line-through">{c.bodaCompleta.individualTotalLabel}</span>
                         )}
                       </p>
                       <a
                         href={getWhatsAppLink(op.message)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`rounded-xl px-4 py-2.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                          op.featured
-                            ? "bg-[#d4a574] text-[#1a365d] hover:bg-[#dfb88d]"
-                            : "border-2 border-accent/40 text-accent-ink hover:border-accent hover:bg-accent hover:text-[#1a365d]"
-                        }`}
+                        className={cta({ variant: op.featured ? "gold" : "outline", size: "sm" })}
                       >
                         {t.boda.ask}
                       </a>
@@ -351,7 +348,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
             {/* Ceremonia editada */}
             <div className="mt-16 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
               <div>
-                <p className="mb-3 text-xs uppercase tracking-[0.22em] text-accent-ink">{t.boda.ceremonyEyebrow}</p>
+                <p className="mb-3 text-xs uppercase tracking-eyebrow text-accent-ink">{t.boda.ceremonyEyebrow}</p>
                 <h3 className="mb-4 font-serif text-[clamp(1.5rem,1.2rem+1vw,2.25rem)] leading-tight text-primary">
                   {t.boda.ceremonyTitle}
                 </h3>
@@ -365,7 +362,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ 03 SAME DAY EDIT ═══ */}
-        <Section id="same-day-edit" className="scroll-mt-16 bg-[#111827]">
+        <Section id="same-day-edit" className="sobre-oscuro scroll-mt-14 bg-[#111827]">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
               <div>
@@ -388,7 +385,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ 04 POSTBODA ═══ */}
-        <Section id="postboda" className="scroll-mt-16 bg-background">
+        <Section id="postboda" className="scroll-mt-14 bg-background">
           <Container width="wide">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <RevealImage src={IMAGES.postboda} alt={t.postboda.alt} className="h-[clamp(22rem,45vw,36rem)]" />
@@ -410,7 +407,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         </Section>
 
         {/* ═══ PACK COMPLETO ═══ */}
-        <section id="pack-completo" className="scroll-mt-16 relative overflow-hidden bg-[#1a365d] py-[clamp(3.75rem,7vw,6.5rem)]">
+        <section id="pack-completo" className="sobre-oscuro relative scroll-mt-14 overflow-hidden bg-[#1a365d] py-[clamp(3.75rem,7vw,6.5rem)]">
           <div className="pointer-events-none absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-[#d4a574]/10 blur-3xl" aria-hidden="true" />
           <Container width="content" className="relative">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
@@ -418,7 +415,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                 <span className="mb-5 inline-block rounded-full bg-[#d4a574] px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#1a365d]">
                   {t.pack.badge}
                 </span>
-                <h2 className="mb-4 font-serif text-[clamp(2rem,1.5rem+2.4vw,3.5rem)] leading-[1.06] text-white">{PACK_COMPLETO.name}</h2>
+                <h2 className="mb-4 font-serif text-h2 leading-heading text-white">{PACK_COMPLETO.name}</h2>
                 <p className="mb-8 max-w-[48ch] text-lg leading-relaxed text-white/70">{PACK_COMPLETO.description}</p>
 
                 {/* Comparativa visual: por separado vs pack */}
@@ -453,14 +450,13 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                   href={getWhatsAppLink(PACK_COMPLETO.whatsappMessage)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative mt-9 flex h-14 items-center justify-center overflow-hidden rounded-2xl bg-[#d4a574] text-base font-semibold uppercase tracking-wide text-[#1a365d] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5"
+                  className={`${cta({ size: "lg" })} mt-9 w-full`}
                 >
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden="true" />
-                  <span className="relative">{t.pack.cta}</span>
+                  {t.pack.cta}
                 </a>
-                <p className="mt-4 text-center text-sm text-white/50">
+                <p className="mt-4 text-center text-sm text-white/65">
                   {t.pack.compare}{" "}
-                  <Link href={homeAnchor(lang, "precios")} className="text-[#d4a574] underline-offset-4 hover:underline">
+                  <Link href={homeAnchor(lang, "precios")} className="inline-flex min-h-11 items-center text-[#d4a574] underline decoration-[#d4a574]/40 underline-offset-4 transition-colors duration-300 hover:decoration-[#d4a574]">
                     {t.pack.compareLink}
                   </Link>
                 </p>

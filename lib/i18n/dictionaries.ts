@@ -31,6 +31,7 @@ const es = {
     closeMenu: "Cerrar menú",
     mainNav: "Navegación principal",
     language: "Idioma",
+    skip: "Saltar al contenido",
   },
   hero: {
     sectionAria: `Presentación - ${BUSINESS_INFO.name}`,
@@ -125,14 +126,14 @@ const es = {
   faq: {
     sectionAria: "Preguntas frecuentes sobre fotografía de bodas",
     eyebrow: "Dudas frecuentes",
-    title: "Preguntas Frecuentes",
+    title: "Preguntas frecuentes",
     intro: `Todo lo que necesitáis saber antes de reservar vuestro fotógrafo y videógrafo de bodas en ${city}.`,
     missing: "¿Falta la vuestra? Escribidnos",
   },
   contact: {
     sectionAria: "Formulario de contacto para reservar fecha de boda",
     eyebrow: "Contacto",
-    title: "Reservad vuestro Fotógrafo de Bodas en Tarragona",
+    title: "Reservad vuestro fotógrafo de bodas en Tarragona",
     intro:
       "Contadnos vuestra boda y os contestaremos en menos de 24 horas. Disponibilidad limitada para fechas 2027-2028.",
     where: `${city}, ${region} y toda Cataluña`,
@@ -292,6 +293,7 @@ const ca: Dict = {
     closeMenu: "Tancar menú",
     mainNav: "Navegació principal",
     language: "Idioma",
+    skip: "Saltar al contingut",
   },
   hero: {
     sectionAria: `Presentació - ${BUSINESS_INFO.name}`,
@@ -553,6 +555,7 @@ const en: Dict = {
     closeMenu: "Close menu",
     mainNav: "Main navigation",
     language: "Language",
+    skip: "Skip to content",
   },
   hero: {
     sectionAria: `Introduction - ${BUSINESS_INFO.name}`,

@@ -1,10 +1,12 @@
 "use client"
 
-import { useState, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react"
 import { motion } from "framer-motion"
 import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react"
 
 import { EMAIL, PHONE_DISPLAY, PHONE_LINK, getWhatsAppLink } from "@/lib/config"
+import { cta } from "@/lib/cta"
+import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 
 interface ContactFormData {
@@ -43,6 +45,7 @@ function Field({
   value,
   onChange,
   textarea,
+  min,
 }: {
   id: string
   label: string
@@ -52,9 +55,10 @@ function Field({
   value: string
   onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
   textarea?: boolean
+  min?: string
 }) {
   const base =
-    "peer w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 pb-3 pt-6 text-white outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-transparent focus:border-accent focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_rgba(212,165,116,0.15)] [&:user-invalid]:border-red-400/70"
+    "peer w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 hover:border-white/35 pb-3 pt-6 text-white outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-transparent focus:border-accent focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_rgba(212,165,116,0.15)] [&:user-invalid]:border-red-400/70"
   const isDate = type === "date"
 
   return (
@@ -75,6 +79,7 @@ function Field({
           placeholder=" "
           required={required}
           autoComplete={autoComplete}
+          min={min}
           value={value}
           onChange={onChange}
           className={`${base} ${isDate ? "[color-scheme:dark]" : ""}`}
@@ -82,10 +87,10 @@ function Field({
       )}
       <label
         htmlFor={id}
-        className={`pointer-events-none absolute left-5 text-white/60 transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`pointer-events-none absolute left-5 text-white/60 transition-all duration-300 ease-suave ${
           isDate
             ? "top-2 text-[11px] uppercase tracking-[0.14em] text-accent/90"
-            : "top-2 text-[11px] uppercase tracking-[0.14em] text-accent/90 peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-base peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-white/60 peer-focus:top-2 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.14em] peer-focus:text-accent/90"
+            : "top-2 text-[11px] uppercase tracking-[0.14em] text-accent/90 peer-placeholder-shown:top-[1.1rem] peer-placeholder-shown:text-base peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-placeholder-shown:text-white/70 peer-focus:top-2 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.14em] peer-focus:text-accent/90"
         }`}
       >
         {label}
@@ -100,7 +105,21 @@ export function ContactSection() {
   const t = dict.contact
   const [formData, setFormData] = useState<ContactFormData>(INITIAL_FORM_STATE)
   const [sent, setSent] = useState(false)
+  const [opening, setOpening] = useState(false)
   const [emailHref, setEmailHref] = useState("")
+  // Se fija en cliente: la página es estática y el HTML llevaría la fecha del build.
+  const [today, setToday] = useState<string>()
+
+  useEffect(() => {
+    const now = new Date()
+    setToday(new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10))
+  }, [])
+
+  useEffect(() => {
+    if (!opening) return
+    const timer = setTimeout(() => setOpening(false), 4000)
+    return () => clearTimeout(timer)
+  }, [opening])
 
   const handleFieldChange =
     (field: keyof ContactFormData) =>
@@ -128,6 +147,7 @@ export function ContactSection() {
       .join("\n")
 
     setSent(true)
+    setOpening(true)
     setEmailHref(
       `mailto:${EMAIL}?subject=${encodeURIComponent(t.fallbackSubject)}&body=${encodeURIComponent(message)}`,
     )
@@ -143,7 +163,7 @@ export function ContactSection() {
   return (
     <section
       id="contacto"
-      className="relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
+      className="sobre-oscuro relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/ContactPage"
@@ -153,17 +173,14 @@ export function ContactSection() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
+      <div className="relative mx-auto grid max-w-[1376px] items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
         <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+          {...reveal()}
           className="lg:col-span-5"
         >
-          <p className="mb-5 text-xs uppercase tracking-[0.22em] text-accent">{t.eyebrow}</p>
+          <p className="mb-5 text-xs uppercase tracking-eyebrow text-accent">{t.eyebrow}</p>
           <h2
-            className="mb-5 font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.08] text-balance text-white"
+            className="mb-5 font-serif text-h2 leading-heading text-white"
             itemProp="name"
           >
             {t.title}
@@ -177,7 +194,7 @@ export function ContactSection() {
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
-              <a href={PHONE_LINK} className="transition-colors hover:text-accent">
+              <a href={PHONE_LINK} className="tabular inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent">
                 {PHONE_DISPLAY}
               </a>
             </li>
@@ -185,7 +202,7 @@ export function ContactSection() {
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-accent">
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </span>
-              <a href={`mailto:${EMAIL}`} className="break-all transition-colors hover:text-accent">
+              <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center break-all transition-colors duration-300 hover:text-accent">
                 {EMAIL}
               </a>
             </li>
@@ -205,10 +222,7 @@ export function ContactSection() {
         </motion.header>
 
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.23, 1, 0.32, 1], delay: 0.1 }}
+          {...reveal(0.1)}
           className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-md sm:p-8 lg:col-span-7"
         >
           <form
@@ -218,7 +232,7 @@ export function ContactSection() {
           >
             <Field id="contact-name" label={t.fields.name} required autoComplete="name" value={formData.name} onChange={handleFieldChange("name")} />
             <Field id="contact-email" label={t.fields.email} type="email" required autoComplete="email" value={formData.email} onChange={handleFieldChange("email")} />
-            <Field id="contact-date" label={t.fields.date} type="date" required value={formData.weddingDate} onChange={handleFieldChange("weddingDate")} />
+            <Field id="contact-date" label={t.fields.date} type="date" required min={today} value={formData.weddingDate} onChange={handleFieldChange("weddingDate")} />
             <Field id="contact-venue" label={t.fields.venue} value={formData.venue} onChange={handleFieldChange("venue")} />
             <div className="sm:col-span-2">
               <Field id="contact-message" label={t.fields.message} textarea value={formData.message} onChange={handleFieldChange("message")} />
@@ -226,14 +240,10 @@ export function ContactSection() {
 
             <button
               type="submit"
-              className="group relative mt-2 flex h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-accent px-8 text-base font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 sm:col-span-2"
+              className={`${cta({ size: "lg" })} mt-2 sm:col-span-2`}
             >
-              <span
-                className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                aria-hidden="true"
-              />
-              <Send className="relative h-5 w-5 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-0.5" aria-hidden="true" />
-              <span className="relative">{sent ? t.sending : t.submit}</span>
+              <Send className="h-5 w-5 transition-transform duration-500 ease-suave group-hover/cta:translate-x-0.5" aria-hidden="true" />
+              <span>{opening ? t.sending : t.submit}</span>
             </button>
           </form>
 
@@ -252,7 +262,7 @@ export function ContactSection() {
             )}
           </p>
 
-          <div className="mt-6 flex items-center gap-4 text-sm text-white/50">
+          <div className="mt-6 flex items-center gap-4 text-sm text-white/65">
             <span className="h-px flex-1 bg-white/10" aria-hidden="true" />{t.or}
             <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
           </div>
@@ -260,7 +270,7 @@ export function ContactSection() {
           <button
             type="button"
             onClick={handleDirectWhatsApp}
-            className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-accent/40 text-base font-semibold uppercase tracking-wide text-accent transition-colors duration-300 hover:border-accent hover:bg-accent/10"
+            className={`${cta({ variant: "outlineDark", size: "lg" })} mt-6 w-full`}
             aria-label={t.chatAria}
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />

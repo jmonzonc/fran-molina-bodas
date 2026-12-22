@@ -2,15 +2,18 @@ import type { Metadata } from "next"
 import { Fragment } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Check, MapPin, Plus } from "lucide-react"
+import { Check, MapPin } from "lucide-react"
 
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
 import type { LocationData, LocationKey } from "@/lib/locations"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-registry"
 import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
 import { portfolioById } from "@/lib/portfolio-data"
+import { cta } from "@/lib/cta"
 import { schemaPrice } from "@/lib/format"
 import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
+import { FaqItem } from "@/components/faq-item"
+import { TextLink } from "@/components/text-link"
 import { Container, Section } from "@/components/ui/container"
 import { RevealImage } from "@/components/servicios/reveal-image"
 import { Spotlight } from "@/components/spotlight"
@@ -106,7 +109,7 @@ function schemas(d: LocationData) {
 
 function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
+    <p className={`mb-4 flex items-center gap-3 text-xs font-medium uppercase tracking-eyebrow ${dark ? "text-[#d4a574]" : "text-accent-ink"}`}>
       <span className="h-px w-8 bg-current opacity-50" aria-hidden="true" />
       {children}
     </p>
@@ -115,7 +118,7 @@ function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?:
 
 function H2({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
-    <h2 className={`mb-5 font-serif text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.06] text-balance ${dark ? "text-white" : "text-primary"}`}>
+    <h2 className={`mb-5 font-serif text-h2 leading-heading ${dark ? "text-white" : "text-primary"}`}>
       {children}
     </h2>
   )
@@ -132,7 +135,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
       <main itemScope itemType="https://schema.org/WebPage">
         {/* ═══ HERO ═══ */}
-        <section className="hero-v2 relative h-[78svh] min-h-[540px] w-full overflow-hidden bg-[#0f1a2b]">
+        <section className="hero-v2 sobre-oscuro relative h-[78svh] min-h-[540px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0">
             <Image
               src={d.heroImage}
@@ -150,7 +153,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
           <header className="hero-v2-content absolute inset-0 flex items-end pb-14 sm:pb-20">
             <Container width="content" className="text-center">
-              <p className="hero-v2-fade mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#d4a574]">
+              <p className="hero-v2-fade mb-5 inline-flex items-center gap-2 text-xs uppercase tracking-eyebrow text-[#d4a574]">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 {d.eyebrow}
               </p>
@@ -167,14 +170,11 @@ export function LocationPage({ data: d }: { data: LocationData }) {
               <p className="hero-v2-fade mx-auto max-w-[56ch] text-white/75" style={{ ["--d" as string]: "0.6s" }}>
                 {d.lede}
               </p>
-              <a
-                href="#contacto"
-                className="hero-v2-fade group relative mt-8 inline-flex items-center overflow-hidden rounded-2xl bg-[#d4a574] px-8 py-4 text-sm font-semibold uppercase tracking-wide text-[#1a365d] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5"
-                style={{ ["--d" as string]: "0.8s" }}
-              >
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" aria-hidden="true" />
-                <span className="relative">{ui.cta}</span>
-              </a>
+              <div className="hero-v2-fade mt-8" style={{ ["--d" as string]: "0.8s" }}>
+                <a href="#contacto" className={cta()}>
+                  {ui.cta}
+                </a>
+              </div>
             </Container>
           </header>
         </section>
@@ -199,14 +199,14 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
         {/* ═══ VÍDEOS (solo página de vídeo) ═══ */}
         {d.videos && (
-          <Section className="bg-[#111827]">
+          <Section className="sobre-oscuro bg-[#111827]">
             <Container width="wide">
               <H2 dark>{d.videosTitle}</H2>
               <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {d.videos.map((v) => (
                   <figure key={v.id}>
                     <YouTubeFacade videoId={v.videoId} title={v.title} id={v.id} />
-                    <figcaption className="mt-4 text-sm text-white/60">{v.caption}</figcaption>
+                    <figcaption className="mt-4 text-sm text-white/70">{v.caption}</figcaption>
                   </figure>
                 ))}
               </div>
@@ -220,12 +220,9 @@ export function LocationPage({ data: d }: { data: LocationData }) {
             <Container width="wide">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <H2>{d.portfolioTitle}</H2>
-                <Link
-                  href={homeAnchor(d.lang, "portfolio")}
-                  className="mb-5 text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
-                >
+                <TextLink href={homeAnchor(d.lang, "portfolio")} className="mb-3 text-sm">
                   {ui.allPortfolio}
-                </Link>
+                </TextLink>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:h-[clamp(30rem,42vw,40rem)] lg:grid-cols-4 lg:grid-rows-2">
                 {photos.map((p, i) => (
@@ -245,7 +242,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                       fill
                       quality={85}
                       sizes={i === 0 || i === 3 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}
-                      className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+                      className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.02]"
                     />
                   </figure>
                 ))}
@@ -265,9 +262,9 @@ export function LocationPage({ data: d }: { data: LocationData }) {
               {d.offers.map((o) => (
                 <Spotlight
                   key={o.name}
-                  className={`group flex flex-col rounded-3xl border p-6 sm:p-7 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1.5 hover:shadow-2xl ${
+                  className={`group flex flex-col rounded-3xl border p-6 sm:p-7 transition-[transform,box-shadow,border-color] duration-500 ease-suave hover:-translate-y-0.5 hover:shadow-2xl ${
                     o.featured
-                      ? "border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
+                      ? "sobre-oscuro border-[#d4a574]/50 bg-[#1a365d] text-white shadow-xl"
                       : "border-border bg-card shadow-md hover:border-accent/40"
                   }`}
                 >
@@ -275,18 +272,14 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   <p className={`flex-grow text-[15px] leading-relaxed ${o.featured ? "text-white/75" : "text-muted-foreground"}`}>{o.text}</p>
                   <div className={`mt-6 flex flex-wrap items-end justify-between gap-4 border-t pt-5 ${o.featured ? "border-white/10" : "border-border"}`}>
                     <p className="tabular">
-                      <span className={`block text-xs uppercase tracking-[0.18em] ${o.featured ? "text-white/50" : "text-muted-foreground"}`}>{ui.from}</span>
+                      <span className={`block text-xs uppercase tracking-[0.18em] ${o.featured ? "text-white/65" : "text-muted-foreground"}`}>{ui.from}</span>
                       <span className={`font-serif text-3xl ${o.featured ? "text-[#d4a574]" : "text-accent-ink"}`}>{o.price}</span>
                     </p>
                     <a
                       href={getWhatsAppLink(o.message)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
-                        o.featured
-                          ? "bg-[#d4a574] text-[#1a365d] hover:bg-[#e0b78c]"
-                          : "border border-accent/40 text-accent-ink hover:bg-accent hover:text-[#1a365d]"
-                      }`}
+                      className={cta({ variant: o.featured ? "gold" : "outline", size: "sm" })}
                     >
                       {ui.ask}
                     </a>
@@ -295,12 +288,9 @@ export function LocationPage({ data: d }: { data: LocationData }) {
               ))}
             </div>
             <p className="mt-8 text-center">
-              <Link
-                href={ROUTES[d.lang].services}
-                className="text-sm font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
-              >
+              <TextLink href={ROUTES[d.lang].services} className="text-sm">
                 {ui.allServices}
-              </Link>
+              </TextLink>
             </p>
           </Container>
         </Section>
@@ -333,23 +323,12 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 <div className="lg:sticky lg:top-32">
                   <Eyebrow>{ui.faqEyebrow}</Eyebrow>
                   <H2>{ui.faqTitle}</H2>
-                  <a
-                    href="#contacto"
-                    className="inline-flex items-center gap-2 font-medium text-accent-ink underline decoration-accent/30 underline-offset-[6px] transition-colors hover:decoration-accent"
-                  >
-                    {ui.faqMore}
-                  </a>
+                  <TextLink href="#contacto">{ui.faqMore}</TextLink>
                 </div>
               </header>
               <div className="divide-y divide-border lg:col-span-7 lg:col-start-6">
                 {d.faqs.map((f) => (
-                  <details key={f.question} name="faq-ubicacion" className="faq group py-2">
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left font-medium text-foreground transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
-                      <h3 className="text-[clamp(1.0625rem,1.4vw,1.25rem)] leading-snug">{f.question}</h3>
-                      <Plus className="mt-1 h-5 w-5 shrink-0 text-accent transition-transform duration-300 group-open:rotate-45" aria-hidden="true" />
-                    </summary>
-                    <p className="pb-7 pr-10 leading-[1.65] text-muted-foreground">{f.answer}</p>
-                  </details>
+                  <FaqItem key={f.question} group="faq-ubicacion" question={f.question} answer={f.answer} />
                 ))}
               </div>
             </div>
@@ -360,14 +339,14 @@ export function LocationPage({ data: d }: { data: LocationData }) {
         <ContactSection />
 
         {/* ═══ OTRAS ZONAS ═══ */}
-        <nav aria-label={ui.otherAreas} className="border-t border-white/10 bg-[#111827] py-8">
-          <Container width="wide" className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
-            <span className="flex items-center gap-2 text-white/50">
+        <nav aria-label={ui.otherAreas} className="sobre-oscuro border-t border-white/10 bg-[#111827] py-5">
+          <Container width="wide" className="flex flex-wrap items-center justify-center gap-x-8 text-sm">
+            <span className="flex items-center gap-2 text-white/65">
               <Check className="h-4 w-4 text-[#d4a574]" aria-hidden="true" />
               {ui.alsoIn}
             </span>
             {others.map((l) => (
-              <Link key={l.href} href={l.href} className="text-white/80 transition-colors hover:text-[#d4a574]">
+              <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-white/80 transition-colors duration-300 hover:text-[#d4a574]">
                 {l.label}
               </Link>
             ))}

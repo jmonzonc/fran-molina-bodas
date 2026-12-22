@@ -3,6 +3,8 @@
 import Image from "next/image"
 import { motion, useReducedMotion } from "framer-motion"
 
+import { EASE_SUAVE } from "@/lib/motion"
+
 /**
  * Foto de capítulo: se descubre de abajo arriba (clip-path) mientras la
  * imagen se asienta desde un leve zoom. Una sola vez, al entrar.
@@ -33,7 +35,7 @@ export function RevealImage({
         initial={reduce ? false : { scale: 1.15 }}
         whileInView={{ scale: 1 }}
         viewport={{ once: true, margin: "-10%" }}
-        transition={{ duration: 1.6, ease: [0.23, 1, 0.32, 1] }}
+        transition={{ duration: 1.6, ease: EASE_SUAVE }}
       >
         <Image
           src={src}
@@ -42,7 +44,7 @@ export function RevealImage({
           quality={85}
           priority={priority}
           sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+          className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.02]"
         />
       </motion.div>
     </motion.div>

@@ -35,7 +35,7 @@ const NOINDEX = process.env.NEXT_PUBLIC_NOINDEX === "1"
 export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1a1a1a",
+  themeColor: "#111827",
 }
 
 const esMetadata: Metadata = {
@@ -306,7 +306,7 @@ export function RootShell({
   children: React.ReactNode
 }) {
   return (
-    <html lang={HTML_LANG[lang]} className={FONT_VARIABLES}>
+    <html lang={HTML_LANG[lang]} className={FONT_VARIABLES} data-scroll-behavior="smooth">
       <head>
         {/* Preconnect al origen de las imágenes y el vídeo: ahorra ~150 ms de
             handshake TLS antes de la primera petición del hero. */}
@@ -370,10 +370,19 @@ export function RootShell({
           </>
         )}
         <I18nProvider lang={lang}>
+          <a
+            href="#contenido"
+            data-salto
+            className="fixed left-4 top-4 z-[110] -translate-y-24 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-primary shadow-xl transition-transform duration-300 focus:translate-y-0"
+          >
+            {getDict(lang).nav.skip}
+          </a>
           <SmoothScroll />
           <ScrollProgress />
           <Navbar />
-          <ViewTransition name="pagina">{children}</ViewTransition>
+          <div id="contenido" tabIndex={-1} className="outline-none!">
+            <ViewTransition name="pagina">{children}</ViewTransition>
+          </div>
           <FloatingWhatsApp />
           <CookieBanner />
         </I18nProvider>

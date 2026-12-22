@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useI18n } from "@/components/i18n-provider"
 import { X } from "lucide-react"
@@ -37,6 +37,37 @@ export function CookieBanner() {
     return () => window.removeEventListener("open-cookie-preferences", handler)
   }, [])
 
+  const preferencesOpen = visible && view === "preferences"
+  const dialogRef = useRef<HTMLDivElement>(null)
+
+  // Preferencias es un diálogo modal: foco dentro, Escape cierra y al salir vuelve a su origen.
+  useEffect(() => {
+    if (!preferencesOpen) return
+    const origin = document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    dialog?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setVisible(false)
+      if (e.key !== "Tab" || !dialog) return
+      const items = dialog.querySelectorAll<HTMLElement>("button:not(:disabled), a[href]")
+      const first = items[0]
+      const last = items[items.length - 1]
+      const current = document.activeElement
+      if (e.shiftKey && (current === first || current === dialog)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && current === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      if (origin?.isConnected) origin.focus()
+    }
+  }, [preferencesOpen])
+
   const handleAcceptAll = () => {
     saveConsent(ALL_ACCEPTED)
     setVisible(false)
@@ -58,11 +89,11 @@ export function CookieBanner() {
   if (view === "banner") {
     return (
       <div
-        className="fixed bottom-0 left-0 right-0 z-[100] p-4 flex justify-center"
+        className="aviso-entrar pointer-events-none fixed bottom-0 left-0 right-0 z-[100] flex justify-center p-4"
         role="dialog"
         aria-labelledby="cookie-banner-title"
       >
-        <div className="bg-white shadow-2xl border border-neutral-200 w-full max-w-3xl rounded-2xl overflow-hidden">
+        <div className="pointer-events-auto bg-white shadow-2xl border border-neutral-200 w-full max-w-3xl rounded-2xl overflow-hidden">
           <BannerView
             onAcceptAll={handleAcceptAll}
             onRejectAll={handleRejectAll}
@@ -76,7 +107,10 @@ export function CookieBanner() {
   // ─── Modal de preferencias ──────────────────────────────────────
   return (
     <div
-      className="fixed inset-0 z-[100] overflow-y-auto"
+      ref={dialogRef}
+      tabIndex={-1}
+      data-lenis-prevent
+      className="fixed inset-0 z-[100] overflow-y-auto outline-none!"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cookie-banner-title"
@@ -87,7 +121,7 @@ export function CookieBanner() {
         aria-hidden="true"
       />
       <div className="relative min-h-full flex items-center justify-center p-4">
-        <div className="relative z-10 bg-white shadow-2xl border border-neutral-200 w-full max-w-2xl rounded-2xl">
+        <div className="aviso-entrar relative z-10 bg-white shadow-2xl border border-neutral-200 w-full max-w-2xl rounded-2xl">
           <PreferencesView
             prefs={prefs}
             setPrefs={setPrefs}
@@ -176,7 +210,7 @@ function PreferencesView({
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="p-1 rounded-full hover:bg-neutral-100 transition-colors"
+          className="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-neutral-100"
         >
           <X className="w-5 h-5 text-neutral-600" />
         </button>
@@ -212,14 +246,14 @@ function PreferencesView({
           <button
             type="button"
             onClick={onRejectAll}
-            className="px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
+            className="min-h-11 px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
           >
             {t.rejectAll}
           </button>
           <button
             type="button"
             onClick={onAcceptAll}
-            className="px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
+            className="min-h-11 px-4 py-2.5 rounded-xl text-sm font-medium border border-neutral-300 text-neutral-800 hover:bg-neutral-50 transition-colors"
           >
             {t.acceptAll}
           </button>
@@ -227,7 +261,7 @@ function PreferencesView({
         <button
           type="button"
           onClick={onSave}
-          className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors"
+          className="min-h-11 px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1a365d] text-white hover:bg-[#0f2440] transition-colors"
         >
           {t.save}
         </button>
@@ -262,7 +296,7 @@ function CategoryRow({
         aria-label={title}
         disabled={disabled}
         onClick={() => onChange?.(!checked)}
-        className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
+        className={`relative shrink-0 w-11 h-6 rounded-full transition-colors after:absolute after:-inset-x-1 after:-inset-y-2.5 ${
           checked ? "bg-[#1a365d]" : "bg-neutral-300"
         } ${disabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}`}
       >

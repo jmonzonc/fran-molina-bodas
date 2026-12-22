@@ -2,6 +2,7 @@ import { Fragment } from "react"
 import { BUSINESS_INFO } from "@/lib/config"
 import type { Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
+import { cta } from "@/lib/cta"
 import { HeroVideo } from "@/components/hero-video"
 
 const HERO_VIDEO_MP4 = "/videos/hero-loop.mp4"
@@ -26,7 +27,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
 
   return (
     <section
-      className="hero-v2 relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0f1a2b]"
+      className="hero-v2 sobre-oscuro relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0f1a2b]"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/WPHeader"
@@ -82,18 +83,14 @@ export function HeroSection({ lang }: { lang: Locale }) {
           >
             <a
               href="#contacto"
-              className="group relative inline-flex h-14 items-center overflow-hidden rounded-2xl bg-[#d4a574] px-9 text-sm font-semibold uppercase tracking-wide text-[#1a365d] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 sm:text-base"
+              className={cta({ size: "lg" })}
               aria-label={t.ctaPrimaryAria}
             >
-              <span
-                className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                aria-hidden="true"
-              />
-              <span className="relative">{t.ctaPrimary}</span>
+              {t.ctaPrimary}
             </a>
             <a
               href="#portfolio"
-              className="inline-flex h-14 items-center rounded-2xl border border-white/35 px-8 text-sm font-medium uppercase tracking-wide text-white backdrop-blur-sm transition-colors duration-300 hover:border-white hover:bg-white/10 sm:text-base"
+              className={cta({ variant: "glass", size: "lg" })}
             >
               {t.ctaSecondary}
             </a>
@@ -115,7 +112,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
 
       <a
         href="#portfolio"
-        className="hero-v2-fade relative z-10 mx-auto mb-6 flex flex-col items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-white/70 transition-colors hover:text-white [@media(max-height:700px)]:hidden"
+        className="hero-v2-fade relative z-10 mx-auto mb-6 flex flex-col items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-white/70 transition-colors duration-300 hover:text-white [@media(max-height:700px)]:hidden"
         style={{ ["--d" as string]: "1.3s" }}
         aria-label={t.discoverAria}
       >

@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server"
 
-import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSession, passwordMatches } from "@/lib/admin-session"
+import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createSession, isAdminRequest, passwordMatches } from "@/lib/admin-session"
+
+export async function GET() {
+  return NextResponse.json({ ok: await isAdminRequest() }, { headers: { "Cache-Control": "no-store" } })
+}
 
 export async function POST(request: Request) {
   const body: { password?: unknown } | null = await request.json().catch(() => null)

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto"
+import { cookies } from "next/headers"
 
 /**
  * Sesión del panel /admin: cookie HttpOnly "<caducidad>.<HMAC>" firmada con
@@ -33,4 +34,8 @@ export function isValidSession(token: string | undefined): boolean {
   const [expires, signature] = token.split(".")
   if (!expires || !signature || !(Number(expires) > Date.now())) return false
   return safeEqual(signature, sign(expires, secret))
+}
+
+export async function isAdminRequest(): Promise<boolean> {
+  return isValidSession((await cookies()).get(ADMIN_COOKIE)?.value)
 }

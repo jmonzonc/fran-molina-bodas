@@ -1,6 +1,7 @@
 /**
- * Fotos publicadas. Fuente única para la galería de la home y las páginas
- * de ubicación (que eligen sus fotos por id).
+ * Fotos fijas de la galería de la home y de las páginas de ubicación (que
+ * eligen sus fotos por id). Las que Fran publica desde /admin están en
+ * Supabase (lib/published-photos.ts) y la home las muestra delante.
  *
  * ⚠️  URLs firmadas de Supabase (token en el bundle). Migrar a bucket
  * público y sustituir.
@@ -15,6 +16,16 @@ export interface PortfolioItem {
 }
 
 export type Category = "Preboda" | "Boda" | "Postboda"
+
+/** Foto con los textos ya resueltos en el idioma de la página. */
+export interface GalleryItem {
+  id: number | string
+  category: Category
+  image: string
+  place: string
+  description: string
+  alt: string
+}
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {

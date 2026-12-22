@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next"
-import localFont from "next/font/local"
 import Script from "next/script"
 import { ViewTransition } from "react"
 
@@ -24,25 +23,8 @@ import { IN_LANGUAGE } from "@/lib/schema"
 import { I18nProvider } from "@/components/i18n-provider"
 import { getDict } from "@/lib/i18n/dictionaries"
 import { OG_LOCALE, ROUTES, languageAlternates, type Locale } from "@/lib/i18n/config"
+import { FONT_VARIABLES } from "./fonts"
 import "../globals.css"
-
-// Autoalojadas (OFL): el build no depende de fonts.googleapis.com y se
-// sirven desde el mismo origen con preload. Variables: un archivo por estilo.
-const inter = localFont({
-  src: "../fonts/inter-latin-wght-normal.woff2",
-  weight: "100 900",
-  variable: "--font-sans",
-  display: "swap",
-})
-
-const playfair = localFont({
-  src: [
-    { path: "../fonts/playfair-display-latin-wght-normal.woff2", style: "normal", weight: "400 900" },
-    { path: "../fonts/playfair-display-latin-wght-italic.woff2", style: "italic", weight: "400 900" },
-  ],
-  variable: "--font-serif",
-  display: "swap",
-})
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 
@@ -307,7 +289,7 @@ export function RootShell({
   children: React.ReactNode
 }) {
   return (
-    <html lang={HTML_LANG[lang]} className={`${inter.variable} ${playfair.variable}`}>
+    <html lang={HTML_LANG[lang]} className={FONT_VARIABLES}>
       <head>
         {/* Preconnect al origen de las imágenes y el vídeo: ahorra ~150 ms de
             handshake TLS antes de la primera petición del hero. */}

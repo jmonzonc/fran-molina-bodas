@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { BUSINESS_INFO } from "@/lib/config"
 import { ROUTES } from "@/lib/i18n/config"
+import { FONT_VARIABLES } from "./_shell/fonts"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -19,9 +20,11 @@ const OPTIONS = [
 /** 404 única: con un root layout por idioma, Next no puede usar not-found.tsx. */
 export default function GlobalNotFound() {
   return (
-    <html lang="es">
+    <html lang="es" className={FONT_VARIABLES}>
       <body className="font-sans antialiased">
-        <main className="flex min-h-svh flex-col items-center justify-center gap-10 bg-[#111827] px-6 py-16 text-center text-white">
+        <main>
+          {/* El fondo va aquí: globals.css fija el de main */}
+          <div className="flex min-h-svh flex-col items-center justify-center gap-10 bg-[#111827] px-6 py-16 text-center text-white">
           <div>
             <p className="font-serif text-xl text-[#d4a574]">{BUSINESS_INFO.shortName}</p>
             <h1 className="mt-4 font-serif text-4xl text-balance sm:text-5xl">Página no encontrada</h1>
@@ -35,6 +38,7 @@ export default function GlobalNotFound() {
               </p>
             </section>
           ))}
+          </div>
         </main>
       </body>
     </html>

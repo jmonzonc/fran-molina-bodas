@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { cta } from "@/lib/cta"
 import { ROUTES } from "@/lib/i18n/config"
 import { MOSAIC_GRID } from "@/lib/mosaic"
-import { PORTFOLIO_ITEMS, type GalleryItem } from "@/lib/portfolio-data"
+import type { GalleryItem } from "@/lib/portfolio-data"
 import { useI18n } from "@/components/i18n-provider"
 import { Lightbox } from "@/components/lightbox"
 import { CategoryFilter, type FilterCategory } from "@/components/portfolio/category-filter"
@@ -16,19 +16,16 @@ import { PhotoCaption, PhotoCard } from "@/components/portfolio/photo-card"
 /** La home enseña una muestra; el resto está en /portfolio. */
 const VISIBLE = 6
 
-/** `covers`: la portada de cada evento de Fran, una sola foto por evento. */
-export function PortfolioSection({ covers = [] }: { covers?: GalleryItem[] }) {
+/** `covers`: la portada de cada evento, una sola foto por evento. */
+export function PortfolioSection({ covers }: { covers: GalleryItem[] }) {
   const [filter, setFilter] = useState<FilterCategory>("Todas")
   const [open, setOpen] = useState<number | null>(null)
-  const { t, c, lang } = useI18n()
+  const { t, lang } = useI18n()
 
-  const items = useMemo<GalleryItem[]>(() => {
-    const all = [
-      ...covers,
-      ...PORTFOLIO_ITEMS.map(({ id, category, image }) => ({ id, category, image, ...c.portfolio[id] })),
-    ]
-    return (filter === "Todas" ? all : all.filter((item) => item.category === filter)).slice(0, VISIBLE)
-  }, [covers, c, filter])
+  const items = useMemo(
+    () => (filter === "Todas" ? covers : covers.filter((item) => item.category === filter)).slice(0, VISIBLE),
+    [covers, filter],
+  )
 
   const slides = useMemo(
     () => items.map((item) => ({ ...item, eyebrow: t.portfolio.filters[item.category], caption: item.place })),

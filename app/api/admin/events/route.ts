@@ -47,7 +47,30 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return fail("Faltan datos del evento o no son válidos", 400)
 
   const { id, ...change } = parsed.data
-  const { error } = await supabaseAdmin().from(EVENTS_TABLE).update(change).eq("id", id)
+  const events = () => supabaseAdmin().from(EVENTS_TABLE)
+  if ("venue" in change) {
+    // Las traducciones son del nombre anterior: si cambia, dejan de valer.
+    const { error } = await events().update({ translations: null }).eq("id", id).neq("venue", change.venue)
+    if (error) return unexpected("events PATCH", error, "No se ha podido guardar el cambio")
+  }
+  const { error } = await events().update(change).eq("id", id)
   if (error) return unexpected("events PATCH", error, "No se ha podido guardar el cambio")
+  return published({ ok: true })
+}
+
+/** Guarda el orden en que salen los eventos en la web. */
+export async function PUT(request: Request) {
+  const denied = await guard()
+  if (denied) return denied
+
+  const parsed = z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }).safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return fail("Orden no válido", 400)
+
+  const supabase = supabaseAdmin()
+  const results = await Promise.all(
+    parsed.data.ids.map((id, index) => supabase.from(EVENTS_TABLE).update({ position: index + 1 }).eq("id", id)),
+  )
+  const failed = results.find(({ error }) => error)
+  if (failed) return unexpected("events PUT", failed.error, "No se ha podido guardar el orden")
   return published({ ok: true })
 }

@@ -14,6 +14,8 @@ export interface AdminPhoto {
   url: string
   caption: string | null
   visible: boolean
+  /** La usan también otras páginas: al borrarla del portfolio se conserva el archivo. */
+  shared: boolean
 }
 
 export interface AdminEvent extends EventData {

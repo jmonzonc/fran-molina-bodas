@@ -8,7 +8,7 @@ import type { AdminEvent } from "@/lib/events"
 
 /** Cambia cuando cambian los datos guardados: el panel vuelve a partir de ellos. */
 const version = (event: AdminEvent) =>
-  [event.id, event.category, event.venue, event.area, ...event.photos.map(({ id, visible }) => `${id}${visible}`)].join()
+  [event.id, event.category, event.venue, event.area, event.cover_id, ...event.photos.map(({ id, visible, caption }) => `${id}${visible}${caption}`)].join()
 
 export function EventList({
   events,
@@ -24,6 +24,9 @@ export function EventList({
   return (
     <section aria-labelledby="eventos">
       <h2 id="eventos" className="font-serif text-2xl text-primary">Tus eventos</h2>
+      <p className="mt-2 max-w-prose text-muted-foreground">
+        Salen en la web en este orden. En la portada se ve una foto de los seis primeros.
+      </p>
 
       {error && (
         <div role="alert" className="mt-4 space-y-3">
@@ -35,7 +38,7 @@ export function EventList({
         !error && <p className="mt-4 text-muted-foreground">Cargando…</p>
       ) : events.length === 0 ? (
         <p className="mt-4 text-muted-foreground">
-          Todavía no hay ninguno. Las 12 fotos que ya tenía la web no se gestionan desde este panel.
+          Todavía no hay ninguno. Sube las fotos del primero aquí arriba.
         </p>
       ) : (
         <ul className="mt-6 space-y-4">

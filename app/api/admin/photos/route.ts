@@ -4,10 +4,12 @@ import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { MAX_VISIBLE } from "@/lib/events"
 import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 
+const caption = z.string().trim().max(140).optional().transform((value) => value || null)
+
 const photoSchema = z.object({
   path: z.string().regex(/^[0-9a-f-]{36}\.jpg$/),
   event_id: z.string().uuid(),
-  caption: z.string().trim().max(140).optional().transform((value) => value || null),
+  caption,
   visible: z.boolean(),
   consent: z.literal(true),
 })
@@ -42,6 +44,20 @@ export async function POST(request: Request) {
   return published({ id: data.id }, 201)
 }
 
+/** Cambia el texto de la foto. Sus traducciones eran del texto anterior y se retiran. */
+export async function PATCH(request: Request) {
+  const denied = await guard()
+  if (denied) return denied
+
+  const parsed = z.object({ id: z.string().uuid(), caption }).safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return fail("El texto puede tener hasta 140 caracteres", 400)
+
+  const { id, caption: text } = parsed.data
+  const { error } = await supabaseAdmin().from(PHOTOS_TABLE).update({ caption: text, translations: null }).eq("id", id)
+  if (error) return unexpected("photos PATCH", error, "No se ha podido guardar el texto")
+  return published({ ok: true })
+}
+
 export async function DELETE(request: Request) {
   const denied = await guard()
   if (denied) return denied
@@ -52,14 +68,17 @@ export async function DELETE(request: Request) {
   const supabase = supabaseAdmin()
   const { data, error } = await supabase
     .from(PHOTOS_TABLE)
-    .select("path, event_id")
+    .select("path, source_url, event_id")
     .eq("id", id.data)
-    .maybeSingle<{ path: string; event_id: string | null }>()
+    .maybeSingle<{ path: string; source_url: string | null; event_id: string | null }>()
   if (error) return unexpected("photos DELETE", error, "No se ha podido borrar la foto")
 
   if (data) {
     // Primero el archivo: si algo falla a medias, la fila sigue ahí y se puede reintentar.
-    const { error: fileError } = await supabase.storage.from(PHOTOS_BUCKET).remove([data.path])
+    // Las fotos iniciales las usan otras páginas: su archivo no se toca.
+    const { error: fileError } = data.source_url
+      ? { error: null }
+      : await supabase.storage.from(PHOTOS_BUCKET).remove([data.path])
     const { error: rowError } = fileError
       ? { error: fileError }
       : await supabase.from(PHOTOS_TABLE).delete().eq("id", id.data)

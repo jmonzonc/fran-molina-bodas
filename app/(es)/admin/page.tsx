@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react"
 
+import { EventList } from "@/components/admin/event-list"
 import { LoginForm } from "@/components/admin/login-form"
 import { PhotoUploader } from "@/components/admin/photo-uploader"
-import { PublishedPhotos, type AdminPhoto } from "@/components/admin/published-photos"
 import { api } from "@/lib/admin-api"
+import type { AdminEvent } from "@/lib/events"
 
 export default function AdminPage() {
   const [session, setSession] = useState<"checking" | "out" | "in">("checking")
-  const [photos, setPhotos] = useState<AdminPhoto[] | null>(null)
+  const [events, setEvents] = useState<AdminEvent[] | null>(null)
   const [loadError, setLoadError] = useState("")
 
   useEffect(() => {
@@ -20,13 +21,13 @@ export default function AdminPage() {
 
   const load = useCallback(() => {
     setLoadError("")
-    api<{ photos: AdminPhoto[] }>("/api/admin/photos")
-      .then((data) => setPhotos(data.photos))
+    return api<{ events: AdminEvent[] }>("/api/admin/events")
+      .then((data) => setEvents(data.events))
       .catch((error: Error) => setLoadError(error.message))
   }, [])
 
   useEffect(() => {
-    if (session === "in") load()
+    if (session === "in") void load()
   }, [session, load])
 
   if (session === "checking") {
@@ -41,14 +42,9 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-[100dvh] bg-background px-4 pb-32 pt-28 sm:px-6">
-      <div className="mx-auto max-w-3xl space-y-14">
-        <PhotoUploader onPublished={(photo) => setPhotos((current) => [photo, ...(current ?? [])])} />
-        <PublishedPhotos
-          photos={photos}
-          error={loadError}
-          onRetry={load}
-          onRemoved={(id) => setPhotos((current) => current?.filter((photo) => photo.id !== id) ?? null)}
-        />
+      <div className="mx-auto max-w-4xl space-y-14">
+        <PhotoUploader events={events ?? []} onPublished={load} />
+        <EventList events={events} error={loadError} onReload={load} />
       </div>
     </main>
   )

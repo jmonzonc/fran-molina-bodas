@@ -18,7 +18,7 @@ const locationsFor = (lang: Locale) =>
 
 function navLinks(lang: Locale, t: { portfolio: string; services: string; prices: string; faq: string }) {
   return [
-    { href: homeAnchor(lang, "portfolio"), label: t.portfolio, section: "portfolio" },
+    { href: ROUTES[lang].portfolio, label: t.portfolio, section: "portfolio" },
     { href: ROUTES[lang].services, label: t.services, section: "servicios" },
     { href: homeAnchor(lang, "precios"), label: t.prices, section: "precios" },
     { href: homeAnchor(lang, "preguntas-frecuentes"), label: t.faq, section: "preguntas-frecuentes" },
@@ -109,7 +109,8 @@ export function Navbar() {
 
   useEffect(() => {
     if (!isHome) {
-      setActiveSection(pathname === ROUTES[lang].services ? "servicios" : null)
+      const inPortfolio = `${pathname}/`.startsWith(`${ROUTES[lang].portfolio}/`)
+      setActiveSection(pathname === ROUTES[lang].services ? "servicios" : inPortfolio ? "portfolio" : null)
       return
     }
     const targets = NAV_LINKS.map((l) => document.getElementById(l.section)).filter(
@@ -152,7 +153,8 @@ export function Navbar() {
   }, [])
 
   // Las páginas legales y /admin no tienen hero oscuro: ahí el menú va siempre con fondo.
-  const hasHero = (Object.values(ROUTES[lang]) as string[]).includes(pathname)
+  const hasHero =
+    (Object.values(ROUTES[lang]) as string[]).includes(pathname) || pathname.startsWith(`${ROUTES[lang].portfolio}/`)
   const bg =
     scrolled || mobileOpen || !hasHero ? `bg-[#111827]/90 backdrop-blur-md ${hidden && !mobileOpen ? "" : "shadow-lg"}` : "bg-transparent"
 

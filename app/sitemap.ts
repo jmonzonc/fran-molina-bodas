@@ -1,19 +1,20 @@
 import type { MetadataRoute } from "next"
 
 import { SITE_URL } from "@/lib/config"
-import { getPublishedPhotos } from "@/lib/published-photos"
+import { eventAlternates, eventPath, getPublishedEvents, isIndexable } from "@/lib/published-photos"
 import { LOCALES, languageAlternates, type RouteKey } from "@/lib/i18n/config"
 
 /**
  * lastModified es la fecha del último cambio de CONTENIDO de cada página:
  * actualizarla a mano al editar textos o fotos. Con la fecha del build
  * todas las URLs cambiaban en cada despliegue y Google deja de usar un
- * lastmod que no es fiable. La home avanza sola cuando Fran publica una
- * foto. priority y changefreq se omiten: los ignora. Las páginas legales
+ * lastmod que no es fiable. La home y el portfolio avanzan solos cuando
+ * Fran publica fotos. priority y changefreq se omiten: los ignora. Las páginas legales
  * llevan noindex y no se listan.
  */
 const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
   home: "2026-12-23",
+  portfolio: "2026-12-23",
   services: "2026-12-23",
   tarragona: "2026-12-23",
   barcelona: "2026-12-23",
@@ -22,14 +23,16 @@ const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [latest] = await getPublishedPhotos()
-  const latestPhoto = latest?.created_at.slice(0, 10) ?? ""
+  const events = await getPublishedEvents()
+  const lastPhoto = (event: (typeof events)[number]) => event.photos[0].created_at.slice(0, 10)
+  const latest = events.map(lastPhoto).sort().at(-1) ?? ""
   const updated = {
     ...LAST_CONTENT_UPDATE,
-    home: latestPhoto > LAST_CONTENT_UPDATE.home ? latestPhoto : LAST_CONTENT_UPDATE.home,
+    home: latest > LAST_CONTENT_UPDATE.home ? latest : LAST_CONTENT_UPDATE.home,
+    portfolio: latest > LAST_CONTENT_UPDATE.portfolio ? latest : LAST_CONTENT_UPDATE.portfolio,
   }
 
-  return (Object.keys(LAST_CONTENT_UPDATE) as RouteKey[]).flatMap((key) => {
+  const pages = (Object.keys(LAST_CONTENT_UPDATE) as RouteKey[]).flatMap((key) => {
     const languages = languageAlternates(key, SITE_URL)
     return LOCALES.map((lang) => ({
       url: languages[lang],
@@ -37,4 +40,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages },
     }))
   })
+  const eventPages = events.filter(isIndexable).flatMap((event) => {
+    const languages = eventAlternates(event)
+    return LOCALES.map((lang) => ({
+      url: `${SITE_URL}${eventPath(event, lang)}`,
+      lastModified: lastPhoto(event),
+      alternates: { languages },
+    }))
+  })
+  return [...pages, ...eventPages]
 }

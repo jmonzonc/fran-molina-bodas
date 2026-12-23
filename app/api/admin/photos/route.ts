@@ -1,43 +1,16 @@
-import { revalidateTag } from "next/cache"
-import { NextResponse } from "next/server"
 import { z } from "zod"
 
-import { isAdminRequest } from "@/lib/admin-session"
-import { PHOTOS_TAG, fetchPhotos, publicPhotoUrl, type PublishedPhoto } from "@/lib/published-photos"
-import { PHOTOS_BUCKET, PHOTOS_TABLE, isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase-admin"
-
-const optionalText = (max: number) =>
-  z.string().trim().max(max).optional().transform((value) => value || null)
+import { fail, guard, published, unexpected } from "@/lib/admin-guard"
+import { MAX_VISIBLE } from "@/lib/events"
+import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 
 const photoSchema = z.object({
   path: z.string().regex(/^[0-9a-f-]{36}\.jpg$/),
-  category: z.enum(["Preboda", "Boda", "Postboda"]),
-  area: z.string().trim().min(2).max(60),
-  venue: optionalText(80),
-  caption: optionalText(140),
+  event_id: z.string().uuid(),
+  caption: z.string().trim().max(140).optional().transform((value) => value || null),
+  visible: z.boolean(),
   consent: z.literal(true),
 })
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
-const withUrl = (photo: PublishedPhoto) => ({ ...photo, url: publicPhotoUrl(photo.path) })
-
-async function guard() {
-  if (!(await isAdminRequest())) return fail("Sesión caducada", 401)
-  if (!isSupabaseConfigured()) return fail("Falta configurar SUPABASE_SECRET_KEY en Vercel", 503)
-  return null
-}
-
-export async function GET() {
-  const denied = await guard()
-  if (denied) return denied
-  try {
-    const photos = await fetchPhotos()
-    return NextResponse.json({ photos: photos.map(withUrl) }, { headers: { "Cache-Control": "no-store" } })
-  } catch (error) {
-    console.error("photos GET", error)
-    return fail("No se han podido cargar las fotos publicadas", 502)
-  }
-}
 
 export async function POST(request: Request) {
   const denied = await guard()
@@ -52,19 +25,21 @@ export async function POST(request: Request) {
   const { error: missing } = await bucket.info(photo.path)
   if (missing) return fail("La foto no ha llegado al almacenamiento", 409)
 
-  const { data, error } = await supabase
-    .from(PHOTOS_TABLE)
-    .insert(photo)
-    .select("id, path, category, area, venue, caption, created_at")
-    .single<PublishedPhoto>()
-  if (error) {
-    console.error("photos POST", error)
-    await bucket.remove([photo.path])
-    return fail("No se ha podido guardar la foto", 502)
+  if (photo.visible) {
+    const { count, error } = await supabase
+      .from(PHOTOS_TABLE)
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", photo.event_id)
+      .eq("visible", true)
+    if (error || (count ?? 0) >= MAX_VISIBLE) photo.visible = false
   }
 
-  revalidateTag(PHOTOS_TAG, { expire: 0 })
-  return NextResponse.json({ photo: withUrl(data) }, { status: 201 })
+  const { data, error } = await supabase.from(PHOTOS_TABLE).insert(photo).select("id").single<{ id: string }>()
+  if (error) {
+    await bucket.remove([photo.path])
+    return unexpected("photos POST", error, "No se ha podido guardar la foto")
+  }
+  return published({ id: data.id }, 201)
 }
 
 export async function DELETE(request: Request) {
@@ -77,13 +52,10 @@ export async function DELETE(request: Request) {
   const supabase = supabaseAdmin()
   const { data, error } = await supabase
     .from(PHOTOS_TABLE)
-    .select("path")
+    .select("path, event_id")
     .eq("id", id.data)
-    .maybeSingle<{ path: string }>()
-  if (error) {
-    console.error("photos DELETE", error)
-    return fail("No se ha podido quitar la foto", 502)
-  }
+    .maybeSingle<{ path: string; event_id: string | null }>()
+  if (error) return unexpected("photos DELETE", error, "No se ha podido borrar la foto")
 
   if (data) {
     // Primero el archivo: si algo falla a medias, la fila sigue ahí y se puede reintentar.
@@ -91,12 +63,15 @@ export async function DELETE(request: Request) {
     const { error: rowError } = fileError
       ? { error: fileError }
       : await supabase.from(PHOTOS_TABLE).delete().eq("id", id.data)
-    if (rowError) {
-      console.error("photos DELETE", rowError)
-      return fail("No se ha podido quitar la foto", 502)
+    if (rowError) return unexpected("photos DELETE", rowError, "No se ha podido borrar la foto")
+
+    if (data.event_id) {
+      const { count } = await supabase
+        .from(PHOTOS_TABLE)
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", data.event_id)
+      if (count === 0) await supabase.from(EVENTS_TABLE).delete().eq("id", data.event_id)
     }
   }
-
-  revalidateTag(PHOTOS_TAG, { expire: 0 })
-  return NextResponse.json({ ok: true })
+  return published({ ok: true })
 }

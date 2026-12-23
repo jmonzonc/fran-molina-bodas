@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 export const SUPABASE_URL = process.env.SUPABASE_URL || "https://clmmicwprzdhnkbeczoi.supabase.co"
 export const PHOTOS_BUCKET = "portfolio"
 export const PHOTOS_TABLE = "portfolio_photos"
+export const EVENTS_TABLE = "portfolio_events"
 
 export const isSupabaseConfigured = () => Boolean(process.env.SUPABASE_SECRET_KEY)
 

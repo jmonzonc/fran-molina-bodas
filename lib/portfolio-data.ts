@@ -1,7 +1,9 @@
+import type { Locale } from "@/lib/i18n/config"
+
 /**
  * Fotos fijas de la galería de la home y de las páginas de ubicación (que
  * eligen sus fotos por id). Las que Fran publica desde /admin están en
- * Supabase (lib/published-photos.ts) y la home las muestra delante.
+ * Supabase (lib/published-photos.ts), agrupadas por evento.
  *
  * ⚠️  URLs firmadas de Supabase (token en el bundle). Migrar a bucket
  * público y sustituir.
@@ -26,6 +28,30 @@ export interface GalleryItem {
   description: string
   alt: string
 }
+
+/** Tarjeta de un evento en /portfolio. Sin href, sus fotos se abren en el visor. */
+export interface EventCard {
+  id: string
+  category: Category
+  title: string
+  area: string
+  count: number
+  cover: GalleryItem
+  href?: string
+  photos?: GalleryItem[]
+}
+
+/** Las fotos fijas, agrupadas por evento para /portfolio. La primera es la portada. */
+export const FIXED_EVENTS: { id: string; category: Category; venue?: string | Record<Locale, string>; area: string; photoIds: number[] }[] = [
+  { id: "can-riera", category: "Boda", venue: "Can Riera de la Pineda", area: "Girona", photoIds: [1, 6] },
+  { id: "el-rourell", category: "Boda", venue: "El Rourell", area: "Tarragona", photoIds: [4, 11] },
+  { id: "marquesa", category: "Postboda", venue: { es: "Bosque de la Marquesa", ca: "Bosc de la Marquesa", en: "Bosque de la Marquesa" }, area: "Tarragona", photoIds: [2] },
+  { id: "preboda-girona", category: "Preboda", area: "Girona", photoIds: [3, 12] },
+  { id: "castelladral", category: "Boda", venue: "Castelladral", area: "Barcelona", photoIds: [5] },
+  { id: "playa", category: "Postboda", venue: { es: "Playa", ca: "Platja", en: "Beach" }, area: "Tarragona", photoIds: [8, 10] },
+  { id: "preboda-barcelona", category: "Preboda", area: "Barcelona", photoIds: [7] },
+  { id: "boda-girona", category: "Boda", area: "Girona", photoIds: [9] },
+]
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {

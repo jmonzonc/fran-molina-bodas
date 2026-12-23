@@ -3,17 +3,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ImagePlus, Loader2, X } from "lucide-react"
 
-import type { AdminPhoto } from "@/components/admin/published-photos"
+import { EMPTY_EVENT } from "@/components/admin/event-fields"
+import { EventPicker } from "@/components/admin/event-picker"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { postJson } from "@/lib/admin-api"
-import type { Category } from "@/lib/portfolio-data"
+import { MAX_VISIBLE, spread, type AdminEvent } from "@/lib/events"
 import { preparePhoto } from "@/lib/prepare-photo"
 
-const CATEGORIES: Category[] = ["Preboda", "Boda", "Postboda"]
 /** Por debajo, la foto ampliada a pantalla completa se ve borrosa. */
 const SHARP_SIDE = 2000
-const AREAS = ["Tarragona", "Barcelona", "Girona", "Lleida"]
 
 interface Draft {
   key: string
@@ -35,16 +34,24 @@ async function uploadPhoto(file: File): Promise<string> {
   return path
 }
 
-export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto) => void }) {
+export function PhotoUploader({
+  events,
+  onPublished,
+}: {
+  events: AdminEvent[]
+  onPublished: () => Promise<void>
+}) {
   const [drafts, setDrafts] = useState<Draft[]>([])
-  const [category, setCategory] = useState<Category>("Boda")
-  const [area, setArea] = useState("")
-  const [venue, setVenue] = useState("")
+  const [eventId, setEventId] = useState("")
+  const [newEvent, setNewEvent] = useState(EMPTY_EVENT)
   const [consent, setConsent] = useState(false)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
-  const [result, setResult] = useState<{ published: number; failed: number } | null>(null)
+  const [result, setResult] = useState<{ published: number; hidden: number; failed: number } | null>(null)
   const previews = useRef(new Set<string>())
   const publishing = progress !== null
+  const alreadyShown =
+    events.find(({ id }) => id === eventId)?.photos.filter((photo) => photo.visible).length ?? 0
+  const slots = MAX_VISIBLE - alreadyShown
 
   useEffect(() => {
     const urls = previews.current
@@ -84,33 +91,43 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
     if (!drafts.length || publishing) return
     setResult(null)
     // La galería ordena por fecha: de la última a la primera, para que quede el orden elegido.
-    const queue = [...drafts].reverse()
+    const shown = spread(drafts.length, slots)
+    const queue = drafts.map((draft, position) => ({ draft, visible: shown.has(position) })).reverse()
+    let target = eventId
     let published = 0
-    for (const [index, draft] of queue.entries()) {
+    let hidden = 0
+    for (const [index, { draft, visible }] of queue.entries()) {
       setProgress({ done: index, total: queue.length })
       update(draft.key, { error: undefined })
       try {
         const path = await uploadPhoto(draft.file)
-        const { photo } = await postJson<{ photo: AdminPhoto }>("/api/admin/photos", {
-          path, category, area, venue, caption: draft.caption, consent,
-        })
-        onPublished(photo)
+        // El evento se crea con la primera foto ya subida: así no quedan eventos vacíos.
+        if (!target) target = (await postJson<{ id: string }>("/api/admin/events", newEvent)).id
+        await postJson("/api/admin/photos", { path, event_id: target, caption: draft.caption, visible, consent })
         discard(draft)
+        if (!visible) hidden++
         published++
       } catch (error) {
         update(draft.key, { error: (error as Error).message })
       }
     }
+    if (published) await onPublished()
+    // Si alguna ha fallado, el reintento va al mismo evento.
+    const failed = queue.length - published
+    setEventId(published && failed ? target : published ? "" : eventId)
     setProgress(null)
-    setResult({ published, failed: queue.length - published })
-    if (published === queue.length) setConsent(false)
+    setResult({ published, hidden, failed })
+    if (!failed) {
+      setConsent(false)
+      setNewEvent(EMPTY_EVENT)
+    }
   }
 
   return (
     <section aria-labelledby="subir">
       <h1 id="subir" className="font-serif text-3xl text-primary">Publicar fotos</h1>
       <p className="mt-2 max-w-prose text-muted-foreground">
-        Salen las primeras en la galería de la portada, en los tres idiomas.
+        Sube cada boda o sesión por separado. Tendrá su propia página en el portfolio, con {MAX_VISIBLE} fotos como máximo.
       </p>
 
       <form onSubmit={publish} className="mt-8 space-y-8">
@@ -128,7 +145,7 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
             <ImagePlus className="size-7 text-accent-ink" aria-hidden="true" />
             <span className="font-medium text-primary">Elegir fotos</span>
             <span className="text-sm text-muted-foreground">
-              JPG, PNG o WebP, mejor el original de la cámara. Puedes elegir varias de la misma sesión.
+              JPG, PNG o WebP, mejor el original de la cámara. Todas del mismo evento.
             </span>
             <input
               type="file"
@@ -188,47 +205,23 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
             </ul>
           )}
 
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Tipo de sesión</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {CATEGORIES.map((option) => (
-                <label
-                  key={option}
-                  className="flex h-11 cursor-pointer items-center justify-center rounded-xl border bg-card text-sm font-medium transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
-                >
-                  <input
-                    type="radio"
-                    name="category"
-                    value={option}
-                    checked={category === option}
-                    onChange={() => setCategory(option)}
-                    className="sr-only"
-                  />
-                  {option}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <EventPicker
+            id="subir-evento"
+            events={events}
+            eventId={eventId}
+            onEventId={setEventId}
+            draft={newEvent}
+            onDraft={setNewEvent}
+          />
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="area" className="block text-sm font-medium">Provincia o ciudad</label>
-              <Input
-                id="area" list="areas" required minLength={2} maxLength={60} className="h-11"
-                placeholder="Tarragona" value={area} onChange={(event) => setArea(event.target.value)}
-              />
-              <datalist id="areas">{AREAS.map((option) => <option key={option} value={option} />)}</datalist>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="venue" className="block text-sm font-medium">
-                Sitio <span className="font-normal text-muted-foreground">(opcional)</span>
-              </label>
-              <Input
-                id="venue" maxLength={80} className="h-11" placeholder="Nombre de la masía, playa o iglesia"
-                value={venue} onChange={(event) => setVenue(event.target.value)}
-              />
-            </div>
-          </div>
+          {drafts.length > slots && (
+            <p className="text-sm text-amber-800">
+              {slots > 0
+                ? `Se subirán las ${drafts.length}, pero en la web saldrán ${slots}, repartidas por todo el evento. `
+                : `Este evento ya enseña ${MAX_VISIBLE} fotos: las nuevas se guardarán ocultas. `}
+              Después puedes elegir cuáles se ven.
+            </p>
+          )}
 
           <label className="flex cursor-pointer items-start gap-3 text-sm">
             <input
@@ -253,8 +246,9 @@ export function PhotoUploader({ onPublished }: { onPublished: (photo: AdminPhoto
             {progress && <p className="text-muted-foreground">No cierres esta página hasta que termine.</p>}
             {result && result.published > 0 && (
               <p className="text-green-800">
-                {result.published === 1 ? "1 foto publicada." : `${result.published} fotos publicadas.`}{" "}
-                <a href="/#portfolio" target="_blank" className="font-medium underline underline-offset-4">Ver la galería</a>
+                {result.published === 1 ? "1 foto subida." : `${result.published} fotos subidas.`}{" "}
+                {result.hidden > 0 && `${result.hidden} ${result.hidden === 1 ? "está oculta" : "están ocultas"}: elige abajo cuáles se ven. `}
+                <a href="/portfolio" target="_blank" className="font-medium underline underline-offset-4">Ver el portfolio</a>
               </p>
             )}
             {result && result.failed > 0 && (

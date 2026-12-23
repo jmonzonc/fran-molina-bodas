@@ -49,6 +49,7 @@ export function Footer() {
   // Enlaces en el HTML servido: el desplegable del menú solo existe al abrirlo.
   const EXPLORE_LINKS = [
     { href: ROUTES[lang].services, label: t.services },
+    { href: ROUTES[lang].portfolio, label: dict.nav.portfolio },
     ...LOCATION_KEYS.map((key) => ({ href: ROUTES[lang][key], label: LOCATION_LABELS[lang][key] })),
   ]
   // Textos legales solo en castellano (vinculantes en esa versión).

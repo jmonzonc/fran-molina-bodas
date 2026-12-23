@@ -1,4 +1,5 @@
-import type { Locale } from "@/lib/i18n/config"
+import { ROUTES, type Locale } from "@/lib/i18n/config"
+import { getDict } from "@/lib/i18n/dictionaries"
 import { SITE_URL } from "@/lib/config"
 import { VIDEO_IDS } from "@/lib/locations"
 
@@ -19,6 +20,21 @@ export function faqSchema(faqs: { question: string; answer: string }[], lang: Lo
       "@type": "Question",
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
+  }
+}
+
+/** Migas desde la home del idioma hasta la página actual. */
+export function breadcrumbSchema(lang: Locale, trail: { name: string; path: string }[]) {
+  const home = { name: getDict(lang).serviciosPage.breadcrumbHome, path: lang === "es" ? "" : ROUTES[lang].home }
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [home, ...trail].map(({ name, path }, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+      item: `${SITE_URL}${path}`,
     })),
   }
 }

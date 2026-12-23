@@ -1,0 +1,44 @@
+import type { Category } from "@/lib/portfolio-data"
+
+/** Fotos de un mismo evento que se enseñan en la web. El resto queda guardado en /admin. */
+export const MAX_VISIBLE = 20
+
+export interface EventData {
+  category: Category
+  area: string
+  venue: string | null
+}
+
+export interface AdminPhoto {
+  id: string
+  url: string
+  caption: string | null
+  visible: boolean
+}
+
+export interface AdminEvent extends EventData {
+  id: string
+  cover_id: string | null
+  /** De la primera a la última, en el orden en que salen en la web. */
+  photos: AdminPhoto[]
+}
+
+export const eventName = ({ category, area, venue }: EventData) => `${category} · ${venue ?? area}`
+
+/** Reparte `slots` elecciones entre `total` fotos para cubrir el evento de principio a fin. */
+export function spread(total: number, slots: number): Set<number> {
+  const count = Math.min(total, Math.max(0, slots))
+  return new Set(Array.from({ length: count }, (_, i) => Math.ceil((i * total) / count)))
+}
+
+const slugify = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+
+/** El final identifica el evento: si Fran corrige el nombre, el enlace antiguo redirige al nuevo. */
+export const eventSlug = (event: EventData & { id: string }) =>
+  `${slugify([event.category, event.venue, event.area].filter(Boolean).join(" "))}-${event.id.slice(0, 8)}`

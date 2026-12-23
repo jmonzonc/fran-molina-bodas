@@ -17,6 +17,9 @@ const es = {
     servicesTitle: "Servicios de Fotografía y Vídeo de Bodas en Tarragona | Fran Momarch",
     servicesDescription:
       "Preboda, boda (foto, vídeo o ambos), Same Day Edit, postboda y Pack Completo. Precios claros y reportajes con estilo natural en Tarragona y toda Cataluña.",
+    portfolioTitle: "Portfolio de Bodas, Prebodas y Postbodas en Cataluña | Fran Momarch",
+    portfolioDescription:
+      "Bodas, prebodas y postbodas fotografiadas por Fran Momarch en Tarragona, Barcelona y Girona, ordenadas por finca y lugar.",
   },
   nav: {
     portfolio: "Portfolio",
@@ -50,7 +53,14 @@ const es = {
     title: "Bodas en Tarragona, Barcelona y Girona",
     filterAria: "Filtrar portfolio por categoría",
     filters: { Todas: "Todas", Preboda: "Preboda", Boda: "Boda", Postboda: "Postboda" },
-    seeMore: (n: number) => `Ver ${n} fotos más`,
+    viewAll: "Ver el portfolio completo",
+    pageTitle: "Portfolio de bodas",
+    pageIntro: "Cada boda, preboda y postboda, por separado. Elegid una para ver sus fotos.",
+    photoCount: (n: number) => (n === 1 ? "1 foto" : `${n} fotos`),
+    openEvent: "Ver las fotos",
+    backToAll: "Todo el portfolio",
+    eventDescription: (type: string, place: string, n: number) =>
+      `${type} en ${place}: ${n} fotos del reportaje de Fran Momarch, fotógrafo y videógrafo de bodas en Tarragona y toda Cataluña.`,
     enlarge: "Ampliar",
     galleryAria: "Galería ampliada",
     close: "Cerrar galería",
@@ -285,6 +295,9 @@ const ca: Dict = {
     servicesTitle: "Serveis de Fotografia i Vídeo de Casaments a Tarragona | Fran Momarch",
     servicesDescription:
       "Preboda, casament (foto, vídeo o tots dos), Same Day Edit, postboda i Pack Complet. Preus clars i reportatges amb estil natural a Tarragona i tot Catalunya.",
+    portfolioTitle: "Portfoli de Casaments, Prebodes i Postbodes | Fran Momarch",
+    portfolioDescription:
+      "Casaments, prebodes i postbodes fotografiats per Fran Momarch a Tarragona, Barcelona i Girona, ordenats per finca i lloc.",
   },
   nav: {
     portfolio: "Portfoli",
@@ -318,7 +331,14 @@ const ca: Dict = {
     title: "Casaments a Tarragona, Barcelona i Girona",
     filterAria: "Filtrar el portfoli per categoria",
     filters: { Todas: "Totes", Preboda: "Preboda", Boda: "Casament", Postboda: "Postboda" },
-    seeMore: (n: number) => `Veure ${n} fotos més`,
+    viewAll: "Veure el portfoli complet",
+    pageTitle: "Portfoli de casaments",
+    pageIntro: "Cada casament, preboda i postboda, per separat. Trieu-ne un per veure'n les fotos.",
+    photoCount: (n: number) => (n === 1 ? "1 foto" : `${n} fotos`),
+    openEvent: "Veure les fotos",
+    backToAll: "Tot el portfoli",
+    eventDescription: (type: string, place: string, n: number) =>
+      `${type} a ${place}: ${n} fotos del reportatge de Fran Momarch, fotògraf i videògraf de casaments a Tarragona i tot Catalunya.`,
     enlarge: "Ampliar",
     galleryAria: "Galeria ampliada",
     close: "Tancar la galeria",
@@ -553,6 +573,9 @@ const en: Dict = {
     servicesTitle: "Wedding Photography & Film Services in Tarragona | Fran Momarch",
     servicesDescription:
       "Engagement session, wedding (photo, film or both), Same Day Edit, post-wedding session and Complete Package. Clear pricing and natural-style coverage across Catalonia.",
+    portfolioTitle: "Wedding Photography Portfolio in Catalonia | Fran Momarch",
+    portfolioDescription:
+      "Weddings, engagement and post-wedding sessions photographed by Fran Momarch in Tarragona, Barcelona and Girona, arranged by venue.",
   },
   nav: {
     portfolio: "Portfolio",
@@ -586,7 +609,14 @@ const en: Dict = {
     title: "Weddings in Tarragona, Barcelona and Girona",
     filterAria: "Filter the portfolio by category",
     filters: { Todas: "All", Preboda: "Engagement", Boda: "Wedding", Postboda: "Post-wedding" },
-    seeMore: (n: number) => `See ${n} more photos`,
+    viewAll: "See the full portfolio",
+    pageTitle: "Wedding portfolio",
+    pageIntro: "Every wedding, engagement and post-wedding session on its own. Choose one to see its photos.",
+    photoCount: (n: number) => (n === 1 ? "1 photo" : `${n} photos`),
+    openEvent: "See the photos",
+    backToAll: "The full portfolio",
+    eventDescription: (type: string, place: string, n: number) =>
+      `${type} at ${place}: ${n} photos by Fran Momarch, wedding photographer and videographer in Tarragona and across Catalonia.`,
     enlarge: "Enlarge",
     galleryAria: "Enlarged gallery",
     close: "Close gallery",

@@ -7,7 +7,7 @@ import { Check, MapPin } from "lucide-react"
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
 import type { LocationData, LocationKey } from "@/lib/locations"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
-import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
+import { OG_LOCALE, ROUTES, type Locale } from "@/lib/i18n/config"
 import { getContent } from "@/lib/i18n/content"
 import { portfolioById } from "@/lib/portfolio-data"
 import { cta } from "@/lib/cta"
@@ -233,7 +233,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
             <Container width="wide">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <H2>{d.portfolioTitle}</H2>
-                <TextLink href={homeAnchor(d.lang, "portfolio")} className="mb-3 text-sm">
+                <TextLink href={ROUTES[d.lang].portfolio} className="mb-3 text-sm">
                   {ui.allPortfolio}
                 </TextLink>
               </div>

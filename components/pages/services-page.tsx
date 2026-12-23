@@ -15,7 +15,7 @@ import {
 } from "@/lib/config"
 import { cta } from "@/lib/cta"
 import { offerPrice } from "@/lib/format"
-import { SERVICE_VIDEOS, faqSchema } from "@/lib/schema"
+import { SERVICE_VIDEOS, breadcrumbSchema, faqSchema } from "@/lib/schema"
 import type { Locale } from "@/lib/i18n/config"
 import { ROUTES, homeAnchor } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
@@ -76,19 +76,6 @@ function serviceSchema(lang: Locale) {
       description: s.description,
       ...offerPrice(s.priceNumeric),
     })),
-  }
-}
-
-function breadcrumbSchema(lang: Locale) {
-  const t = getDict(lang).serviciosPage
-  const home = ROUTES[lang].home === "/" ? SITE_URL : `${SITE_URL}${ROUTES[lang].home}`
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: t.breadcrumbHome, item: home },
-      { "@type": "ListItem", position: 2, name: t.breadcrumbHere, item: `${SITE_URL}${ROUTES[lang].services}` },
-    ],
   }
 }
 
@@ -201,7 +188,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
             serviceSchema(lang),
-            breadcrumbSchema(lang),
+            breadcrumbSchema(lang, [{ name: t.breadcrumbHere, path: ROUTES[lang].services }]),
             ...SERVICE_VIDEOS,
             faqSchema(c.faqs, lang),
           ]),

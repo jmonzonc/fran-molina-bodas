@@ -22,11 +22,12 @@ export const OG_LOCALE: Record<Locale, string> = {
   en: "en_GB",
 }
 
-/** Rutas traducidas: home, servicios y páginas de ubicación. */
+/** Rutas traducidas: home, servicios, portfolio y páginas de ubicación. */
 export const ROUTES = {
   es: {
     home: "/",
     services: "/servicios",
+    portfolio: "/portfolio",
     tarragona: "/fotografo-bodas-tarragona",
     barcelona: "/fotografo-bodas-barcelona",
     girona: "/fotografo-bodas-girona",
@@ -35,6 +36,7 @@ export const ROUTES = {
   ca: {
     home: "/ca",
     services: "/ca/serveis",
+    portfolio: "/ca/portfoli",
     tarragona: "/ca/fotograf-casaments-tarragona",
     barcelona: "/ca/fotograf-casaments-barcelona",
     girona: "/ca/fotograf-casaments-girona",
@@ -43,6 +45,7 @@ export const ROUTES = {
   en: {
     home: "/en",
     services: "/en/services",
+    portfolio: "/en/portfolio",
     tarragona: "/en/wedding-photographer-tarragona",
     barcelona: "/en/wedding-photographer-barcelona",
     girona: "/en/wedding-photographer-girona",
@@ -70,6 +73,9 @@ export function equivalentPath(pathname: string, to: Locale): string {
   for (const key of Object.keys(ROUTES[from]) as RouteKey[]) {
     if (ROUTES[from][key] === pathname) return ROUTES[to][key]
   }
+  // Los eventos comparten enlace en los tres idiomas; solo cambia la carpeta.
+  const portfolio = `${ROUTES[from].portfolio}/`
+  if (pathname.startsWith(portfolio)) return `${ROUTES[to].portfolio}/${pathname.slice(portfolio.length)}`
   return ROUTES[to].home
 }
 

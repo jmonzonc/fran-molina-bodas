@@ -14,12 +14,16 @@ interface PhotoRow {
   caption: string | null
   visible: boolean
   created_at: string
+  /** Solo en las fotos iniciales, que viven fuera del bucket del panel. */
+  source_url: string | null
+  translations: { alt?: Partial<Record<Locale, string>>; caption?: Partial<Record<Locale, string>> } | null
 }
 
 interface EventRow extends EventData {
   id: string
   cover_id: string | null
   created_at: string
+  translations: { venue?: Partial<Record<Locale, string>> } | null
   photos: PhotoRow[]
 }
 
@@ -29,14 +33,16 @@ export interface PublishedEvent extends EventRow {
   cover: PhotoRow
 }
 
-export const publicPhotoUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/${PHOTOS_BUCKET}/${path}`
+const photoUrl = ({ path, source_url }: PhotoRow) =>
+  source_url ?? `${SUPABASE_URL}/storage/v1/object/public/${PHOTOS_BUCKET}/${path}`
 
 async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
   let query = supabaseAdmin()
     .from(EVENTS_TABLE)
     .select(
-      "id, category, area, venue, cover_id, created_at, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, caption, visible, created_at)",
+      "id, category, area, venue, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, created_at)",
     )
+    .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "photos", ascending: false })
   if (onlyVisible) query = query.eq("photos.visible", true).limit(MAX_VISIBLE, { referencedTable: "photos" })
@@ -46,22 +52,25 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
 }
 
 export async function fetchAdminEvents(): Promise<AdminEvent[]> {
-  return (await fetchEvents(false)).map(({ id, category, area, venue, cover_id, photos }) => ({
+  return (await fetchEvents(false)).map(({ id, category, area, venue, cover_id, translations, photos }) => ({
     id,
     category,
     area,
     venue,
     cover_id,
+    translations: { ca: "", en: "", ...translations?.venue },
     photos: photos.map((photo) => ({
       id: photo.id,
-      url: publicPhotoUrl(photo.path),
+      url: photoUrl(photo),
       caption: photo.caption,
+      translations: { ca: "", en: "", ...photo.translations?.caption },
       visible: photo.visible,
+      shared: photo.source_url !== null,
     })),
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v2"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })
@@ -112,17 +121,20 @@ const SESSION_LABEL: Record<Locale, Record<Category, string>> = {
   en: { Preboda: "Engagement session", Boda: "Wedding photography", Postboda: "Post-wedding session" },
 }
 
-/** Lo que Fran escribe sobre la foto está en castellano: en ca/en se usa solo tipo y lugar. */
+export const venueName = (event: PublishedEvent, lang: Locale) => event.translations?.venue?.[lang] ?? event.venue
+
+/** En ca/en, si falta la traducción del texto, se usa solo tipo y lugar. */
 function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): GalleryItem {
-  const caption = lang === "es" ? photo.caption : null
-  const location = [event.venue, event.area].filter(Boolean).join(", ")
+  const caption = lang === "es" ? photo.caption : photo.translations?.caption?.[lang]
+  const venue = venueName(event, lang)
+  const location = [venue, event.area].filter(Boolean).join(", ")
   return {
     id: photo.id,
     category: event.category,
-    image: publicPhotoUrl(photo.path),
-    place: [event.area, event.venue].filter(Boolean).join(" — "),
+    image: photoUrl(photo),
+    place: [event.area, venue].filter(Boolean).join(" — "),
     description: caption ?? "",
-    alt: `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
+    alt: photo.translations?.alt?.[lang] ?? `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
   }
 }
 
@@ -131,14 +143,17 @@ export const eventGallery = (event: PublishedEvent, lang: Locale): GalleryItem[]
 
 export const eventCover = (event: PublishedEvent, lang: Locale): GalleryItem => toGalleryItem(event, event.cover, lang)
 
+/** Con menos fotos, la tarjeta abre el visor en vez de llevar a una página casi vacía. */
+const MIN_PAGE = 3
+
 export function toEventCard(event: PublishedEvent, lang: Locale): EventCard {
   return {
     id: event.id,
     category: event.category,
-    title: event.venue ?? event.area,
+    title: venueName(event, lang) ?? event.area,
     area: event.venue ? event.area : "",
     count: event.photos.length,
     cover: eventCover(event, lang),
-    href: eventPath(event, lang),
+    ...(event.photos.length < MIN_PAGE ? { photos: eventGallery(event, lang) } : { href: eventPath(event, lang) }),
   }
 }

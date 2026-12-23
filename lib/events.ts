@@ -9,16 +9,26 @@ export interface EventData {
   venue: string | null
 }
 
+/** Catalán e inglés de un texto escrito en castellano; vacío si falta. */
+export interface Translations {
+  ca: string
+  en: string
+}
+
 export interface AdminPhoto {
   id: string
   url: string
   caption: string | null
+  translations: Translations
   visible: boolean
+  /** La usan también otras páginas: al borrarla del portfolio se conserva el archivo. */
+  shared: boolean
 }
 
 export interface AdminEvent extends EventData {
   id: string
   cover_id: string | null
+  translations: Translations
   /** De la primera a la última, en el orden en que salen en la web. */
   photos: AdminPhoto[]
 }

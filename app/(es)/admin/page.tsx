@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 
+import { AdminNav } from "@/components/admin/admin-nav"
 import { EventList } from "@/components/admin/event-list"
 import { LoginForm } from "@/components/admin/login-form"
 import { PhotoUploader } from "@/components/admin/photo-uploader"
@@ -43,6 +44,7 @@ export default function AdminPage() {
   return (
     <main className="min-h-[100dvh] bg-background px-4 pb-32 pt-28 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-14">
+        <AdminNav current="portfolio" />
         <PhotoUploader events={events ?? []} onPublished={load} />
         <EventList events={events} error={loadError} onReload={load} />
       </div>

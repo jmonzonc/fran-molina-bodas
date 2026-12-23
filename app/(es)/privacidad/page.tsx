@@ -17,7 +17,7 @@ export default function PrivacidadPage() {
           Política de Privacidad
         </h1>
         <p className="text-sm text-neutral-500 mb-10">
-          Última actualización: abril 2026
+          Última actualización: diciembre 2026
         </p>
 
         <section className="space-y-6 text-neutral-700 leading-relaxed">
@@ -88,7 +88,28 @@ export default function PrivacidadPage() {
           </p>
 
           <h2 className="text-2xl font-serif text-neutral-900 mt-10">
-            7. Derechos del interesado
+            7. Entregas privadas de bodas
+          </h2>
+          <p>
+            Las fotos y los vídeos de una boda pueden compartirse con la pareja y
+            sus invitados en un espacio privado de esta web, protegido con un
+            código y con la autorización de la pareja. No aparece en buscadores,
+            se cierra en la fecha indicada en él y sus archivos se borran después
+            de los servidores de la web. Se alojan en Cloudflare, que actúa como
+            encargado del tratamiento. Al entrar se guarda una cookie técnica,
+            necesaria para recordar el acceso. Cualquier persona que aparezca en
+            una imagen puede pedir que se retire escribiendo a{' '}
+            <a
+              href={`mailto:${EMAIL}`}
+              className="text-blue-700 underline hover:text-blue-900"
+            >
+              {EMAIL}
+            </a>
+            .
+          </p>
+
+          <h2 className="text-2xl font-serif text-neutral-900 mt-10">
+            8. Derechos del interesado
           </h2>
           <p>
             El usuario puede ejercer los siguientes derechos en cualquier momento
@@ -124,7 +145,7 @@ export default function PrivacidadPage() {
           </p>
 
           <h2 className="text-2xl font-serif text-neutral-900 mt-10">
-            8. Seguridad
+            9. Seguridad
           </h2>
           <p>
             El responsable adopta las medidas técnicas y organizativas

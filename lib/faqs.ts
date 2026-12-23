@@ -53,6 +53,11 @@ export const FAQS: Faq[] = [
     answer: `Recibiréis una primera selección de 30–50 fotos en las primeras ${DELIVERABLES.previewHours} horas. El reportaje completo se entrega entre ${DELIVERABLES.galleryWeeksMin} y ${DELIVERABLES.galleryWeeksMax} semanas después de la boda, en galería online privada con descarga en alta resolución, en color y blanco y negro, sin coste adicional por compartirla.`,
   },
   {
+    id: "album",
+    question: "¿Podemos pedir un álbum de boda?",
+    answer: "Sí, como extra. Ningún pack lo incluye: lo podéis añadir a cualquier reportaje con fotografía y os preparamos un presupuesto aparte.",
+  },
+  {
     id: "same-day-edit",
     question: "¿Qué es el Same Day Edit?",
     answer: `Es un vídeo cinematográfico que editamos el mismo día de la boda para proyectarlo durante el banquete. Recoge los mejores momentos de los preparativos y la ceremonia en un montaje de ${DELIVERABLES.highlightMinutesMin}–${DELIVERABLES.highlightMinutesMax} minutos. Está disponible como servicio individual por ${formatEURProse(PRICE_LIST.sameDayEdit)} o incluido en el Pack Completo.`,

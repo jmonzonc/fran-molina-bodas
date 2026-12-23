@@ -123,6 +123,7 @@ const es = {
     photo: "Foto",
     video: "Vídeo",
     note: "Precios orientativos, IVA no incluido. Personalizamos cada propuesta según la ubicación y los detalles de vuestra boda.",
+    album: "Álbum de boda disponible como extra, con presupuesto aparte.",
   },
   faq: {
     sectionAria: "Preguntas frecuentes sobre fotografía de bodas",
@@ -389,6 +390,7 @@ const ca: Dict = {
     photo: "Foto",
     video: "Vídeo",
     note: "Preus orientatius, IVA no inclòs. Personalitzem cada proposta segons la ubicació i els detalls del vostre casament.",
+    album: "Àlbum de casament disponible com a extra, amb pressupost a part.",
   },
   faq: {
     sectionAria: "Preguntes freqüents sobre fotografia de casaments",
@@ -655,6 +657,7 @@ const en: Dict = {
     photo: "Photo",
     video: "Film",
     note: "Guide prices, VAT not included. Every proposal is tailored to the venue and the details of your wedding.",
+    album: "Wedding album available as an extra, quoted separately.",
   },
   faq: {
     sectionAria: "Frequently asked questions about wedding photography",

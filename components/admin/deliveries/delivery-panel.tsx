@@ -61,6 +61,7 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
 
 export function DeliveryPanel({
   delivery,
+  free,
   open,
   locked,
   onOpen,
@@ -68,6 +69,7 @@ export function DeliveryPanel({
   onChanged,
 }: {
   delivery: DeliverySummary
+  free: number
   open: boolean
   locked: boolean
   onOpen: (open: boolean) => void
@@ -132,7 +134,7 @@ export function DeliveryPanel({
           {!closed && (
             <>
               <Step title="Archivos">
-                <DeliveryUploader delivery={delivery} loadFiles={loadFiles} onUploading={onUploading} onChanged={refresh} />
+                <DeliveryUploader delivery={delivery} free={free} loadFiles={loadFiles} onUploading={onUploading} onChanged={refresh} />
               </Step>
               <Step title={state === "draft" ? "Publicar" : "Fechas"}>
                 <DeliveryPublish key={`${delivery.published_at}${delivery.expires_at}`} delivery={delivery} disabled={locked} onChanged={onChanged} />

@@ -6,7 +6,7 @@ import { DeliveryPanel } from "@/components/admin/deliveries/delivery-panel"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { api, postJson } from "@/lib/admin-api"
-import type { DeliverySummary } from "@/lib/deliveries"
+import { MAX_TOTAL_BYTES, type DeliverySummary } from "@/lib/deliveries"
 
 export function DeliveryBoard() {
   const [deliveries, setDeliveries] = useState<DeliverySummary[] | null>(null)
@@ -29,6 +29,8 @@ export function DeliveryBoard() {
   useEffect(() => {
     void load()
   }, [load])
+
+  const free = MAX_TOTAL_BYTES - (deliveries ?? []).reduce((sum, { bytes }) => sum + bytes, 0)
 
   const create = async (event: FormEvent) => {
     event.preventDefault()
@@ -95,6 +97,7 @@ export function DeliveryBoard() {
               <DeliveryPanel
                 key={delivery.id}
                 delivery={delivery}
+                free={free}
                 open={openId === delivery.id}
                 locked={uploadingId !== null}
                 onOpen={(open) => setOpenId(open ? delivery.id : null)}

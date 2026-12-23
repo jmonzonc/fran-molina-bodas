@@ -105,7 +105,7 @@ export function DeliveryFiles({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem className="min-h-11" asChild>
-                    <a href={`/api/admin/deliveries/files/source?id=${photo.id}&variant=web&open=1`} target="_blank" rel="noopener noreferrer">Ver en grande</a>
+                    <a href={`/api/admin/deliveries/files/source?id=${photo.id}&open=1`} target="_blank" rel="noopener noreferrer">Ver en grande</a>
                   </DropdownMenuItem>
                   {photo.id !== coverId && (
                     <DropdownMenuItem
@@ -136,7 +136,7 @@ export function DeliveryFiles({
             <AlertDialogTitle>¿Borrar {toDelete?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
               {toDelete?.kind === "photo"
-                ? "Desaparece de la galería y se retiran los ZIP que la contienen. Después tendrás que volver a prepararlos."
+                ? "Desaparece de la galería y se retira el ZIP que la contiene. Después tendrás que volver a prepararlo."
                 : "Desaparece de la entrega y no se puede recuperar desde aquí."}
             </AlertDialogDescription>
           </AlertDialogHeader>

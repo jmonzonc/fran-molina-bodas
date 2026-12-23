@@ -7,20 +7,20 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { api } from "@/lib/admin-api"
 import {
-  MAX_FILE_BYTES,
+  MAX_TOTAL_BYTES,
   formatBytes,
   plural,
   type AdminFile,
   type DeliverySummary,
-  type ZipVariant,
 } from "@/lib/deliveries"
 import { isPhoto, isVideo, planZips, pool, uploadFile, uploadZip } from "@/lib/upload-delivery"
 
 const PARALLEL_FILES = 3
-const ZIP_LABEL: Record<ZipVariant, string> = { original: "originales", web: "móvil" }
+/** Lo que añade cada foto además del original: copia ligera, y otra vez dentro del ZIP. */
+const EXTRA_PER_PHOTO = 1.5 * 1024 ** 2
 
 interface Job {
-  phase: "Subiendo" | "Preparando los ZIP"
+  phase: "Subiendo" | "Preparando el ZIP"
   done: number
   total: number
   startedAt: number
@@ -35,11 +35,14 @@ function remaining({ done, total, startedAt }: Job): string {
 
 export function DeliveryUploader({
   delivery,
+  free,
   loadFiles,
   onUploading,
   onChanged,
 }: {
   delivery: DeliverySummary
+  /** Bytes libres entre todas las entregas. */
+  free: number
   loadFiles: () => Promise<AdminFile[]>
   onUploading: (active: boolean) => void
   onChanged: () => Promise<void>
@@ -47,8 +50,6 @@ export function DeliveryUploader({
   const [job, setJob] = useState<Job | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const [notice, setNotice] = useState("")
-  /** Originales elegidos en esta visita: ahorran volver a bajarlos para el ZIP. */
-  const local = useRef(new Map<string, File>())
   const controller = useRef<AbortController | null>(null)
   const busy = job !== null
 
@@ -76,23 +77,18 @@ export function DeliveryUploader({
       await api(`/api/admin/deliveries/files?id=${id}`, { method: "DELETE" })
     }
     const used = new Set(files.filter(({ kind, ready }) => kind === "zip" && ready).map(({ name }) => name))
-    const plans = (["web", "original"] as const).flatMap((variant) =>
-      planZips(files, variant).map((photos) => {
-        let n = 1
-        const nameOf = () => `${delivery.title} - ${ZIP_LABEL[variant]} ${n}.zip`
-        while (used.has(nameOf())) n++
-        used.add(nameOf())
-        return { variant, photos, name: nameOf() }
-      }),
-    )
+    const plans = planZips(files).map((photos) => {
+      let n = 1
+      const nameOf = () => `${delivery.title} - fotos ${n}.zip`
+      while (used.has(nameOf())) n++
+      used.add(nameOf())
+      return { photos, name: nameOf() }
+    })
     if (!plans.length) return
-    const bytes = plans.reduce(
-      (sum, { photos, variant }) => sum + photos.reduce((s, photo) => s + (variant === "web" ? (photo.web_size ?? 0) : photo.size), 0),
-      0,
-    )
-    begin("Preparando los ZIP", bytes)
-    for (const { name, photos, variant } of plans) {
-      await uploadZip(delivery.id, name, photos, variant, local.current, { signal, onBytes: advance })
+    const bytes = plans.reduce((sum, { photos }) => sum + photos.reduce((s, photo) => s + (photo.web_size ?? 0), 0), 0)
+    begin("Preparando el ZIP", bytes)
+    for (const { name, photos } of plans) {
+      await uploadZip(delivery.id, name, photos, { signal, onBytes: advance })
     }
   }
 
@@ -103,20 +99,29 @@ export function DeliveryUploader({
     const problems: string[] = []
     const files = chosen.filter((file) => {
       if (!isPhoto(file) && !isVideo(file)) problems.push(`${file.name}: solo se admiten JPG, PNG, WebP y vídeo.`)
-      else if (file.size > MAX_FILE_BYTES) problems.push(`${file.name}: pasa de ${formatBytes(MAX_FILE_BYTES)}.`)
+      else if (file.size > MAX_TOTAL_BYTES) problems.push(`${file.name}: pasa de ${formatBytes(MAX_TOTAL_BYTES)}.`)
       else return file.size > 0
       return false
     })
     setErrors(problems)
     setNotice("")
-    begin(files.length ? "Subiendo" : "Preparando los ZIP", files.reduce((sum, { size }) => sum + size, 0) || 1)
+    begin(files.length ? "Subiendo" : "Preparando el ZIP", files.reduce((sum, { size }) => sum + size, 0) || 1)
     onUploading(true)
     let uploaded = 0
     try {
+      // Mejor avisar antes de empezar que quedarse sin sitio a mitad de la subida.
+      const stored = new Set((files.length ? await loadFiles() : []).map(({ name, size }) => `${size}/${name}`))
+      const needed = files
+        .filter(({ name, size }) => !stored.has(`${size}/${name}`))
+        .reduce((sum, file) => sum + file.size + (isPhoto(file) ? EXTRA_PER_PHOTO : 0), 0)
+      if (needed > free) {
+        throw new Error(
+          `No cabe: hacen falta unos ${formatBytes(needed)} y quedan ${formatBytes(Math.max(free, 0))}. Exporta el vídeo o las fotos con menos peso, o borra una entrega anterior.`,
+        )
+      }
       await pool(files, PARALLEL_FILES, async (file) => {
         try {
-          const id = await uploadFile(delivery.id, file, { signal: abort.signal, onBytes: advance })
-          local.current.set(id, file)
+          await uploadFile(delivery.id, file, { signal: abort.signal, onBytes: advance })
           uploaded++
         } catch (error) {
           abort.signal.throwIfAborted()
@@ -126,7 +131,7 @@ export function DeliveryUploader({
       })
       await buildZips(abort.signal)
       if (uploaded) setNotice(`${plural(uploaded, "archivo subido", "archivos subidos")}.`)
-      else if (!files.length && !chosen.length) setNotice("ZIP preparados.")
+      else if (!files.length && !chosen.length) setNotice("ZIP preparado.")
     } catch (error) {
       if (abort.signal.aborted) setNotice("Subida detenida. Vuelve a elegir los mismos archivos y seguirá por donde iba.")
       else setErrors([...problems, (error as Error).message])
@@ -167,7 +172,7 @@ export function DeliveryUploader({
           <Upload className="size-7 text-accent-ink" aria-hidden="true" />
           <span className="font-medium text-primary">Elegir fotos y vídeos</span>
           <span className="text-sm text-muted-foreground">
-            Fotos en JPG y vídeos en MP4, en su calidad final. Hasta {formatBytes(MAX_FILE_BYTES)} por archivo.
+            Fotos en JPG y vídeos en MP4, en su calidad final. {free > 0 ? `Quedan ${formatBytes(free)} de ${formatBytes(MAX_TOTAL_BYTES)} libres.` : "No queda sitio: borra una entrega anterior."}
           </span>
           <input
             type="file"
@@ -186,7 +191,7 @@ export function DeliveryUploader({
       {!busy && delivery.unzipped > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-4">
           <p className="min-w-0 flex-1 basis-56 text-sm">
-            {plural(delivery.unzipped, "foto no está", "fotos no están")} en los ZIP de descarga. Hace falta prepararlos para publicar.
+            {plural(delivery.unzipped, "foto no está", "fotos no están")} en el ZIP de descarga. Hace falta prepararlo para publicar.
           </p>
           <Button type="button" className="h-11" onClick={() => void run([])}>Preparar ZIP</Button>
         </div>

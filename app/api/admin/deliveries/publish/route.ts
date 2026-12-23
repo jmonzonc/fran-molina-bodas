@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     if (!delivery) return fail("Esa entrega ya no existe", 404)
     if (deliveryState(delivery) === "closed") return fail("La entrega ya se ha cerrado. Crea otra para volver a compartirla.", 409)
     if (delivery.photos + delivery.videos === 0) return fail("Sube antes las fotos o el vídeo", 409)
-    if (delivery.unzipped > 0) return fail("Prepara antes los ZIP", 409)
+    if (delivery.unzipped > 0) return fail("Prepara antes el ZIP", 409)
 
     const now = Date.now()
     const isOpen = deliveryState(delivery) === "open"

@@ -47,7 +47,7 @@ export function DeliveryPublish({
   const start = state === "open" ? new Date(delivery.published_at as string) : scheduled && at ? new Date(at) : new Date()
   const end = new Date(start.getTime() + days * DAY).toISOString()
   const empty = delivery.photos + delivery.videos === 0
-  const blocker = empty ? "Sube antes las fotos o el vídeo." : delivery.unzipped > 0 ? "Prepara antes los ZIP." : ""
+  const blocker = empty ? "Sube antes las fotos o el vídeo." : delivery.unzipped > 0 ? "Prepara antes el ZIP." : ""
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true)

@@ -24,8 +24,6 @@ create table public.delivery_files (
   id uuid primary key default gen_random_uuid(),
   delivery_id uuid not null references public.deliveries (id) on delete cascade,
   kind text not null check (kind in ('photo', 'video', 'zip')),
-  -- Solo los ZIP: con los originales o con la copia ligera para el móvil.
-  variant text check (variant in ('original', 'web')),
   name text not null check (char_length(name) between 1 and 200),
   size bigint not null check (size > 0),
   -- Solo las fotos: medidas y peso de la copia ligera.
@@ -35,11 +33,9 @@ create table public.delivery_files (
   -- Subida por partes sin terminar.
   upload_id text,
   ready boolean not null default false,
-  -- ZIP que contiene la foto. Al borrar un ZIP, sus fotos quedan pendientes de otro.
+  -- ZIP que contiene la copia ligera de la foto. Al borrar un ZIP, sus fotos quedan pendientes de otro.
   zip_id uuid references public.delivery_files (id) on delete set null,
-  web_zip_id uuid references public.delivery_files (id) on delete set null,
   created_at timestamptz not null default now(),
-  check ((kind = 'zip') = (variant is not null)),
   check (kind <> 'photo' or (width is not null and height is not null and web_size is not null))
 );
 
@@ -52,15 +48,41 @@ create unique index delivery_files_same_file_idx
   on public.delivery_files (delivery_id, name, size) where kind <> 'zip';
 create index delivery_files_delivery_idx on public.delivery_files (delivery_id, kind, name, id);
 create index delivery_files_zip_id_idx on public.delivery_files (zip_id);
-create index delivery_files_web_zip_id_idx on public.delivery_files (web_zip_id);
 create index deliveries_cover_id_idx on public.deliveries (cover_id);
 create index deliveries_expires_at_idx on public.deliveries (expires_at) where purged_at is null;
+
+-- Tope de todo lo guardado en R2 a la vez, para no salir nunca de sus 10 GB
+-- gratuitos. 8,5 GiB son 9,13 GB: el resto cubre las miniaturas. Cuenta también
+-- lo que aún se está subiendo. El cerrojo evita que dos subidas simultáneas
+-- pasen la comprobación a la vez. Mismo valor que MAX_TOTAL_BYTES en lib/deliveries.ts.
+create function public.check_delivery_storage()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  used bigint;
+begin
+  perform pg_advisory_xact_lock(hashtext('delivery_storage'));
+  select coalesce(sum(size + coalesce(web_size, 0)), 0) into used
+  from public.delivery_files where id <> new.id;
+  if used + new.size + coalesce(new.web_size, 0) > 9126805504 then
+    raise exception 'delivery storage full' using errcode = 'PT409';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger delivery_files_storage
+before insert or update of size, web_size on public.delivery_files
+for each row execute function public.check_delivery_storage();
 
 create view public.delivery_summary with (security_invoker = true) as
 select d.*,
   count(f.id) filter (where f.ready and f.kind = 'photo')::int as photos,
   count(f.id) filter (where f.ready and f.kind = 'video')::int as videos,
-  count(f.id) filter (where f.ready and f.kind = 'photo' and (f.zip_id is null or f.web_zip_id is null))::int as unzipped,
+  count(f.id) filter (where f.ready and f.kind = 'photo' and f.zip_id is null)::int as unzipped,
   count(f.id) filter (where not f.ready and f.kind <> 'zip')::int as unfinished,
   coalesce(sum(f.size + coalesce(f.web_size, 0)), 0)::bigint as bytes
 from public.deliveries d
@@ -80,13 +102,8 @@ declare
   touched integer;
 begin
   select * into strict target from public.delivery_files where id = zip and kind = 'zip' for update;
-  if target.variant = 'original' then
-    update public.delivery_files set zip_id = zip
-    where id = any (members) and delivery_id = target.delivery_id and kind = 'photo' and ready and zip_id is null;
-  else
-    update public.delivery_files set web_zip_id = zip
-    where id = any (members) and delivery_id = target.delivery_id and kind = 'photo' and ready and web_zip_id is null;
-  end if;
+  update public.delivery_files set zip_id = zip
+  where id = any (members) and delivery_id = target.delivery_id and kind = 'photo' and ready and zip_id is null;
   get diagnostics touched = row_count;
   if touched = 0 or touched <> cardinality(members) then
     raise exception 'zip members changed';
@@ -98,7 +115,7 @@ $$;
 alter table public.deliveries enable row level security;
 alter table public.delivery_files enable row level security;
 revoke all on public.deliveries, public.delivery_files, public.delivery_summary from anon, authenticated;
-revoke all on function public.finish_delivery_zip(uuid, uuid[]) from public, anon, authenticated;
+revoke all on function public.finish_delivery_zip(uuid, uuid[]), public.check_delivery_storage() from public, anon, authenticated;
 grant select, insert, update, delete on public.deliveries, public.delivery_files to service_role;
 grant select on public.delivery_summary to service_role;
-grant execute on function public.finish_delivery_zip(uuid, uuid[]) to service_role;
+grant execute on function public.finish_delivery_zip(uuid, uuid[]), public.check_delivery_storage() to service_role;

@@ -1,7 +1,7 @@
 import { downloadZip, predictLength } from "client-zip"
 
 import { api, postJson } from "@/lib/admin-api"
-import { MAX_ZIP_BYTES, PART_BYTES, type AdminFile, type UploadTicket, type ZipVariant } from "@/lib/deliveries"
+import { MAX_ZIP_BYTES, PART_BYTES, type AdminFile, type UploadTicket } from "@/lib/deliveries"
 
 /** Subida desde el navegador de Fran directamente a R2. Solo cliente. */
 
@@ -119,16 +119,15 @@ export async function uploadFile(
 
 // ─── ZIP ──────────────────────────────────────────────────────────────────────
 
-const bytesOf = (file: AdminFile, variant: ZipVariant) => (variant === "web" ? (file.web_size as number) : file.size)
-const zipField = { original: "zip_id", web: "web_zip_id" } as const
+const bytesOf = (file: AdminFile) => file.web_size as number
 
-/** Agrupa las fotos que faltan en ZIP de hasta 2 GB, por orden de nombre. */
-export function planZips(files: AdminFile[], variant: ZipVariant): AdminFile[][] {
+/** Agrupa las copias ligeras que faltan en ZIP de hasta 2 GB, por orden de nombre. */
+export function planZips(files: AdminFile[]): AdminFile[][] {
   const volumes: AdminFile[][] = []
   let room = 0
   for (const file of files) {
-    if (file.kind !== "photo" || !file.ready || file[zipField[variant]]) continue
-    const bytes = bytesOf(file, variant)
+    if (file.kind !== "photo" || !file.ready || file.zip_id) continue
+    const bytes = bytesOf(file)
     if (!volumes.length || bytes > room) {
       volumes.push([])
       room = MAX_ZIP_BYTES
@@ -140,14 +139,12 @@ export function planZips(files: AdminFile[], variant: ZipVariant): AdminFile[][]
 }
 
 /** Dos cámaras pueden dar el mismo nombre: dentro del ZIP se numeran. La copia ligera es siempre JPG. */
-export function entryNames(files: AdminFile[], variant: ZipVariant): string[] {
+export function entryNames(files: AdminFile[]): string[] {
   const used = new Set<string>()
   return files.map(({ name }) => {
-    const dot = name.lastIndexOf(".")
-    const stem = (dot > 0 ? name.slice(0, dot) : name).replace(/[\\/:*?"<>|]/g, "_")
-    const extension = variant === "web" ? ".jpg" : dot > 0 ? name.slice(dot) : ""
-    let entry = `${stem}${extension}`
-    for (let n = 2; used.has(entry.toLowerCase()); n++) entry = `${stem} (${n})${extension}`
+    const stem = name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]/g, "_")
+    let entry = `${stem}.jpg`
+    for (let n = 2; used.has(entry.toLowerCase()); n++) entry = `${stem} (${n}).jpg`
     used.add(entry.toLowerCase())
     return entry
   })
@@ -182,15 +179,14 @@ async function* slices(stream: ReadableStream<Uint8Array<ArrayBuffer>>) {
   }
 }
 
-async function readSource(file: AdminFile, variant: ZipVariant, local: File | undefined, signal: AbortSignal): Promise<Blob> {
-  if (local && variant === "original") return local
+async function readSource(file: AdminFile, signal: AbortSignal): Promise<Blob> {
   for (let attempt = 1; ; attempt++) {
-    const blob = await api<{ url: string }>(`/api/admin/deliveries/files/source?id=${file.id}&variant=${variant}`, { signal })
+    const blob = await api<{ url: string }>(`/api/admin/deliveries/files/source?id=${file.id}`, { signal })
       .then(({ url }) => fetch(url, { signal, cache: "no-store" }))
       .then((response) => (response.ok ? response.blob() : null))
       .catch(() => null)
     signal.throwIfAborted()
-    if (blob && blob.size === bytesOf(file, variant)) return blob
+    if (blob && blob.size === bytesOf(file)) return blob
     if (attempt === ATTEMPTS) throw new Error(`No se ha podido leer ${file.name} para meterla en el ZIP.`)
     await wait(2 ** attempt * 1000)
   }
@@ -200,17 +196,14 @@ export async function uploadZip(
   deliveryId: string,
   name: string,
   photos: AdminFile[],
-  variant: ZipVariant,
-  local: Map<string, File>,
   { signal, onBytes }: { signal: AbortSignal; onBytes: (bytes: number) => void },
 ): Promise<void> {
-  const names = entryNames(photos, variant)
-  const size = Number(predictLength(photos.map((photo, i) => ({ name: names[i], size: bytesOf(photo, variant) }))))
+  const names = entryNames(photos)
+  const size = Number(predictLength(photos.map((photo, i) => ({ name: names[i], size: bytesOf(photo) }))))
   const ticket = await postJson<UploadTicket>("/api/admin/deliveries/files", {
     delivery_id: deliveryId,
     kind: "zip",
     type: "application/zip",
-    variant,
     name,
     size,
   })
@@ -218,8 +211,8 @@ export async function uploadZip(
 
   async function* entries() {
     for (const [i, photo] of photos.entries()) {
-      const input = await readSource(photo, variant, local.get(photo.id), signal)
-      yield { name: names[i], input, size: input.size, lastModified: local.get(photo.id)?.lastModified ?? Date.now() }
+      const input = await readSource(photo, signal)
+      yield { name: names[i], input, size: input.size, lastModified: Date.now() }
     }
   }
 

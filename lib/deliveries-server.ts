@@ -107,9 +107,8 @@ export async function fetchDownloads(deliveryId: string): Promise<DeliveryFile[]
 /** Primero R2 y luego la fila: si algo falla a medias, se puede reintentar. */
 export async function removeFile(file: DeliveryFile): Promise<void> {
   const ids = [file.id]
-  // Los ZIP que la contienen también: una foto retirada no puede seguir dentro.
+  // El ZIP que la contiene también: una foto retirada no puede seguir dentro.
   if (file.zip_id) ids.push(file.zip_id)
-  if (file.web_zip_id) ids.push(file.web_zip_id)
   if (file.upload_id) await abortUpload(objectKey(file.delivery_id, file.id, "original"), file.upload_id)
   for (const id of ids) await deletePrefix(`${file.delivery_id}/${id}/`)
   const { error } = await supabaseAdmin().from(DELIVERY_FILES).delete().in("id", ids)

@@ -2,8 +2,7 @@ import { z } from "zod"
 
 import { fail, unexpected } from "@/lib/admin-guard"
 import {
-  MAX_DELIVERY_BYTES,
-  MAX_FILE_BYTES,
+  MAX_TOTAL_BYTES,
   deliveryState,
   formatBytes,
   type DeliveryFile,
@@ -19,7 +18,7 @@ export const maxDuration = 60
 const base = {
   delivery_id: z.string().uuid(),
   name: z.string().trim().min(1).max(200),
-  size: z.number().int().positive().max(MAX_FILE_BYTES),
+  size: z.number().int().positive().max(MAX_TOTAL_BYTES),
 }
 
 const fileSchema = z.discriminatedUnion("kind", [
@@ -32,7 +31,7 @@ const fileSchema = z.discriminatedUnion("kind", [
     web_size: z.number().int().positive(),
   }),
   z.object({ ...base, kind: z.literal("video"), type: z.string().regex(/^video\/[\w.+-]+$/) }),
-  z.object({ ...base, kind: z.literal("zip"), type: z.literal("application/zip"), variant: z.enum(["original", "web"]) }),
+  z.object({ ...base, kind: z.literal("zip"), type: z.literal("application/zip") }),
 ])
 
 export async function GET(request: Request) {
@@ -80,7 +79,7 @@ export async function POST(request: Request) {
   if (denied) return denied
 
   const parsed = fileSchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) return fail(`Archivo no admitido. El máximo por archivo es ${formatBytes(MAX_FILE_BYTES)}.`, 400)
+  if (!parsed.success) return fail(`Archivo no admitido. El máximo es ${formatBytes(MAX_TOTAL_BYTES)}.`, 400)
   const { type, ...input } = parsed.data
 
   try {
@@ -92,10 +91,10 @@ export async function POST(request: Request) {
       const delivery = await fetchSummary(input.delivery_id)
       if (!delivery) return fail("Esa entrega ya no existe", 404)
       if (deliveryState(delivery) === "closed") return fail("La entrega ya está cerrada", 409)
-      if (delivery.bytes + input.size > MAX_DELIVERY_BYTES) {
-        return fail(`La entrega pasaría de ${formatBytes(MAX_DELIVERY_BYTES)}`, 409)
-      }
       const { data, error } = await supabase.from(DELIVERY_FILES).insert<Partial<DeliveryFile>>(input).select("*").single<DeliveryFile>()
+      if (error?.message === "delivery storage full") {
+        return fail(`No cabe: entre todas las entregas hay sitio para ${formatBytes(MAX_TOTAL_BYTES)}. Borra una anterior o espera a que se cierre.`, 409)
+      }
       if (error) throw error
       file = data
     }

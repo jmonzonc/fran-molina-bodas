@@ -24,12 +24,11 @@ export const dynamic = "force-dynamic"
 const byPart = (a: DeliveryFile, b: DeliveryFile) => a.name.localeCompare(b.name, "es", { numeric: true })
 const total = (files: DeliveryFile[]) => files.reduce((sum, { size }) => sum + size, 0)
 
-function ZipGroup({ title, note, zips, href, primary }: {
+function ZipGroup({ title, note, zips, href }: {
   title: string
   note: string
   zips: DeliveryFile[]
   href: (file: DeliveryFile) => string
-  primary?: boolean
 }) {
   if (!zips.length) return null
   return (
@@ -40,7 +39,7 @@ function ZipGroup({ title, note, zips, href, primary }: {
       </div>
       <div className="flex flex-wrap gap-2 sm:max-w-md sm:justify-end">
         {zips.map((zip, index) => (
-          <a key={zip.id} href={href(zip)} className={cta({ variant: primary ? "gold" : "outline", size: "sm" })}>
+          <a key={zip.id} href={href(zip)} className={cta({ size: "sm" })}>
             <Download className="size-4" aria-hidden="true" />
             {zips.length > 1 ? `Parte ${index + 1}` : "Descargar"}
           </a>
@@ -87,8 +86,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ slug:
     fetchDownloads(delivery.id),
   ])
   const videos = downloads.filter(({ kind }) => kind === "video").sort(byPart)
-  const light = downloads.filter(({ variant }) => variant === "web").sort(byPart)
-  const originals = downloads.filter(({ variant }) => variant === "original").sort(byPart)
+  const zips = downloads.filter(({ kind }) => kind === "zip").sort(byPart)
   const count = summary?.photos ?? photos.length
   const coverId = delivery.cover_id ?? photos[0]?.id
   const cover = coverId && (await presign("GET", objectKey(delivery.id, coverId, "web"), { until: delivery.expires_at }))
@@ -123,8 +121,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ slug:
           <div className="mx-auto max-w-4xl">
             <h2 id="descargas-titulo" className="font-serif text-h2 leading-heading text-primary">Llévatelo todo</h2>
             <div className="mt-6 divide-y divide-accent/30">
-              <ZipGroup primary title="Fotos para el móvil" note="Se ven perfectas en pantalla y ocupan poco." zips={light} href={href} />
-              <ZipGroup title="Fotos originales" note="Máxima calidad, para imprimir. Mejor desde un ordenador." zips={originals} href={href} />
+              <ZipGroup title="Todas las fotos" note="Listas para el móvil, para compartir y para imprimir en pequeño." zips={zips} href={href} />
               {videos.map((video) => (
                 <div key={video.id} className="py-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -135,7 +132,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ slug:
                       </h3>
                       <p className="mt-1 text-muted-foreground">Vídeo, {formatBytes(video.size)}.</p>
                     </div>
-                    <a href={href(video)} className={cta({ variant: light.length ? "outline" : "gold", size: "sm", className: "self-start sm:self-auto" })}>
+                    <a href={href(video)} className={cta({ variant: zips.length ? "outline" : "gold", size: "sm", className: "self-start sm:self-auto" })}>
                       <Download className="size-4" aria-hidden="true" />
                       Descargar
                     </a>
@@ -149,9 +146,9 @@ export default async function DeliveryPage({ params }: { params: Promise<{ slug:
                 </div>
               ))}
             </div>
-            {downloads.some(({ kind }) => kind === "zip") && (
+            {zips.length > 0 && (
               <p className="mt-4 max-w-prose text-sm text-muted-foreground">
-                Las descargas completas son archivos ZIP: al abrirlos aparecen todas las fotos. ¿Solo quieres algunas? Abre cada foto y guárdala por separado.
+                La descarga es un archivo ZIP: al abrirlo aparecen todas las fotos. ¿Quieres alguna en máxima calidad? Ábrela aquí abajo y descarga el original.
               </p>
             )}
           </div>

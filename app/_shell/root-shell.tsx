@@ -21,7 +21,7 @@ import {
   DELIVERABLES,
   PACK_COMPLETO,
 } from "@/lib/config"
-import { schemaPrice } from "@/lib/format"
+import { offerPrice } from "@/lib/format"
 import { IN_LANGUAGE } from "@/lib/schema"
 import { I18nProvider } from "@/components/i18n-provider"
 import { getContent } from "@/lib/i18n/content"
@@ -136,14 +136,7 @@ function offer(name: string, description: string, amount: number) {
       name,
       description,
     },
-    price: schemaPrice(amount),
-    priceCurrency: "EUR",
-    priceSpecification: {
-      "@type": "PriceSpecification",
-      price: schemaPrice(amount),
-      priceCurrency: "EUR",
-      valueAddedTaxIncluded: false,
-    },
+    ...offerPrice(amount),
   }
 }
 

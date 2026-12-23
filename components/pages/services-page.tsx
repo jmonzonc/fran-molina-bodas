@@ -14,7 +14,7 @@ import {
   getWhatsAppLink,
 } from "@/lib/config"
 import { cta } from "@/lib/cta"
-import { schemaPrice } from "@/lib/format"
+import { offerPrice } from "@/lib/format"
 import { SERVICE_VIDEOS, faqSchema } from "@/lib/schema"
 import type { Locale } from "@/lib/i18n/config"
 import { ROUTES, homeAnchor } from "@/lib/i18n/config"
@@ -74,8 +74,7 @@ function serviceSchema(lang: Locale) {
       "@type": "Offer",
       name: s.name,
       description: s.description,
-      price: schemaPrice(s.priceNumeric),
-      priceCurrency: "EUR",
+      ...offerPrice(s.priceNumeric),
     })),
   }
 }
@@ -346,7 +345,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                 )
               })}
             </div>
-            <p className="mt-6 text-center text-sm text-muted-foreground">{t.boda.album}</p>
+            <p className="mt-6 text-center text-sm text-muted-foreground">{t.vatNote} {t.boda.album}</p>
 
             {/* Ceremonia editada */}
             <div className="mt-16 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">

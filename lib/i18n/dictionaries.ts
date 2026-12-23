@@ -208,6 +208,7 @@ const es = {
     title: "Fotografía y vídeo de bodas en Tarragona",
     intro: `En toda Cataluña, de la preboda a la postboda, contratados por separado o en un único pack.`,
     subnavAria: "Servicios de esta página",
+    vatNote: "Precios sin IVA.",
     subnav: ["Preboda", "La boda", "Same Day Edit", "Postboda", "Pack Completo"],
     from: "Desde",
     preboda: {
@@ -477,6 +478,7 @@ const ca: Dict = {
     title: "Fotografia i vídeo de casaments a Tarragona",
     intro: `A tot Catalunya, de la preboda a la postboda, contractats per separat o en un únic pack.`,
     subnavAria: "Serveis d'aquesta pàgina",
+    vatNote: "Preus sense IVA.",
     subnav: ["Preboda", "El casament", "Same Day Edit", "Postboda", "Pack Complet"],
     from: "Des de",
     preboda: {
@@ -742,6 +744,7 @@ const en: Dict = {
     title: "Wedding photography and film in Tarragona",
     intro: `Across Catalonia, from the engagement session to the post-wedding shoot, booked separately or as one package.`,
     subnavAria: "Services on this page",
+    vatNote: "Prices exclude VAT.",
     subnav: ["Engagement", "The wedding", "Same Day Edit", "Post-wedding", "Complete Package"],
     from: "From",
     preboda: {

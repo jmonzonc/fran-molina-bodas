@@ -11,9 +11,12 @@ import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 import { NoBreakRanges } from "@/components/no-break-ranges"
-import { OliveDivider, OliveIcon, RingsIcon, SeaIcon, WreathIcon } from "@/components/wedding-icons"
+import { OliveDivider, OliveIcon, RingsIcon, SeaIcon } from "@/components/wedding-icons"
+import { Marca } from "@/components/marca"
 import { Spotlight } from "@/components/spotlight"
 import { TextLink } from "@/components/text-link"
+
+const SELLO = "./m/sello.webp"
 
 const SERVICE_ICONS: Record<string, typeof RingsIcon> = {
   preboda: OliveIcon,
@@ -75,8 +78,9 @@ export function ServicesSection() {
           itemScope
           itemType="https://schema.org/Offer"
         >
+          <img src={SELLO} alt="" aria-hidden="true" className="sello pointer-events-none absolute z-20" />
           <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2">
-            <span className="whitespace-nowrap rounded-full bg-accent px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#1a365d] shadow-lg sm:px-6 sm:text-sm">
+            <span className="whitespace-nowrap rounded-full bg-accent px-5 py-2 text-xs font-bold uppercase tracking-wider text-accent-foreground shadow-lg sm:px-6 sm:text-sm">
               {t.mostChosen}
             </span>
           </div>
@@ -84,7 +88,7 @@ export function ServicesSection() {
           <Spotlight
             style={{
               backgroundImage:
-                "linear-gradient(to bottom right, #1a365d 0%, #0f2440 100%)",
+                "linear-gradient(to bottom right, var(--noche) 0%, var(--noche-2) 100%)",
             }}
             className="group sobre-oscuro grano invitacion overflow-hidden rounded-3xl border border-white/10 p-8 shadow-2xl transition-colors duration-700 hover:border-accent/30 sm:p-10 md:p-14"
           >
@@ -93,7 +97,7 @@ export function ServicesSection() {
               <div>
                 <div className="mb-5 flex items-center gap-4">
                   <div className="shrink-0">
-                    <WreathIcon className="h-16 w-16 text-accent" />
+                    <Marca className="h-14 text-accent" />
                   </div>
                   <div className="min-w-0">
                     <h3
@@ -131,9 +135,7 @@ export function ServicesSection() {
                 </div>
 
                 <a
-                  href={getWhatsAppLink(PACK_COMPLETO.whatsappMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#contacto"
                   className={`${cta({ size: "lg" })} w-full md:w-auto`}
                   aria-label={t.bookAria(PACK_COMPLETO.name)}
                 >
@@ -166,7 +168,7 @@ export function ServicesSection() {
 
         {/* ─── SEPARADOR ─── */}
         <div className="mb-10 text-center sm:mb-12">
-          <OliveDivider className="mb-3" />
+          <OliveDivider className="olivo mb-3" />
           <p className="text-xs uppercase tracking-eyebrow text-muted-foreground">{t.orIndividual}</p>
         </div>
 
@@ -241,9 +243,7 @@ export function ServicesSection() {
                     </div>
 
                     <a
-                      href={getWhatsAppLink(service.whatsappMessage)}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href="#contacto"
                       className={`${cta({ variant: "outline" })} w-full`}
                       aria-label={t.bookAria(service.name)}
                     >

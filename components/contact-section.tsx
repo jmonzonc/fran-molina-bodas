@@ -53,7 +53,7 @@ function Field({
   min?: string
 }) {
   const base =
-    "peer w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 hover:border-white/35 pb-3 pt-6 text-white outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-transparent focus:border-accent focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_rgba(212,165,116,0.15)] [&:user-invalid]:border-red-400/70"
+    "peer w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 hover:border-white/35 pb-3 pt-6 text-white outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-transparent focus:border-accent focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_20%,transparent)] [&:user-invalid]:border-red-400/70"
   const isDate = type === "date"
 
   return (
@@ -144,18 +144,16 @@ export function ContactSection() {
       `mailto:${EMAIL}?subject=${encodeURIComponent(t.fallbackSubject)}&body=${encodeURIComponent(message)}`,
     )
     // Deja a gtag escribir en dataLayer antes de abrir la pestaña.
-    setTimeout(() => window.open(getWhatsAppLink(message), "_blank"), 100)
   }
 
   const handleDirectWhatsApp = () => {
-    trackLead("whatsapp_direct")
-    setTimeout(() => window.open(getWhatsAppLink(c.whatsapp.general), "_blank"), 100)
+    setSent(true)
   }
 
   return (
     <section
       id="contacto"
-      className="sobre-oscuro grano relative overflow-hidden bg-gradient-to-b from-[#111827] to-[#0b1220] py-[clamp(3.75rem,7vw,6.5rem)]"
+      className="sobre-oscuro grano relative overflow-hidden bg-gradient-to-b from-noche to-noche-3 py-[clamp(3.75rem,7vw,6.5rem)]"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/ContactPage"
@@ -235,21 +233,14 @@ export function ContactSection() {
               className={`${cta({ size: "lg" })} mt-2 sm:col-span-2`}
             >
               <Send className="h-5 w-5 transition-transform duration-500 ease-suave group-hover/cta:translate-x-0.5" aria-hidden="true" />
-              <span>{opening ? t.sending : t.submit}</span>
+              <span>{t.submit}</span>
             </button>
           </form>
 
           <p role="status" className="text-center text-sm text-white/70">
             {sent && (
               <span className="mt-4 block">
-                {t.fallback}{" "}
-                <a
-                  href={emailHref}
-                  data-lead="email_fallback"
-                  className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
-                >
-                  {t.fallbackLink}
-                </a>
+                Es una maqueta: desde aquí no se envía nada.
               </span>
             )}
           </p>

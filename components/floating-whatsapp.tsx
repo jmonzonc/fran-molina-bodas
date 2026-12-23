@@ -44,13 +44,11 @@ export function FloatingWhatsApp() {
 
   return (
     <a
-      href={getWhatsAppLink(c.whatsapp.general)}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="#contacto"
       aria-label={t.floating.aria}
       tabIndex={visible ? 0 : -1}
       data-lead="whatsapp_float"
-      className={`fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-[#1a365d] shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)] transition-[transform,opacity] duration-500 ease-suave active:scale-95 md:hidden ${
+      className={`fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[0_12px_30px_-8px_rgba(0,0,0,0.45)] transition-[transform,opacity] duration-500 ease-suave active:scale-95 md:hidden ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       }`}
     >

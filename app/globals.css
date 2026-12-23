@@ -83,11 +83,16 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-sans), 'Inter', sans-serif;
-  --font-serif: var(--font-serif), 'Cormorant Garamond', serif;
+  --font-sans: var(--f-sans);
+  --font-serif: var(--f-serif);
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-lino: var(--lino);
+  --color-lino-2: var(--lino-2);
+  --color-noche: var(--noche);
+  --color-noche-2: var(--noche-2);
+  --color-noche-3: var(--noche-3);
+  --color-accent-claro: var(--accent-claro);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -146,11 +151,11 @@
   --ease-suave: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Sombras teñidas con el azul de la marca, en dos capas (contacto + ambiente) */
-  --shadow-sm: 0 1px 2px rgb(26 54 93 / 0.06);
-  --shadow-md: 0 1px 2px rgb(26 54 93 / 0.05), 0 6px 16px -6px rgb(26 54 93 / 0.1);
-  --shadow-lg: 0 1px 2px rgb(26 54 93 / 0.05), 0 10px 24px -10px rgb(26 54 93 / 0.16);
-  --shadow-xl: 0 2px 4px rgb(26 54 93 / 0.04), 0 18px 38px -16px rgb(26 54 93 / 0.2);
-  --shadow-2xl: 0 2px 6px rgb(26 54 93 / 0.05), 0 32px 60px -24px rgb(26 54 93 / 0.28);
+  --shadow-sm: 0 1px 2px rgb(from var(--noche) r g b / 0.06);
+  --shadow-md: 0 1px 2px rgb(from var(--noche) r g b / 0.05), 0 6px 16px -6px rgb(from var(--noche) r g b / 0.1);
+  --shadow-lg: 0 1px 2px rgb(from var(--noche) r g b / 0.05), 0 10px 24px -10px rgb(from var(--noche) r g b / 0.16);
+  --shadow-xl: 0 2px 4px rgb(from var(--noche) r g b / 0.04), 0 18px 38px -16px rgb(from var(--noche) r g b / 0.2);
+  --shadow-2xl: 0 2px 6px rgb(from var(--noche) r g b / 0.05), 0 32px 60px -24px rgb(from var(--noche) r g b / 0.28);
 }
 
 @layer base {
@@ -178,7 +183,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 4rem;
-    scrollbar-color: #b9a98f var(--background);
+    scrollbar-color: var(--accent) var(--background);
     accent-color: var(--primary);
     -webkit-tap-highlight-color: transparent;
   }
@@ -367,7 +372,7 @@ main { background: var(--background); }
   content: "";
   position: absolute;
   inset: 0;
-  border: 0 solid rgb(243 222 186 / 0.9);
+  border: 0 solid rgb(from var(--accent-claro) r g b / 0.95);
   transition: transform 0.9s var(--ease-cine);
 }
 .hilo::before { border-width: 1px 0; transform: scaleX(0); }
@@ -378,9 +383,9 @@ main { background: var(--background); }
 .invitacion-marco {
   position: absolute;
   inset: 10px;
-  border: 1px solid rgb(212 165 116 / 0.38);
+  border: 1px solid rgb(from var(--accent) r g b / 0.38);
   border-radius: 15px;
-  outline: 1px solid rgb(212 165 116 / 0.16);
+  outline: 1px solid rgb(from var(--accent) r g b / 0.16);
   outline-offset: 3px;
   pointer-events: none;
 }
@@ -392,8 +397,8 @@ main { background: var(--background); }
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgb(212 165 116 / 0.55);
-  box-shadow: inset 0 0 0 4px var(--medallon-fondo, var(--card)), inset 0 0 0 5px rgb(212 165 116 / 0.25);
+  border: 1px solid rgb(from var(--accent) r g b / 0.55);
+  box-shadow: inset 0 0 0 4px var(--medallon-fondo, var(--card)), inset 0 0 0 5px rgb(from var(--accent) r g b / 0.25);
   transition: border-color 0.6s var(--ease-out-fuerte);
 }
 
@@ -440,23 +445,23 @@ main { background: var(--background); }
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s var(--ease-out-fuerte);
-  --oro-1: #c8955c;
-  --oro-2: #97622f;
-  --oro-3: #d9ab74;
+  --oro-1: var(--oro-a);
+  --oro-2: var(--oro-b);
+  --oro-3: var(--oro-a);
   --punto: var(--primary);
 }
 .cursor-alianzas[data-estado] { opacity: 1; }
 .cursor-alianzas[data-oscuro] {
-  --oro-1: #fbe9c9;
-  --oro-2: #d4a574;
-  --oro-3: #f7dfb6;
-  --punto: #fbe9c9;
+  --oro-1: var(--accent-claro);
+  --oro-2: var(--accent);
+  --oro-3: var(--accent-claro);
+  --punto: var(--accent-claro);
 }
 /* Sobre un botón dorado, la alianza pasa a azul para no perderse */
 .cursor-alianzas[data-oro] {
   --oro-1: var(--primary);
   --oro-2: var(--primary);
-  --oro-3: #35598c;
+  --oro-3: var(--primary);
   --punto: var(--primary);
 }
 .cursor-alianzas .oro-1 { stop-color: var(--oro-1); }
@@ -485,7 +490,7 @@ main { background: var(--background); }
   stroke-width: 1.6;
   filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.75));
 }
-.cursor-alianzas[data-oscuro] svg { filter: drop-shadow(0 1px 4px rgb(15 26 43 / 0.45)); }
+.cursor-alianzas[data-oscuro] svg { filter: drop-shadow(0 1px 4px rgb(from var(--noche-2) r g b / 0.45)); }
 .alianza-a,
 .alianza-b {
   transform-origin: 48px 30px;
@@ -493,11 +498,11 @@ main { background: var(--background); }
 }
 .alianza-a { transform: scale(0.82); fill: transparent; }
 .alianza-b { transform: translateX(34px) scale(0.82); opacity: 0; }
-.alianza-canto { stroke: rgb(15 26 43 / 0.4); stroke-width: 4.2; fill: none; opacity: 0; transition: opacity 0.3s; }
+.alianza-canto { stroke: rgb(from var(--noche-2) r g b / 0.4); stroke-width: 4.2; fill: none; opacity: 0; transition: opacity 0.3s; }
 .alianza-cruce { opacity: 0; transition: transform 0.75s var(--ease-out-fuerte); }
 
 /* Enlace o botón: la alianza se abre y el punto se recoge */
-[data-estado="enlace"] .alianza-a { transform: scale(1.22); fill: rgb(212 165 116 / 0.14); }
+[data-estado="enlace"] .alianza-a { transform: scale(1.22); fill: rgb(from var(--accent) r g b / 0.14); }
 [data-estado="enlace"] .cursor-alianzas-punto::before { transform: scale(0.6); }
 
 /* Foto: llega la segunda y se entrelazan */
@@ -524,7 +529,7 @@ main { background: var(--background); }
   font-style: italic;
   font-size: 16px;
   color: #fff;
-  text-shadow: 0 1px 8px rgb(15 26 43 / 0.85), 0 0 2px rgb(15 26 43 / 0.6);
+  text-shadow: 0 1px 8px rgb(from var(--noche-2) r g b / 0.85), 0 0 2px rgb(from var(--noche-2) r g b / 0.6);
   opacity: 0;
   transition: opacity 0.35s var(--ease-out-fuerte);
 }
@@ -567,7 +572,7 @@ main { background: var(--background); }
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(212 165 116 / 0.12), transparent 65%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(from var(--accent) r g b / 0.12), transparent 65%);
   opacity: 0;
   transition: opacity 0.6s var(--ease-out-fuerte);
   pointer-events: none;
@@ -577,7 +582,7 @@ main { background: var(--background); }
 }
 
 /* Superficies del navegador con la paleta de la marca */
-::selection { background: rgb(212 165 116 / 0.35); color: inherit; }
+::selection { background: rgb(from var(--accent) r g b / 0.35); color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 /* El dorado claro solo contrasta como foco sobre fondo oscuro */
 .sobre-oscuro { --focus: var(--accent); caret-color: var(--accent); }

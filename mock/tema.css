@@ -1,0 +1,131 @@
+/* Maqueta de identidad. Los valores de cada propuesta viven aquí. */
+@font-face { font-family: Bellefair; src: url(./f/Bellefair-Regular.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Figtree; src: url(./f/Figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: "Tenor Sans"; src: url(./f/TenorSans-Regular.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Mulish; src: url(./f/Mulish.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+:root[data-tema="a"] {
+  --f-serif: Bellefair, "Hoefler Text", serif;
+  --f-sans: Figtree, system-ui, sans-serif;
+  --background: #ffffff; --foreground: #3a2119; --lino: #d2e2ec; --lino-2: #f7e8dd;
+  --card: #ffffff; --card-foreground: #3a2119;
+  --primary: #3a2119; --primary-foreground: #ffffff;
+  --secondary: #d2e2ec; --secondary-foreground: #3a2119; --muted: #eef4f8; --muted-foreground: #5f4a40;
+  --accent: #ebcdb7; --accent-claro: #f6e2d3; --accent-ink: #735642; --accent-foreground: #3a2119;
+  --noche: #3a2119; --noche-2: #2b1711; --noche-3: #22110c;
+  --border: #dfe4e6; --input: #dfe4e6; --ring: #79a3c3; --oro-a: #b98a6c; --oro-b: #7d5a45;
+  --radius: 0.5rem; --radius-2xl: 0.375rem; --radius-3xl: 0.5rem; --r-cta: 999px; --r-marco: 3px;
+  --text-h2: clamp(2.35rem, 1.7rem + 2.6vw, 4rem);
+  --text-h3: clamp(1.45rem, 1.2rem + 0.8vw, 2rem);
+  --m-mark: 1050/710; --m-name: 1032.5/80.8; --m-stack: 1033.97/950;
+}
+:root[data-tema="b"] {
+  --f-serif: "Tenor Sans", Optima, sans-serif;
+  --f-sans: Mulish, system-ui, sans-serif;
+  --background: #ffffff; --foreground: #0b3344; --lino: #e5e1dd; --lino-2: #d5e3e4;
+  --card: #ffffff; --card-foreground: #0b3344;
+  --primary: #083a4f; --primary-foreground: #ffffff;
+  --secondary: #e5e1dd; --secondary-foreground: #083a4f; --muted: #f1efec; --muted-foreground: #3f5b66;
+  --accent: #c8b086; --accent-claro: #dcc9a6; --accent-ink: #6f5b38; --accent-foreground: #083a4f;
+  --noche: #083a4f; --noche-2: #062c3d; --noche-3: #04222f;
+  --border: #dcd8d2; --input: #dcd8d2; --ring: #407e8c; --oro-a: #a58d66; --oro-b: #77623f;
+  --radius: 0.25rem; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; --r-cta: 0px; --r-marco: 0px;
+  --text-h2: clamp(1.9rem, 1.4rem + 1.9vw, 3.1rem);
+  --m-mark: 880/690; --m-name: 967.394/68.264; --m-stack: 898/912;
+}
+[data-tema="b"] :is(.rounded-lg, .rounded-xl, .rounded-md) { border-radius: 0; }
+body { margin: 0; overflow-x: clip; }
+[class*="group/cta"] { border-radius: var(--r-cta); letter-spacing: 0.06em; }
+.invitacion-marco { border-radius: var(--r-marco); }
+.font-serif { font-weight: 400; }
+.font-serif.italic, .italic .font-serif { font-style: normal; }
+.font-serif.italic, .bg-card .italic { font-style: normal; }
+:is(.bg-card, .medallon) .text-accent { color: var(--accent-ink); }
+[data-tema="a"] .tracking-eyebrow { letter-spacing: 0.16em; }
+[data-tema="b"] .tracking-eyebrow { letter-spacing: 0.24em; }
+.border-accent\/50 { border-color: color-mix(in srgb, var(--accent-ink) 55%, transparent); }
+
+/* ── Marca ── */
+.marca { display: block; background: currentColor; -webkit-mask: var(--mk) center / contain no-repeat; mask: var(--mk) center / contain no-repeat; }
+.marca-mark { aspect-ratio: var(--m-mark); --mk: url(./m/mark.svg); }
+.marca-name { aspect-ratio: var(--m-name); --mk: url(./m/name.svg); }
+.marca-stack { aspect-ratio: var(--m-stack); --mk: url(./m/stack.svg); }
+.logo-nav .marca { --mk: url(./m/small.svg); }
+.hero-marca { display: flex; flex-direction: column; align-items: center; color: #fff; }
+/* El monograma se escribe: una veladura diagonal lo descubre de izquierda a derecha */
+@property --pluma { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+@keyframes escribir { from { --pluma: -30%; } to { --pluma: 130%; } }
+.hero-mono {
+  -webkit-mask: linear-gradient(100deg, #000 calc(var(--pluma) - 25%), transparent var(--pluma)), var(--mk) center / contain no-repeat;
+  mask: linear-gradient(100deg, #000 calc(var(--pluma) - 25%), transparent var(--pluma)), var(--mk) center / contain no-repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  animation: escribir 2.4s var(--ease-cine) 0.2s both;
+}
+@media (prefers-reduced-motion: reduce) { .hero-mono { animation: none; } }
+
+/* ── Lacre sobre la tarjeta del pack ── */
+.sello { width: clamp(6.5rem, 12vw, 10rem); right: clamp(-1rem, 1.5vw, 2rem); top: clamp(-3.4rem, -4vw, -2.4rem); rotate: 8deg; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.38)); }
+
+/* ── Franja del álbum ── */
+.album-band { display: grid; }
+.album-foto { width: 100%; height: 100%; min-height: 20rem; object-fit: cover; }
+.album-texto { padding: clamp(3rem, 7vw, 6.5rem) clamp(1.25rem, 6vw, 6rem); align-self: center; }
+@media (min-width: 900px) {
+  .album-band { grid-template-columns: 1.35fr 1fr; min-height: 40rem; }
+  .album-foto { position: absolute; inset: 0 auto 0 0; width: 57.5%; }
+  .album-texto { grid-column: 2; }
+  [data-tema="a"] .album-band { grid-template-columns: 1fr 1.35fr; }
+  [data-tema="a"] .album-foto { inset: 0 0 0 auto; }
+  [data-tema="a"] .album-texto { grid-column: 1; }
+}
+
+/* ── Portada A: vídeo a pantalla completa bajo un velo espresso ── */
+[data-tema="a"] .hero-velo { background: linear-gradient(rgb(43 23 17 / 0.5), rgb(43 23 17 / 0.5) 45%, rgb(43 23 17 / 0.82)); }
+
+/* ── Portada B: panel navy con el monograma en oro y el vídeo al lado ── */
+[data-tema="b"] .hero-marca { align-items: flex-start; color: var(--accent); }
+[data-tema="b"] .hero-caja { text-align: left; margin-inline: 0; max-width: 40rem; }
+[data-tema="b"] .hero-caja > :is(div, ul) { justify-content: flex-start; }
+[data-tema="b"] .hero-caja > p { margin-inline: 0; }
+[data-tema="b"] .hero-panel { background: var(--noche); text-shadow: none; animation: none; }
+[data-tema="b"] .hero-velo { background: linear-gradient(rgb(4 34 47 / 0.55), rgb(4 34 47 / 0.05) 30%, rgb(4 34 47 / 0.25)); }
+[data-tema="b"] .hero-v2 { background: var(--noche); }
+[data-tema="b"] .hero-v2 > a { display: none; }
+@media (min-width: 1024px) {
+  [data-tema="b"] .hero-panel { width: 42%; padding-inline: max(1rem, calc((100vw - 1376px) / 2)) 0; }
+  [data-tema="b"] .hero-caja { padding-inline: 3rem 2.5rem; }
+  [data-tema="b"] :is(.hero-v2-media, .hero-velo) { left: 42%; }
+}
+@media (max-width: 1023px) {
+  [data-tema="b"] :is(.hero-v2-media, .hero-velo) { bottom: auto; height: 42svh; }
+  [data-tema="b"] .hero-panel { margin-top: 42svh; padding-block: 2.5rem 3rem; }
+}
+/* Cursor sobre el oro claro */
+[data-tema="b"] .bg-gradient-to-b.from-noche { background-image: linear-gradient(var(--noche-2), var(--noche-3)); }
+
+@media (min-width: 1024px) {
+  [data-tema="b"] .hero-mono { height: clamp(7rem, min(12vw, 19svh), 11rem); }
+  [data-tema="b"] .hero-words { font-size: clamp(2rem, 2.9vw, 3.1rem); line-height: 1.12; }
+  [data-tema="b"] .hero-panel { padding-top: 6.5rem; }
+  [data-tema="b"] .hero-caja a { padding-inline: 1.4rem; font-size: 0.875rem; white-space: nowrap; }
+}
+[data-tema="b"] :is(.bg-accent.rounded-full.shadow-lg) { border-radius: 0; }
+/* Líneas finas de la A sobre fondos claros: arcilla en lugar de bisque */
+[data-tema="a"] :is(#proceso, #servicios .medallon, .olivo) { --accent: #a9785a; }
+[data-tema="a"] #portfolio .hilo { --accent-claro: #f6e2d3; }
+.velo-foto button > span[class*="gradient"] { background-image: linear-gradient(to top, color-mix(in srgb, var(--noche-2) 92%, transparent), color-mix(in srgb, var(--noche-2) 58%, transparent) 26%, transparent 58%); }
+.velo-foto .text-accent { color: var(--accent-claro); }
+@media (max-width: 767px) {
+  .sello { width: 5.25rem; top: -3.5rem; right: -0.6rem; }
+  [data-tema="b"] :is(.hero-v2-media, .hero-velo) { height: 33svh; }
+  [data-tema="b"] .hero-panel { margin-top: 33svh; padding-block: 2rem 2.5rem; }
+  [data-tema="b"] .hero-mono { height: 6.5rem; }
+  [data-tema="b"] .hero-marca { margin-bottom: 1.5rem; }
+  [data-tema="b"] .hero-words { line-height: 1.15; font-size: 1.85rem; }
+  [data-tema="b"] .hero-caja > div:has(a) { align-items: stretch; }
+}
+@media (min-width: 1024px) { [data-tema="b"] .hero-caja > div:has(a) { flex-wrap: wrap; } [data-tema="b"] .hero-caja a { flex: none; } }
+@media (min-width: 1600px) {
+  [data-tema="b"] .hero-panel { width: 47%; }
+  [data-tema="b"] :is(.hero-v2-media, .hero-velo) { left: 47%; }
+}

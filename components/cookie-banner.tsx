@@ -153,7 +153,7 @@ function BannerView({
       </h2>
       <p className="text-[13px] sm:text-sm md:text-base text-neutral-600 leading-snug sm:leading-relaxed mb-3 sm:mb-6">
         {t.body}{" "}
-        <Link href="/cookies" className="text-[#1a365d] underline underline-offset-2 hover:text-[#0f2440]">
+        <Link href="/cookies" className="text-accent-foreground underline underline-offset-2 hover:text-[#0f2440]">
           {t.policy}
         </Link>.
       </p>

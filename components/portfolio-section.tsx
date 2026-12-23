@@ -58,8 +58,8 @@ function PortfolioCard({
   return (
     <motion.article
       layout
-      initial={reduce ? false : { opacity: 0, clipPath: "inset(12% 0 0 0 round 1rem)" }}
-      animate={{ opacity: 1, clipPath: "inset(0% 0 0 0 round 1rem)" }}
+      initial={reduce ? false : { opacity: 0, clipPath: "inset(12% 0 0 0 round 0px)" }}
+      animate={{ opacity: 1, clipPath: "inset(0% 0 0 0 round 0px)" }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.7, ease: EASE_SUAVE, delay: (index % 3) * 0.06 }}
       className={`velo-foto group relative overflow-hidden rounded-2xl bg-secondary/40 shadow-lg ${span}`}
@@ -83,13 +83,13 @@ function PortfolioCard({
           itemProp="contentUrl"
         />
         <span
-          className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/85 via-[#0f1a2b]/40 via-30% to-transparent to-60%"
+          className="absolute inset-0 bg-gradient-to-t from-noche-2/85 via-noche-2/40 via-30% to-transparent to-60%"
           aria-hidden="true"
         />
         <span className="hilo" aria-hidden="true" />
         <span className="absolute inset-x-0 bottom-0 p-6 sm:p-7">
           <span>
-            <span className="block text-[11px] font-medium uppercase tracking-eyebrow text-[#d4a574]">
+            <span className="block text-[11px] font-medium uppercase tracking-eyebrow text-accent">
               {t.portfolio.filters[item.category]}
             </span>
             <span className="mt-1 block font-serif text-lg leading-snug text-white sm:text-xl" itemProp="name">
@@ -172,7 +172,7 @@ export function PortfolioSection({ published = [] }: { published?: GalleryItem[]
                     }}
                     aria-pressed={active}
                     className={`relative min-h-11 rounded-lg px-3.5 text-[13px] font-medium transition-colors duration-300 sm:px-5 sm:text-sm ${
-                      active ? "text-[#1a365d]" : "text-muted-foreground hover:text-foreground"
+                      active ? "text-accent-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {active && (

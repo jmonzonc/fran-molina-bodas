@@ -2,12 +2,13 @@ import { Fragment } from "react"
 import { BUSINESS_INFO } from "@/lib/config"
 import type { Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
+import { Marca } from "@/components/marca"
 import { cta } from "@/lib/cta"
 import { HeroVideo } from "@/components/hero-video"
 
-const HERO_VIDEO_MP4 = "/videos/hero-loop.mp4"
+const HERO_VIDEO_MP4 = "./m/hero-loop.mp4"
 
-const HERO_POSTER = "/images/hero-poster.jpg"
+const HERO_POSTER = "./m/hero-poster.jpg"
 
 /**
  * Hero v2 — mismo lenguaje (vídeo a pantalla completa, Playfair, dorado),
@@ -28,7 +29,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
   return (
     <section
       data-alianzas=""
-      className="hero-v2 sobre-oscuro relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0f1a2b]"
+      className="hero-v2 sobre-oscuro relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-noche-2"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/WPHeader"
@@ -44,18 +45,20 @@ export function HeroSection({ lang }: { lang: Locale }) {
       </div>
 
       <div
-        className="grano absolute! inset-0 bg-gradient-to-b from-black/35 via-black/35 to-black/70"
+        className="hero-velo grano absolute! inset-0 bg-gradient-to-b from-black/35 via-black/35 to-black/70"
         aria-hidden="true"
       />
 
-      <header className="hero-v2-content relative z-10 flex flex-1 items-center justify-center pb-6 pt-24 sm:pt-28">
-        <div className="mx-auto w-full max-w-5xl px-5 text-center sm:px-8">
-          <p className="hero-v2-fade mb-6 text-[13px] font-medium uppercase tracking-[0.28em] text-[#d4a574]">
-            {BUSINESS_INFO.shortName}
-          </p>
+      <header className="hero-panel hero-v2-content relative z-10 flex flex-1 items-center justify-center pb-6 pt-24 sm:pt-28">
+        <div className="hero-caja mx-auto w-full max-w-5xl px-5 text-center sm:px-8">
+          <div className="hero-marca mb-8 sm:mb-10">
+            <Marca className="hero-mono h-[clamp(7.5rem,15vw,12.5rem)]" />
+            <Marca tipo="name" className="hero-v2-fade mt-7 h-[clamp(0.95rem,1.5vw,1.3rem)]" />
+            <span className="sr-only">{BUSINESS_INFO.shortName}</span>
+          </div>
 
           <h1
-            className="hero-words mb-6 font-serif text-[clamp(2.1rem,1.2rem+4.2vw,5.25rem)] leading-[1.05] text-balance text-white sm:mb-7"
+            className="hero-words mb-5 font-serif text-[clamp(2rem,1.3rem+2.6vw,3.9rem)] leading-[1.05] text-balance text-white sm:mb-7"
             itemProp="headline"
           >
             {words.map((word, i) => (
@@ -103,7 +106,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
           >
             {t.facts.map((fact) => (
               <li key={fact} className="flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-[#d4a574]" aria-hidden="true" />
+                <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
                 {fact}
               </li>
             ))}
@@ -119,7 +122,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
       >
         {t.discover}
         <span className="relative block h-12 w-px overflow-hidden bg-white/25" aria-hidden="true">
-          <span className="hero-v2-scroll absolute inset-x-0 top-0 h-1/2 bg-[#d4a574]" />
+          <span className="hero-v2-scroll absolute inset-x-0 top-0 h-1/2 bg-accent" />
         </span>
       </a>
     </section>

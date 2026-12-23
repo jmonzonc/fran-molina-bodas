@@ -18,7 +18,7 @@ export function YouTubeFacade({
   return (
     <details
       id={id}
-      className="group group/video relative aspect-video w-full overflow-hidden rounded-2xl bg-[#0f1a2b] shadow-2xl ring-1 ring-white/10"
+      className="group group/video relative aspect-video w-full overflow-hidden rounded-2xl bg-noche-2 shadow-2xl ring-1 ring-white/10"
     >
       <summary data-alianzas="" className="foco-interior sobre-oscuro absolute inset-0 flex cursor-pointer list-none items-center justify-center [&::-webkit-details-marker]:hidden group-open/video:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -32,7 +32,7 @@ export function YouTubeFacade({
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-suave group-hover/video:scale-[1.03]"
         />
         <span
-          className="absolute inset-0 bg-gradient-to-t from-[#0f1a2b]/80 via-black/10 to-black/20 transition-opacity duration-500 group-hover/video:opacity-80"
+          className="absolute inset-0 bg-gradient-to-t from-noche-2/80 via-black/10 to-black/20 transition-opacity duration-500 group-hover/video:opacity-80"
           aria-hidden="true"
         />
         <span className="hilo" aria-hidden="true" />
@@ -42,8 +42,8 @@ export function YouTubeFacade({
               className="absolute -inset-2.5 rounded-full border border-[#f3deba]/80 transition-transform duration-700 ease-suave group-hover/video:scale-[1.08]"
               aria-hidden="true"
             />
-            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#d4a574] shadow-2xl transition-colors duration-500 group-hover/video:bg-[#dcb287]">
-              <svg className="ml-1 h-8 w-8 text-[#1a365d]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-accent shadow-2xl transition-colors duration-500 group-hover/video:bg-[#dcb287]">
+              <svg className="ml-1 h-8 w-8 text-accent-foreground" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>

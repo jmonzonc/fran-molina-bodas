@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, MapPin, Menu, X } from "lucide-react"
 
 import { BUSINESS_INFO } from "@/lib/config"
+import { Marca } from "@/components/marca"
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE as EASE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
@@ -32,12 +33,12 @@ function LanguageSwitch({ lang, pathname, label, className = "" }: { lang: Local
       {LOCALES.map((code) => (
         <a
           key={code}
-          href={equivalentPath(pathname, code)}
+          href={"https://www.franmomarchbodas.es" + equivalentPath(pathname, code)}
           hrefLang={code}
           lang={code}
           aria-current={code === lang ? "true" : undefined}
           className={`inline-flex min-h-11 min-w-9 items-center justify-center rounded-lg px-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
-            code === lang ? "text-[#d4a574] underline decoration-1 underline-offset-[6px]" : "text-white/70 hover:text-white"
+            code === lang ? "text-accent underline decoration-1 underline-offset-[6px]" : "text-white/70 hover:text-white"
           }`}
         >
           {code}
@@ -154,7 +155,7 @@ export function Navbar() {
   // Las páginas legales y /admin no tienen hero oscuro: ahí el menú va siempre con fondo.
   const hasHero = (Object.values(ROUTES[lang]) as string[]).includes(pathname)
   const bg =
-    scrolled || mobileOpen || !hasHero ? `bg-[#111827]/90 backdrop-blur-md ${hidden && !mobileOpen ? "" : "shadow-lg"}` : "bg-transparent"
+    scrolled || mobileOpen || !hasHero ? `bg-noche/90 backdrop-blur-md ${hidden && !mobileOpen ? "" : "shadow-lg"}` : "bg-transparent"
 
   return (
     <nav
@@ -164,12 +165,12 @@ export function Navbar() {
       aria-label={t.mainNav}
       onFocusCapture={() => setHidden(false)}
     >
-      <div className="mx-auto flex h-16 max-w-[1376px] items-center justify-between px-5 sm:px-8 md:h-20 lg:px-12">
+      <div className="mx-auto flex h-16 max-w-[1376px] items-center justify-between px-5 sm:px-8 md:h-22 lg:px-12">
         <Link
           href={ROUTES[lang].home}
-          className="inline-flex min-h-11 items-center font-serif text-lg text-white transition-colors hover:text-[#d4a574] md:text-xl"
+          className="inline-flex min-h-11 items-center logo-nav text-white transition-colors hover:text-accent"
         >
-          {BUSINESS_INFO.shortName}
+          <Marca className="h-9 md:h-12" /><span className="sr-only">{BUSINESS_INFO.shortName}</span>
         </Link>
 
         <div className="hidden items-center lg:flex xl:gap-1">
@@ -194,7 +195,7 @@ export function Navbar() {
                 {active && (
                   <motion.span
                     layoutId="nav-activo"
-                    className="absolute inset-x-3 bottom-1.5 h-px bg-[#d4a574] xl:inset-x-4"
+                    className="absolute inset-x-3 bottom-1.5 h-px bg-accent xl:inset-x-4"
                     transition={{ type: "spring", duration: 0.5, bounce: 0 }}
                   />
                 )}
@@ -225,7 +226,7 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={{ duration: 0.2, ease: EASE }}
-                  className="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-xl border border-white/10 bg-[#111827]/95 py-2 shadow-2xl backdrop-blur-md"
+                  className="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-xl border border-white/10 bg-noche/95 py-2 shadow-2xl backdrop-blur-md"
                 >
                   {locationsFor(lang).map((loc) => {
                     const isActive = pathname === loc.href
@@ -236,7 +237,7 @@ export function Navbar() {
                         onClick={() => setLocationsOpen(false)}
                         className={`flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
                           isActive
-                            ? "bg-white/5 text-[#d4a574]"
+                            ? "bg-white/5 text-accent"
                             : "text-white/70 hover:bg-white/5 hover:text-white"
                         }`}
                       >
@@ -279,7 +280,7 @@ export function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
-            className="overflow-hidden border-t border-white/10 bg-[#111827]/98 backdrop-blur-md lg:hidden"
+            className="overflow-hidden border-t border-white/10 bg-noche/98 backdrop-blur-md lg:hidden"
           >
             <div className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 py-4 md:max-h-[calc(100dvh-5rem)]">
               {NAV_LINKS.map((link) => (
@@ -307,7 +308,7 @@ export function Navbar() {
                       onClick={() => setMobileOpen(false)}
                       className={`block rounded-lg px-8 py-3 text-sm transition-colors ${
                         isActive
-                          ? "bg-white/5 text-[#d4a574]"
+                          ? "bg-white/5 text-accent"
                           : "text-white/70 hover:bg-white/5 hover:text-white"
                       }`}
                     >

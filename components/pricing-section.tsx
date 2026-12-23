@@ -37,7 +37,7 @@ export function PricingSection() {
     <Section
       id="precios"
       rhythm="loose"
-      className="bg-lino"
+      className="bg-lino-2"
       aria-label={t.sectionAria}
     >
       <Container width="content">

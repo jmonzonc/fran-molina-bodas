@@ -11,6 +11,7 @@ import {
 } from "@/lib/config"
 import { ROUTES } from "@/lib/i18n/config"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
+import { Marca } from "@/components/marca"
 import { useI18n } from "@/components/i18n-provider"
 
 interface SocialLink {
@@ -60,16 +61,14 @@ export function Footer() {
 
   return (
     <footer
-      className="sobre-oscuro bg-[#111827] text-white/80 py-12 border-t border-white/10"
+      className="sobre-oscuro bg-noche text-white/80 py-12 border-t border-white/10"
       role="contentinfo"
     >
       <div className="mx-auto max-w-[1376px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14 xl:grid-cols-[1.15fr_1.1fr_1.2fr_0.9fr] xl:gap-10">
 
           <div>
-            <h3 className="font-serif text-2xl text-white mb-4">
-              {BUSINESS_INFO.name}
-            </h3>
+            <h3 className="mb-7"><Marca tipo="stack" className="h-32 text-accent" /><span className="sr-only">{BUSINESS_INFO.name}</span></h3>
             <p className="max-w-[46ch] leading-relaxed text-white/70">
               {t.description}
             </p>
@@ -136,7 +135,7 @@ export function Footer() {
           <nav aria-label={t.legalAria} className="flex flex-wrap items-center gap-x-5 md:gap-x-6">
             {t.legalNote && <span className="text-white/60">{t.legalNote}:</span>}
             {LEGAL_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent">
+              <a key={link.href} href={"https://www.franmomarchbodas.es"+link.href} className="inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent">
                 {link.label}
               </a>
             ))}

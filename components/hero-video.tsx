@@ -44,7 +44,7 @@ export function HeroVideo({
   poster,
   posterAlt,
   posterPosition = "center 32%",
-  fallbackColor = "#1a365d",
+  fallbackColor = "var(--noche)",
   className,
 }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null)

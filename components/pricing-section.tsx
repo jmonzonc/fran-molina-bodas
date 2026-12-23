@@ -205,9 +205,6 @@ export function PricingSection() {
             <p className="text-center text-xs italic leading-relaxed text-muted-foreground sm:text-sm">
               {t.note}
             </p>
-            <p className="mt-1 text-center text-xs italic leading-relaxed text-muted-foreground sm:text-sm">
-              {t.album}
-            </p>
           </div>
         </motion.div>
 

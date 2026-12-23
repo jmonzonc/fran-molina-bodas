@@ -123,7 +123,6 @@ const es = {
     photo: "Foto",
     video: "Vídeo",
     note: "Precios orientativos, IVA no incluido. Personalizamos cada propuesta según la ubicación y los detalles de vuestra boda.",
-    album: "Álbum de boda disponible como extra, con presupuesto aparte.",
   },
   faq: {
     sectionAria: "Preguntas frecuentes sobre fotografía de bodas",
@@ -230,6 +229,7 @@ const es = {
       preview: `Primeras fotos en ${D.previewHours} h`,
       gallery: `Galería en ${D.galleryWeeksMin}-${D.galleryWeeksMax} semanas`,
       recommended: "Recomendado",
+      album: "¿Queréis un álbum impreso? Lo añadimos como extra, con presupuesto aparte.",
       ask: "Consultar",
       options: [
         { name: "Solo fotografía", text: `${D.photosWedding}+ fotos editadas y cobertura del día completo (${D.coverageHours} h+).` },
@@ -390,7 +390,6 @@ const ca: Dict = {
     photo: "Foto",
     video: "Vídeo",
     note: "Preus orientatius, IVA no inclòs. Personalitzem cada proposta segons la ubicació i els detalls del vostre casament.",
-    album: "Àlbum de casament disponible com a extra, amb pressupost a part.",
   },
   faq: {
     sectionAria: "Preguntes freqüents sobre fotografia de casaments",
@@ -499,6 +498,7 @@ const ca: Dict = {
       preview: `Primeres fotos en ${D.previewHours} h`,
       gallery: `Galeria en ${D.galleryWeeksMin}-${D.galleryWeeksMax} setmanes`,
       recommended: "Recomanat",
+      album: "Voleu un àlbum imprès? L'afegim com a extra, amb pressupost a part.",
       ask: "Consultar",
       options: [
         { name: "Només fotografia", text: `${D.photosWedding}+ fotos editades i cobertura de tot el dia (${D.coverageHours} h+).` },
@@ -657,7 +657,6 @@ const en: Dict = {
     photo: "Photo",
     video: "Film",
     note: "Guide prices, VAT not included. Every proposal is tailored to the venue and the details of your wedding.",
-    album: "Wedding album available as an extra, quoted separately.",
   },
   faq: {
     sectionAria: "Frequently asked questions about wedding photography",
@@ -764,6 +763,7 @@ const en: Dict = {
       preview: `First photos within ${D.previewHours} h`,
       gallery: `Gallery in ${D.galleryWeeksMin}-${D.galleryWeeksMax} weeks`,
       recommended: "Recommended",
+      album: "Would you like a printed album? We can add one as an extra, quoted separately.",
       ask: "Enquire",
       options: [
         { name: "Photography only", text: `${D.photosWedding}+ edited photos and full-day coverage (${D.coverageHours} h+).` },

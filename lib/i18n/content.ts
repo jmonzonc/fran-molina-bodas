@@ -283,11 +283,6 @@ const CA = build("ca", {
       answer: `Rebreu una primera selecció de 30–50 fotos en les primeres ${D.previewHours} hores. El reportatge complet es lliura entre ${D.galleryWeeksMin} i ${D.galleryWeeksMax} setmanes després del casament, en una galeria en línia privada amb descàrrega en alta resolució, en color i en blanc i negre, sense cost addicional per compartir-la.`,
     },
     {
-      id: "album",
-      question: "Podem demanar un àlbum de casament?",
-      answer: "Sí, com a extra. Cap pack l'inclou: el podeu afegir a qualsevol reportatge amb fotografia i us preparem un pressupost a part.",
-    },
-    {
       id: "same-day-edit",
       question: "Què és el Same Day Edit?",
       answer: `És un vídeo cinematogràfic que editem el mateix dia del casament per projectar-lo durant el banquet. Recull els millors moments dels preparatius i la cerimònia en un muntatge de ${D.highlightMinutesMin}–${D.highlightMinutesMax} minuts. Es pot contractar sol per ${moneyCa(PRICE_LIST.sameDayEdit)} o inclòs en el Pack Complet.`,
@@ -393,11 +388,6 @@ const EN = build("en", {
       id: "plazos",
       question: "How long does it take to deliver the photos?",
       answer: `You will receive a first selection of 30–50 photos within the first ${D.previewHours} hours. The full collection is delivered ${D.galleryWeeksMin} to ${D.galleryWeeksMax} weeks after the wedding in a private online gallery, with high-resolution downloads in colour and black and white, and no extra cost to share it.`,
-    },
-    {
-      id: "album",
-      question: "Can we order a wedding album?",
-      answer: "Yes, as an extra. No package includes it: you can add one to any booking with photography and we will quote it separately.",
     },
     {
       id: "same-day-edit",

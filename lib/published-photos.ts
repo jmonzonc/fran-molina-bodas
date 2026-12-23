@@ -46,6 +46,7 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
     .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
     .order("created_at", { referencedTable: "photos", ascending: false })
+    .order("id", { referencedTable: "photos" })
   if (onlyVisible) query = query.eq("photos.visible", true).limit(MAX_VISIBLE, { referencedTable: "photos" })
   const { data, error } = await query.overrideTypes<EventRow[], { merge: false }>()
   if (error) throw new Error(`Supabase: ${error.message}`)

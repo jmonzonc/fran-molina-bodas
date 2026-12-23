@@ -6,16 +6,19 @@ import { fetchAdminEvents } from "@/lib/published-photos"
 import { EVENTS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
 
+const translation = z.string().trim().max(MAX_TRANSLATION)
+
 const eventSchema = z.object({
   category: z.enum(["Preboda", "Boda", "Postboda"]),
   area: z.string().trim().min(2).max(60),
   venue: z.string().trim().min(2).max(80),
+  description: z.string().trim().min(2).max(140),
+  ca: translation,
+  en: translation,
 })
 
-const translation = z.string().trim().max(MAX_TRANSLATION)
-
 const changeSchema = z.union([
-  eventSchema.extend({ id: z.string().uuid(), ca: translation, en: translation }).strict(),
+  eventSchema.extend({ id: z.string().uuid() }).strict(),
   z.object({ id: z.string().uuid(), cover_id: z.string().uuid() }).strict(),
 ])
 
@@ -36,14 +39,20 @@ export async function POST(request: Request) {
   const parsed = eventSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return fail("Faltan datos del evento o no son válidos", 400)
 
-  const { values, translated } = await completeTranslations(parsed.data.venue, "venue")
+  const { row, translated } = await toRow(parsed.data)
   const { data, error } = await supabaseAdmin()
     .from(EVENTS_TABLE)
-    .insert({ ...parsed.data, translations: values && { venue: values } })
+    .insert(row)
     .select("id")
     .single<{ id: string }>()
   if (error) return unexpected("events POST", error, "No se ha podido crear el evento")
   return NextResponse.json({ id: data.id, translated }, { status: 201 })
+}
+
+/** La frase se guarda en los tres idiomas; el nombre del sitio es el mismo en todos. */
+async function toRow({ ca, en, ...details }: z.infer<typeof eventSchema>) {
+  const { values, translated } = await completeTranslations(details.description, { ca, en })
+  return { row: { ...details, translations: values && { description: values } }, translated }
 }
 
 /** Corrige los datos del evento o cambia su portada. */
@@ -61,9 +70,8 @@ export async function PATCH(request: Request) {
   }
   if ("cover_id" in change) return (await save(change)) ?? published({ ok: true })
 
-  const { ca, en, ...details } = change
-  const { values, translated } = await completeTranslations(details.venue, "venue", { ca, en })
-  return (await save({ ...details, translations: values && { venue: values } })) ?? published({ translated })
+  const { row, translated } = await toRow(change)
+  return (await save(row)) ?? published({ translated })
 }
 
 /** Guarda el orden en que salen los eventos en la web. */

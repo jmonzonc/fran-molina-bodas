@@ -1,5 +1,3 @@
-import type { Locale } from "@/lib/i18n/config"
-
 /**
  * Fotos de las páginas de ubicación, que las eligen por id. El portfolio y la
  * galería de la home salen de Supabase (lib/published-photos.ts) y se
@@ -45,13 +43,13 @@ export interface EventCard {
  * Copia de los eventos iniciales para cuando la base de datos no responde al
  * compilar. Lo que se ve en la web se gestiona desde /admin.
  */
-export const FALLBACK_EVENTS: { id: string; category: Category; venue?: string | Record<Locale, string>; area: string; photoIds: number[] }[] = [
+export const FALLBACK_EVENTS: { id: string; category: Category; venue?: string; area: string; photoIds: number[] }[] = [
   { id: "can-riera", category: "Boda", venue: "Can Riera de la Pineda", area: "Girona", photoIds: [1, 6] },
   { id: "el-rourell", category: "Boda", venue: "El Rourell", area: "Tarragona", photoIds: [4, 11] },
-  { id: "marquesa", category: "Postboda", venue: { es: "Bosque de la Marquesa", ca: "Bosc de la Marquesa", en: "Bosque de la Marquesa" }, area: "Tarragona", photoIds: [2] },
+  { id: "marquesa", category: "Postboda", venue: "Bosque de la Marquesa", area: "Tarragona", photoIds: [2] },
   { id: "preboda-girona", category: "Preboda", area: "Girona", photoIds: [3, 12] },
   { id: "castelladral", category: "Boda", venue: "Castelladral", area: "Barcelona", photoIds: [5] },
-  { id: "playa", category: "Postboda", venue: { es: "Playa", ca: "Platja", en: "Beach" }, area: "Tarragona", photoIds: [8, 10] },
+  { id: "playa", category: "Postboda", venue: "Playa", area: "Tarragona", photoIds: [8, 10] },
   { id: "preboda-barcelona", category: "Preboda", area: "Barcelona", photoIds: [7] },
   { id: "boda-girona", category: "Boda", area: "Girona", photoIds: [9] },
 ]

@@ -52,7 +52,8 @@ export function EventGrid({ events }: { events: EventCard[] }) {
                 <PhotoCaption
                   eyebrow={type}
                   title={event.title}
-                  note={[event.area, count].filter(Boolean).join(" · ")}
+                  note={event.cover.description}
+                  detail={[event.area, count].filter(Boolean).join(" · ")}
                 />
               </PhotoCard>
             )

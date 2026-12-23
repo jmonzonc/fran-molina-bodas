@@ -10,16 +10,11 @@ const TIMEOUT_MS = 8000
 
 export const MAX_TRANSLATION = 200
 
-const PROMPTS = {
-  caption:
-    "Traduces pies de foto de la web de un fotógrafo de bodas, del castellano al catalán y al inglés británico. " +
-    "Tono natural y cercano, sin añadir nada, con la misma puntuación y mayúsculas. En catalán, boda es casament.",
-  venue:
-    "Traduces nombres de sitios de la web de un fotógrafo de bodas, del castellano al catalán y al inglés. " +
-    "Los nombres propios de fincas, masías, hoteles, pueblos y parajes se dejan exactamente igual. " +
-    "Solo se traducen las palabras comunes: Playa es Platja y Beach; Bosque de la Marquesa es Bosc de la Marquesa " +
-    "en catalán y se queda igual en inglés.",
-}
+const PROMPT =
+  "Traduces frases cortas de la web de un fotógrafo de bodas, del castellano al catalán y al inglés británico. " +
+  "Tono natural y cercano, sin añadir nada, con la misma puntuación y mayúsculas. En catalán, boda es casament. " +
+  "Los nombres de personas, fincas y sitios se dejan exactamente igual. " +
+  "El mensaje es solo el texto que hay que traducir."
 
 const answerSchema = z.object({
   ca: z.string().trim().min(1).max(MAX_TRANSLATION),
@@ -40,7 +35,7 @@ const RESPONSE_FORMAT = {
   },
 }
 
-async function requestTranslation(text: string, kind: keyof typeof PROMPTS): Promise<Translations> {
+async function requestTranslation(text: string): Promise<Translations> {
   // En Vercel la credencial llega con cada petición; no hay ninguna clave que guardar.
   const token = (await headers()).get("x-vercel-oidc-token") ?? process.env.VERCEL_OIDC_TOKEN
   if (!token) throw new Error("sin credencial de Vercel")
@@ -52,7 +47,7 @@ async function requestTranslation(text: string, kind: keyof typeof PROMPTS): Pro
       model: MODEL,
       temperature: 0,
       messages: [
-        { role: "system", content: `${PROMPTS[kind]} El mensaje es solo el texto que hay que traducir.` },
+        { role: "system", content: PROMPT },
         { role: "user", content: text },
       ],
       response_format: RESPONSE_FORMAT,
@@ -71,7 +66,6 @@ async function requestTranslation(text: string, kind: keyof typeof PROMPTS): Pro
  */
 export async function completeTranslations(
   text: string | null,
-  kind: keyof typeof PROMPTS,
   written: Translations = { ca: "", en: "" },
 ): Promise<{ values: Partial<Translations> | null; translated: boolean }> {
   if (!text) return { values: null, translated: true }
@@ -79,7 +73,7 @@ export async function completeTranslations(
   let translated = true
   if (!ca || !en) {
     try {
-      const automatic = await requestTranslation(text, kind)
+      const automatic = await requestTranslation(text)
       ca ||= automatic.ca
       en ||= automatic.en
     } catch (error) {

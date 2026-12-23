@@ -28,6 +28,8 @@ export interface AdminPhoto {
 export interface AdminEvent extends EventData {
   id: string
   cover_id: string | null
+  description: string | null
+  /** De la frase del evento. */
   translations: Translations
   /** De la primera a la última, en el orden en que salen en la web. */
   photos: AdminPhoto[]

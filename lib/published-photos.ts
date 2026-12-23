@@ -23,7 +23,8 @@ interface EventRow extends EventData {
   id: string
   cover_id: string | null
   created_at: string
-  translations: { venue?: Partial<Record<Locale, string>> } | null
+  description: string | null
+  translations: { description?: Partial<Record<Locale, string>> } | null
   photos: PhotoRow[]
 }
 
@@ -40,7 +41,7 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
   let query = supabaseAdmin()
     .from(EVENTS_TABLE)
     .select(
-      "id, category, area, venue, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, created_at)",
+      "id, category, area, venue, description, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, created_at)",
     )
     .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
@@ -52,13 +53,14 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
 }
 
 export async function fetchAdminEvents(): Promise<AdminEvent[]> {
-  return (await fetchEvents(false)).map(({ id, category, area, venue, cover_id, translations, photos }) => ({
+  return (await fetchEvents(false)).map(({ id, category, area, venue, description, cover_id, translations, photos }) => ({
     id,
     category,
     area,
     venue,
     cover_id,
-    translations: { ca: "", en: "", ...translations?.venue },
+    description,
+    translations: { ca: "", en: "", ...translations?.description },
     photos: photos.map((photo) => ({
       id: photo.id,
       url: photoUrl(photo),
@@ -70,10 +72,14 @@ export async function fetchAdminEvents(): Promise<AdminEvent[]> {
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v2"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v3"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })
+
+/** Si como finca se ha escrito la provincia, no se repite: cuenta como evento sin finca. */
+const withoutRepeatedPlace = (event: EventRow): EventRow =>
+  event.venue?.trim().toLowerCase() === event.area.trim().toLowerCase() ? { ...event, venue: null } : event
 
 /**
  * Eventos publicados para las páginas estáticas. Un fallo de Supabase no rompe
@@ -83,7 +89,7 @@ const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "event
 export async function getPublishedEvents(): Promise<PublishedEvent[]> {
   if (!isSupabaseConfigured()) return []
   try {
-    return (await cachedEvents()).map((event) => ({
+    return (await cachedEvents()).map((row) => withoutRepeatedPlace(row)).map((event) => ({
       ...event,
       slug: eventSlug(event),
       cover: event.photos.find((photo) => photo.id === event.cover_id) ?? event.photos[0],
@@ -121,12 +127,14 @@ const SESSION_LABEL: Record<Locale, Record<Category, string>> = {
   en: { Preboda: "Engagement session", Boda: "Wedding photography", Postboda: "Post-wedding session" },
 }
 
-export const venueName = (event: PublishedEvent, lang: Locale) => event.translations?.venue?.[lang] ?? event.venue
+/** Frase del evento en el idioma de la página; vacía si no hay o falta traducirla. */
+export const eventDescription = (event: PublishedEvent, lang: Locale) =>
+  (lang === "es" ? event.description : event.translations?.description?.[lang]) ?? ""
 
 /** En ca/en, si falta la traducción del texto, se usa solo tipo y lugar. */
 function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): GalleryItem {
   const caption = lang === "es" ? photo.caption : photo.translations?.caption?.[lang]
-  const venue = venueName(event, lang)
+  const { venue } = event
   const location = [venue, event.area].filter(Boolean).join(", ")
   return {
     id: photo.id,
@@ -141,7 +149,10 @@ function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): Ga
 export const eventGallery = (event: PublishedEvent, lang: Locale): GalleryItem[] =>
   event.photos.map((photo) => toGalleryItem(event, photo, lang))
 
-export const eventCover = (event: PublishedEvent, lang: Locale): GalleryItem => toGalleryItem(event, event.cover, lang)
+export const eventCover = (event: PublishedEvent, lang: Locale): GalleryItem => {
+  const cover = toGalleryItem(event, event.cover, lang)
+  return { ...cover, description: eventDescription(event, lang) || cover.description }
+}
 
 /** Con menos fotos, la tarjeta abre el visor en vez de llevar a una página casi vacía. */
 const MIN_PAGE = 3
@@ -150,7 +161,7 @@ export function toEventCard(event: PublishedEvent, lang: Locale): EventCard {
   return {
     id: event.id,
     category: event.category,
-    title: venueName(event, lang) ?? event.area,
+    title: event.venue ?? event.area,
     area: event.venue ? event.area : "",
     count: event.photos.length,
     cover: eventCover(event, lang),

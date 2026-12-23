@@ -27,6 +27,21 @@ export function schemaPrice(amount: number): string {
   return String(Math.round(amount))
 }
 
+/** Precio de una Offer de schema.org. Los importes del sitio van sin IVA. */
+export function offerPrice(amount: number) {
+  const price = schemaPrice(amount)
+  return {
+    price,
+    priceCurrency: "EUR",
+    priceSpecification: {
+      "@type": "PriceSpecification",
+      price,
+      priceCurrency: "EUR",
+      valueAddedTaxIncluded: false,
+    },
+  }
+}
+
 /** "3.300 €" — variante para prosa larga y FAQ, donde el símbolo va detrás */
 export function formatEURProse(amount: number): string {
   return formatEUR(amount)

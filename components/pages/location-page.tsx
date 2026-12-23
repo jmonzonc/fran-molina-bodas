@@ -11,7 +11,7 @@ import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
 import { getContent } from "@/lib/i18n/content"
 import { portfolioById } from "@/lib/portfolio-data"
 import { cta } from "@/lib/cta"
-import { schemaPrice } from "@/lib/format"
+import { offerPrice } from "@/lib/format"
 import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
 import { FaqItem } from "@/components/faq-item"
 import { TextLink } from "@/components/text-link"
@@ -32,12 +32,12 @@ import { Footer } from "@/components/footer"
  */
 
 const UI: Record<Locale, {
-  cta: string; allPortfolio: string; from: string; ask: string; allServices: string; coverage: string
+  cta: string; allPortfolio: string; vatNote: string; from: string; ask: string; allServices: string; coverage: string
   faqEyebrow: string; faqTitle: string; faqMore: string; alsoIn: string; otherAreas: string; home: string; play: string
 }> = {
-  es: { cta: "Pedir disponibilidad", allPortfolio: "Ver todo el portfolio", from: "Desde", ask: "Consultar", allServices: "Ver todos los servicios y el Pack Completo", coverage: "Cobertura", faqEyebrow: "Preguntas frecuentes", faqTitle: "Lo que más nos preguntáis", faqMore: "¿Otra duda? Escríbeme", alsoIn: "También trabajo en", otherAreas: "Otras zonas", home: "Inicio", play: "Ver el vídeo" },
-  ca: { cta: "Demanar disponibilitat", allPortfolio: "Veure tot el portfolio", from: "Des de", ask: "Consultar", allServices: "Veure tots els serveis i el Pack Complet", coverage: "Cobertura", faqEyebrow: "Preguntes freqüents", faqTitle: "El que més ens pregunteu", faqMore: "Un altre dubte? Escriu-me", alsoIn: "També treballo a", otherAreas: "Altres zones", home: "Inici", play: "Veure el vídeo" },
-  en: { cta: "Check availability", allPortfolio: "See the full portfolio", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home", play: "Watch the film" },
+  es: { cta: "Pedir disponibilidad", allPortfolio: "Ver todo el portfolio", vatNote: "Precios sin IVA.", from: "Desde", ask: "Consultar", allServices: "Ver todos los servicios y el Pack Completo", coverage: "Cobertura", faqEyebrow: "Preguntas frecuentes", faqTitle: "Lo que más nos preguntáis", faqMore: "¿Otra duda? Escríbeme", alsoIn: "También trabajo en", otherAreas: "Otras zonas", home: "Inicio", play: "Ver el vídeo" },
+  ca: { cta: "Demanar disponibilitat", allPortfolio: "Veure tot el portfolio", vatNote: "Preus sense IVA.", from: "Des de", ask: "Consultar", allServices: "Veure tots els serveis i el Pack Complet", coverage: "Cobertura", faqEyebrow: "Preguntes freqüents", faqTitle: "El que més ens pregunteu", faqMore: "Un altre dubte? Escriu-me", alsoIn: "També treballo a", otherAreas: "Altres zones", home: "Inici", play: "Veure el vídeo" },
+  en: { cta: "Check availability", allPortfolio: "See the full portfolio", vatNote: "Prices exclude VAT.", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home", play: "Watch the film" },
 }
 
 /** 1200×630 en public/: WhatsApp e Instagram descartan originales de varios MB. */
@@ -91,8 +91,7 @@ function schemas(d: LocationData) {
       offers: d.offers.map((o) => ({
         "@type": "Offer",
         name: o.name,
-        priceCurrency: "EUR",
-        price: schemaPrice(Number(o.price.replace(/\D/g, ""))),
+        ...offerPrice(Number(o.price.replace(/\D/g, ""))),
       })),
     },
     faqSchema(d.faqs, d.lang),
@@ -279,7 +278,8 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 </Spotlight>
               ))}
             </div>
-            <p className="mt-8 text-center">
+            <p className="mt-6 text-center text-sm text-muted-foreground">{ui.vatNote}</p>
+            <p className="mt-4 text-center">
               <TextLink href={ROUTES[d.lang].services} className="text-sm">
                 {ui.allServices}
               </TextLink>

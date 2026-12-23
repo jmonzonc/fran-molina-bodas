@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button"
 import type { AdminEvent } from "@/lib/events"
 
 /** Cambia cuando cambian los datos guardados: el panel vuelve a partir de ellos. */
-const version = (event: AdminEvent) =>
-  [event.id, event.category, event.venue, event.area, event.cover_id, ...event.photos.map(({ id, visible, caption }) => `${id}${visible}${caption}`)].join()
+const version = (event: AdminEvent) => JSON.stringify(event)
 
 export function EventList({
   events,
@@ -20,6 +19,8 @@ export function EventList({
   onReload: () => Promise<void>
 }) {
   const [openId, setOpenId] = useState<string | null>(null)
+  /** Vive aquí porque el panel se vuelve a montar al guardar. */
+  const [warning, setWarning] = useState({ id: "", text: "" })
 
   return (
     <section aria-labelledby="eventos">
@@ -50,6 +51,8 @@ export function EventList({
               open={openId === event.id}
               onOpen={(open) => setOpenId(open ? event.id : null)}
               onChanged={onReload}
+              warning={warning.id === event.id ? warning.text : ""}
+              onWarning={(text) => setWarning({ id: event.id, text })}
             />
           ))}
         </ul>

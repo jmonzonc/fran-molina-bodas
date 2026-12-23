@@ -52,16 +52,18 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
 }
 
 export async function fetchAdminEvents(): Promise<AdminEvent[]> {
-  return (await fetchEvents(false)).map(({ id, category, area, venue, cover_id, photos }) => ({
+  return (await fetchEvents(false)).map(({ id, category, area, venue, cover_id, translations, photos }) => ({
     id,
     category,
     area,
     venue,
     cover_id,
+    translations: { ca: "", en: "", ...translations?.venue },
     photos: photos.map((photo) => ({
       id: photo.id,
       url: photoUrl(photo),
       caption: photo.caption,
+      translations: { ca: "", en: "", ...photo.translations?.caption },
       visible: photo.visible,
       shared: photo.source_url !== null,
     })),
@@ -121,7 +123,7 @@ const SESSION_LABEL: Record<Locale, Record<Category, string>> = {
 
 export const venueName = (event: PublishedEvent, lang: Locale) => event.translations?.venue?.[lang] ?? event.venue
 
-/** Lo que Fran escribe está en castellano: en ca/en, sin traducción, se usa solo tipo y lugar. */
+/** En ca/en, si falta la traducción del texto, se usa solo tipo y lugar. */
 function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): GalleryItem {
   const caption = lang === "es" ? photo.caption : photo.translations?.caption?.[lang]
   const venue = venueName(event, lang)

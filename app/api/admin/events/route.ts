@@ -4,6 +4,7 @@ import { z } from "zod"
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { fetchAdminEvents } from "@/lib/published-photos"
 import { EVENTS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
+import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
 
 const eventSchema = z.object({
   category: z.enum(["Preboda", "Boda", "Postboda"]),
@@ -11,8 +12,10 @@ const eventSchema = z.object({
   venue: z.string().trim().min(2).max(80),
 })
 
+const translation = z.string().trim().max(MAX_TRANSLATION)
+
 const changeSchema = z.union([
-  eventSchema.extend({ id: z.string().uuid() }).strict(),
+  eventSchema.extend({ id: z.string().uuid(), ca: translation, en: translation }).strict(),
   z.object({ id: z.string().uuid(), cover_id: z.string().uuid() }).strict(),
 ])
 
@@ -33,9 +36,14 @@ export async function POST(request: Request) {
   const parsed = eventSchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return fail("Faltan datos del evento o no son válidos", 400)
 
-  const { data, error } = await supabaseAdmin().from(EVENTS_TABLE).insert(parsed.data).select("id").single<{ id: string }>()
+  const { values, translated } = await completeTranslations(parsed.data.venue, "venue")
+  const { data, error } = await supabaseAdmin()
+    .from(EVENTS_TABLE)
+    .insert({ ...parsed.data, translations: values && { venue: values } })
+    .select("id")
+    .single<{ id: string }>()
   if (error) return unexpected("events POST", error, "No se ha podido crear el evento")
-  return NextResponse.json({ id: data.id }, { status: 201 })
+  return NextResponse.json({ id: data.id, translated }, { status: 201 })
 }
 
 /** Corrige los datos del evento o cambia su portada. */
@@ -47,15 +55,15 @@ export async function PATCH(request: Request) {
   if (!parsed.success) return fail("Faltan datos del evento o no son válidos", 400)
 
   const { id, ...change } = parsed.data
-  const events = () => supabaseAdmin().from(EVENTS_TABLE)
-  if ("venue" in change) {
-    // Las traducciones son del nombre anterior: si cambia, dejan de valer.
-    const { error } = await events().update({ translations: null }).eq("id", id).neq("venue", change.venue)
-    if (error) return unexpected("events PATCH", error, "No se ha podido guardar el cambio")
+  const save = async (row: object) => {
+    const { error } = await supabaseAdmin().from(EVENTS_TABLE).update(row).eq("id", id)
+    return error && unexpected("events PATCH", error, "No se ha podido guardar el cambio")
   }
-  const { error } = await events().update(change).eq("id", id)
-  if (error) return unexpected("events PATCH", error, "No se ha podido guardar el cambio")
-  return published({ ok: true })
+  if ("cover_id" in change) return (await save(change)) ?? published({ ok: true })
+
+  const { ca, en, ...details } = change
+  const { values, translated } = await completeTranslations(details.venue, "venue", { ca, en })
+  return (await save({ ...details, translations: values && { venue: values } })) ?? published({ translated })
 }
 
 /** Guarda el orden en que salen los eventos en la web. */

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { MAX_VISIBLE } from "@/lib/events"
 import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
+import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
 
 const caption = z.string().trim().max(140).optional().transform((value) => value || null)
 
@@ -36,26 +37,47 @@ export async function POST(request: Request) {
     if (error || (count ?? 0) >= MAX_VISIBLE) photo.visible = false
   }
 
-  const { data, error } = await supabase.from(PHOTOS_TABLE).insert(photo).select("id").single<{ id: string }>()
+  const { values, translated } = await completeTranslations(photo.caption, "caption")
+  const { data, error } = await supabase
+    .from(PHOTOS_TABLE)
+    .insert({ ...photo, translations: values && { caption: values } })
+    .select("id")
+    .single<{ id: string }>()
   if (error) {
     await bucket.remove([photo.path])
     return unexpected("photos POST", error, "No se ha podido guardar la foto")
   }
-  return published({ id: data.id }, 201)
+  return published({ id: data.id, translated }, 201)
 }
 
-/** Cambia el texto de la foto. Sus traducciones eran del texto anterior y se retiran. */
+const translation = z.string().trim().max(MAX_TRANSLATION)
+const captionSchema = z.object({ id: z.string().uuid(), caption, ca: translation, en: translation })
+
+/** Cambia el texto de la foto en los tres idiomas. */
 export async function PATCH(request: Request) {
   const denied = await guard()
   if (denied) return denied
 
-  const parsed = z.object({ id: z.string().uuid(), caption }).safeParse(await request.json().catch(() => null))
-  if (!parsed.success) return fail("El texto puede tener hasta 140 caracteres", 400)
+  const parsed = captionSchema.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return fail(`El texto puede tener hasta 140 caracteres, y sus traducciones hasta ${MAX_TRANSLATION}`, 400)
 
-  const { id, caption: text } = parsed.data
-  const { error } = await supabaseAdmin().from(PHOTOS_TABLE).update({ caption: text, translations: null }).eq("id", id)
-  if (error) return unexpected("photos PATCH", error, "No se ha podido guardar el texto")
-  return published({ ok: true })
+  const { id, caption: text, ca, en } = parsed.data
+  const message = "No se ha podido guardar el texto"
+  const photos = () => supabaseAdmin().from(PHOTOS_TABLE)
+  const { data: current, error: readError } = await photos()
+    .select("caption, translations")
+    .eq("id", id)
+    .maybeSingle<{ caption: string | null; translations: { alt?: object } | null }>()
+  if (readError) return unexpected("photos PATCH", readError, message)
+  if (!current) return fail("Esta foto ya no existe. Recarga la página", 404)
+
+  const { values, translated } = await completeTranslations(text, "caption", { ca, en })
+  // La descripción para buscadores acompañaba al texto anterior: si cambia, deja de valer.
+  const alt = text === current.caption ? current.translations?.alt : undefined
+  const translations = alt || values ? { ...(alt && { alt }), ...(values && { caption: values }) } : null
+  const { error } = await photos().update({ caption: text, translations }).eq("id", id)
+  if (error) return unexpected("photos PATCH", error, message)
+  return published({ translated })
 }
 
 export async function DELETE(request: Request) {

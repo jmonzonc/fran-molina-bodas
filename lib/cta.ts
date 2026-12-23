@@ -9,7 +9,7 @@ export const cta = cva(
   {
     variants: {
       variant: {
-        gold: "bg-accent text-[#1a365d] shadow-lg hover:bg-[#dcb287] hover:shadow-xl",
+        gold: "luz bg-accent text-[#1a365d] shadow-lg hover:bg-[#dcb287] hover:shadow-xl",
         /** Secundario sobre fondo claro */
         outline:
           "border border-accent/50 bg-accent/[0.06] text-accent-ink hover:border-accent hover:bg-accent/[0.18]",

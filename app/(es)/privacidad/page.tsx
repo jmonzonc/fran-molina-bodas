@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Política de Privacidad',
   description: `Política de privacidad y protección de datos de ${BUSINESS_INFO.name}, fotógrafo de bodas en Tarragona.`,
   alternates: { canonical: '/privacidad' },
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: true },
 }
 
 export default function PrivacidadPage() {

@@ -10,13 +10,11 @@ import { BUSINESS_INFO } from "@/lib/config"
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE as EASE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { LOCALES, ROUTES, equivalentPath, homeAnchor, type Locale } from "@/lib/i18n/config"
 
-const locationsFor = (lang: Locale) => [
-  { href: ROUTES[lang].tarragona, label: "Tarragona" },
-  { href: ROUTES[lang].barcelona, label: "Barcelona" },
-  { href: ROUTES[lang].girona, label: "Girona" },
-]
+const locationsFor = (lang: Locale) =>
+  LOCATION_KEYS.map((key) => ({ href: ROUTES[lang][key], label: LOCATION_LABELS[lang][key] }))
 
 function navLinks(lang: Locale, t: { portfolio: string; services: string; prices: string; faq: string }) {
   return [
@@ -156,7 +154,7 @@ export function Navbar() {
   // Las páginas legales y /admin no tienen hero oscuro: ahí el menú va siempre con fondo.
   const hasHero = (Object.values(ROUTES[lang]) as string[]).includes(pathname)
   const bg =
-    scrolled || mobileOpen || !hasHero ? "bg-[#111827]/90 backdrop-blur-md shadow-lg" : "bg-transparent"
+    scrolled || mobileOpen || !hasHero ? `bg-[#111827]/90 backdrop-blur-md ${hidden && !mobileOpen ? "" : "shadow-lg"}` : "bg-transparent"
 
   return (
     <nav
@@ -227,7 +225,7 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={{ duration: 0.2, ease: EASE }}
-                  className="absolute right-0 top-full mt-2 w-60 origin-top-right rounded-xl border border-white/10 bg-[#111827]/95 py-2 shadow-2xl backdrop-blur-md"
+                  className="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-xl border border-white/10 bg-[#111827]/95 py-2 shadow-2xl backdrop-blur-md"
                 >
                   {locationsFor(lang).map((loc) => {
                     const isActive = pathname === loc.href
@@ -243,7 +241,7 @@ export function Navbar() {
                         }`}
                       >
                         <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {t.weddingsIn} {loc.label}
+                        {loc.label}
                       </Link>
                     )
                   })}
@@ -313,7 +311,7 @@ export function Navbar() {
                           : "text-white/70 hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      {t.weddingsIn} {loc.label}
+                      {loc.label}
                     </Link>
                   )
                 })}

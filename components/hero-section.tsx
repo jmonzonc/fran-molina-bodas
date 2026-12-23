@@ -27,6 +27,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
 
   return (
     <section
+      data-alianzas=""
       className="hero-v2 sobre-oscuro relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0f1a2b]"
       aria-label={t.sectionAria}
       itemScope
@@ -43,7 +44,7 @@ export function HeroSection({ lang }: { lang: Locale }) {
       </div>
 
       <div
-        className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/40 to-black/75"
+        className="grano absolute! inset-0 bg-gradient-to-b from-black/35 via-black/35 to-black/70"
         aria-hidden="true"
       />
 

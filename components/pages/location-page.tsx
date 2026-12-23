@@ -6,8 +6,9 @@ import { Check, MapPin } from "lucide-react"
 
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
 import type { LocationData, LocationKey } from "@/lib/locations"
-import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-registry"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
+import { getContent } from "@/lib/i18n/content"
 import { portfolioById } from "@/lib/portfolio-data"
 import { cta } from "@/lib/cta"
 import { schemaPrice } from "@/lib/format"
@@ -15,6 +16,8 @@ import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
 import { FaqItem } from "@/components/faq-item"
 import { TextLink } from "@/components/text-link"
 import { Container, Section } from "@/components/ui/container"
+import { HeroVideo } from "@/components/hero-video"
+import { LocationGallery } from "@/components/location-gallery"
 import { RevealImage } from "@/components/servicios/reveal-image"
 import { Spotlight } from "@/components/spotlight"
 import { YouTubeFacade } from "@/components/youtube-facade"
@@ -30,11 +33,11 @@ import { Footer } from "@/components/footer"
 
 const UI: Record<Locale, {
   cta: string; allPortfolio: string; from: string; ask: string; allServices: string; coverage: string
-  faqEyebrow: string; faqTitle: string; faqMore: string; alsoIn: string; otherAreas: string; home: string
+  faqEyebrow: string; faqTitle: string; faqMore: string; alsoIn: string; otherAreas: string; home: string; play: string
 }> = {
-  es: { cta: "Pedir disponibilidad", allPortfolio: "Ver todo el portfolio", from: "Desde", ask: "Consultar", allServices: "Ver todos los servicios y el Pack Completo", coverage: "Cobertura", faqEyebrow: "Preguntas frecuentes", faqTitle: "Lo que más nos preguntáis", faqMore: "¿Otra duda? Escríbeme", alsoIn: "También trabajo en", otherAreas: "Otras zonas", home: "Inicio" },
-  ca: { cta: "Demanar disponibilitat", allPortfolio: "Veure tot el portfolio", from: "Des de", ask: "Consultar", allServices: "Veure tots els serveis i el Pack Complet", coverage: "Cobertura", faqEyebrow: "Preguntes freqüents", faqTitle: "El que més ens pregunteu", faqMore: "Un altre dubte? Escriu-me", alsoIn: "També treballo a", otherAreas: "Altres zones", home: "Inici" },
-  en: { cta: "Check availability", allPortfolio: "See the full portfolio", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home" },
+  es: { cta: "Pedir disponibilidad", allPortfolio: "Ver todo el portfolio", from: "Desde", ask: "Consultar", allServices: "Ver todos los servicios y el Pack Completo", coverage: "Cobertura", faqEyebrow: "Preguntas frecuentes", faqTitle: "Lo que más nos preguntáis", faqMore: "¿Otra duda? Escríbeme", alsoIn: "También trabajo en", otherAreas: "Otras zonas", home: "Inicio", play: "Ver el vídeo" },
+  ca: { cta: "Demanar disponibilitat", allPortfolio: "Veure tot el portfolio", from: "Des de", ask: "Consultar", allServices: "Veure tots els serveis i el Pack Complet", coverage: "Cobertura", faqEyebrow: "Preguntes freqüents", faqTitle: "El que més ens pregunteu", faqMore: "Un altre dubte? Escriu-me", alsoIn: "També treballo a", otherAreas: "Altres zones", home: "Inici", play: "Veure el vídeo" },
+  en: { cta: "Check availability", allPortfolio: "See the full portfolio", from: "From", ask: "Enquire", allServices: "See all services and the Complete Package", coverage: "Coverage", faqEyebrow: "FAQ", faqTitle: "What couples ask most", faqMore: "Another question? Write to me", alsoIn: "I also work in", otherAreas: "Other areas", home: "Home", play: "Watch the film" },
 }
 
 /** 1200×630 en public/: WhatsApp e Instagram descartan originales de varios MB. */
@@ -125,7 +128,8 @@ function H2({ children, dark = false }: { children: React.ReactNode; dark?: bool
 }
 
 export function LocationPage({ data: d }: { data: LocationData }) {
-  const photos = portfolioById(d.portfolioIds)
+  const texts = getContent(d.lang).portfolio
+  const photos = portfolioById(d.portfolioIds).map(({ id, category, image }) => ({ id, category, image, ...texts[id] }))
   const ui = UI[d.lang]
   const others = LOCATION_KEYS.filter((k) => k !== d.key).map((k) => ({ href: ROUTES[d.lang][k], label: LOCATION_LABELS[d.lang][k] }))
 
@@ -135,19 +139,29 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
       <main itemScope itemType="https://schema.org/WebPage">
         {/* ═══ HERO ═══ */}
-        <section className="hero-v2 sobre-oscuro relative h-[78svh] min-h-[540px] w-full overflow-hidden bg-[#0f1a2b]">
+        <section data-alianzas="" className="hero-v2 sobre-oscuro relative h-[78svh] min-h-[540px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0">
-            <Image
-              src={d.heroImage}
-              alt={d.heroAlt}
-              fill
-              priority
-              fetchPriority="high"
-              quality={85}
-              sizes="100vw"
-              className="object-cover"
-              style={{ objectPosition: d.heroPosition ?? "50% 40%" }}
-            />
+            {d.heroVideo ? (
+              <HeroVideo
+                srcMp4={d.heroVideo}
+                poster={d.heroImage}
+                posterAlt={d.heroAlt}
+                posterPosition={d.heroPosition}
+                className="absolute inset-0"
+              />
+            ) : (
+              <Image
+                src={d.heroImage}
+                alt={d.heroAlt}
+                fill
+                priority
+                fetchPriority="high"
+                quality={85}
+                sizes="100vw"
+                className="object-cover"
+                style={{ objectPosition: d.heroPosition ?? "50% 40%" }}
+              />
+            )}
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/35 to-[#111827]" aria-hidden="true" />
 
@@ -205,7 +219,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
               <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
                 {d.videos.map((v) => (
                   <figure key={v.id}>
-                    <YouTubeFacade videoId={v.videoId} title={v.title} id={v.id} />
+                    <YouTubeFacade videoId={v.videoId} title={v.title} id={v.id} label={ui.play} />
                     <figcaption className="mt-4 text-sm text-white/70">{v.caption}</figcaption>
                   </figure>
                 ))}
@@ -216,7 +230,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
 
         {/* ═══ PORTFOLIO ═══ */}
         {!d.videos && (
-          <Section className="bg-gradient-to-b from-secondary/20 to-background">
+          <Section className="bg-lino">
             <Container width="wide">
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                 <H2>{d.portfolioTitle}</H2>
@@ -224,29 +238,7 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                   {ui.allPortfolio}
                 </TextLink>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:h-[clamp(30rem,42vw,40rem)] lg:grid-cols-4 lg:grid-rows-2">
-                {photos.map((p, i) => (
-                  <figure
-                    key={p.id}
-                    className={`group relative overflow-hidden rounded-2xl bg-muted lg:h-auto ${
-                      i === 0
-                        ? "col-span-2 h-[clamp(18rem,60vw,28rem)] lg:row-span-2"
-                        : i === 3
-                          ? "col-span-2 h-[clamp(12rem,40vw,18rem)]"
-                          : "h-[clamp(10rem,32vw,16rem)]"
-                    }`}
-                  >
-                    <Image
-                      src={p.image}
-                      alt={p.alt}
-                      fill
-                      quality={85}
-                      sizes={i === 0 || i === 3 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}
-                      className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.02]"
-                    />
-                  </figure>
-                ))}
-              </div>
+              <LocationGallery photos={photos} />
             </Container>
           </Section>
         )}

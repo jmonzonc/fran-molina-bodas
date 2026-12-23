@@ -24,6 +24,12 @@ export const SOCIAL_LINKS = {
   youtube: "https://www.youtube.com/@franmomarch",
 } as const
 
+/** Fichas públicas del negocio: solo para sameAs, no se enlazan en la web. */
+export const BUSINESS_PROFILES = {
+  bodasNet: "https://www.bodas.net/fotografos/fran-momarch--e284141",
+  googleMaps: "https://www.google.com/maps?cid=17497899167693273369",
+} as const
+
 // ============================================================
 // DATOS DEL NEGOCIO
 // ============================================================

@@ -17,9 +17,9 @@ function group(value: number): string {
   return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".")
 }
 
-/** "€3.300" — uso en toda la UI */
+/** "3.300 €" (espacio duro: el símbolo no salta de línea) — uso en toda la UI */
 export function formatEUR(amount: number): string {
-  return `€${group(amount)}`
+  return `${group(amount)}\u00a0€`
 }
 
 /** "3300" — uso exclusivo en JSON-LD / Schema.org */
@@ -29,10 +29,10 @@ export function schemaPrice(amount: number): string {
 
 /** "3.300 €" — variante para prosa larga y FAQ, donde el símbolo va detrás */
 export function formatEURProse(amount: number): string {
-  return `${group(amount)} €`
+  return formatEUR(amount)
 }
 
-/** Importe según idioma: "€1.200" (es, ca) o "€1,200" (en). */
+/** Importe según idioma: "1.200 €" (es, ca) o "€1,200" (en). */
 export function formatMoney(amount: number, lang: "es" | "ca" | "en" = "es"): string {
   if (lang !== "en") return formatEUR(amount)
   const sign = amount < 0 ? "-" : ""

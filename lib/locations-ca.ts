@@ -1,7 +1,7 @@
 import { ATOMIC_PRICES, BODA_COMPLETA, BUSINESS_INFO, DELIVERABLES as D, PACK_COMPLETO } from "@/lib/config"
 import { formatEURProse, formatMoney } from "@/lib/format"
 import { getContent } from "@/lib/i18n/content"
-import { img, VIDEO_IDS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
+import { img, VIDEO_IDS, VIDEO_STILLS, type LocationData, type LocationFaq, type LocationOffer } from "@/lib/locations"
 
 /** Pàgines d'ubicació en català. Imports sempre des de config. */
 
@@ -49,7 +49,7 @@ const tarragona: LocationData = {
   lang: "ca",
   slug: "ca/fotograf-casaments-tarragona",
   city: "Tarragona",
-  metaTitle: "Fotògraf de Casaments a Tarragona i la Costa Daurada | Fran Momarch",
+  metaTitle: "Fotògraf de Casaments a Tarragona: Preus i Llocs | Fran Momarch",
   metaDescription: `Fotògraf i videògraf de casaments a Tarragona i la Costa Daurada ${SINCE}. Preboda, casament complet i postboda. Casament Complet des de ${P(BODA_COMPLETA.priceNumeric)}.`,
   ogDescription: `Fotografia i vídeo de casaments a Tarragona, Reus, Salou i Cambrils. Pack Complet des de ${P(PACK_COMPLETO.priceNumeric)}.`,
   eyebrow: "Tarragona i Costa Daurada",
@@ -76,7 +76,7 @@ const tarragona: LocationData = {
   ]),
   areasTitle: "On treballo a la província",
   areasText: "Sense cost de desplaçament a tota la província de Tarragona.",
-  areas: ["Tarragona", "Reus", "Salou", "Cambrils", "Valls", "Tortosa", "Altafulla", "Torredembarra", "Vila-seca", "El Vendrell", "Priorat", "Montblanc"],
+  areas: ["Tarragona", "Reus", "Salou", "Cambrils", "Valls", "Tortosa", "Amposta", "Altafulla", "Torredembarra", "Vila-seca", "El Vendrell", "Priorat", "Montblanc"],
   faqs: [
     priceFaq("Tarragona"),
     { question: "Quins espais de casament coneixeu a Tarragona?", answer: "El Fortí del Rourell, a l'Alt Camp, masies com Mas Calvó, espais amb història com la Catedral o el Circ Romà, i cellers del Priorat. Us assessoro sobre la millor hora i els millors racons de cadascun." },
@@ -198,21 +198,22 @@ const videoTarragona: LocationData = {
   lang: "ca",
   slug: "ca/video-casaments-tarragona",
   city: "Tarragona",
-  metaTitle: "Vídeo de Casaments a Tarragona | Fran Momarch — Same Day Edit i Cinema",
+  metaTitle: "Vídeo de Casaments a Tarragona | Videògraf · Fran Momarch",
   metaDescription: `Videògraf de casaments a Tarragona ${SINCE}: vídeo cinematogràfic, highlight i Same Day Edit. Vídeo de casament des de ${P(ATOMIC_PRICES.bodaVideo)}.`,
   ogDescription: "Vídeo de casaments a Tarragona i la Costa Daurada: Same Day Edit, highlight i vídeo cinematogràfic.",
   eyebrow: "Vídeo · Tarragona i Costa Daurada",
   h1: "Vídeo de casaments a Tarragona",
   lede: "La veu que es trenca als vots, el riure abans del primer ball, el brindis. El vídeo us retorna el so i el moviment del dia.",
-  heroImage: img(10).image,
-  heroAlt: "Parella a la posta de sol a Tarragona — vídeo de casaments",
-  heroPosition: "50% 40%",
+  heroImage: VIDEO_STILLS.hero,
+  heroVideo: VIDEO_STILLS.heroVideo,
+  heroAlt: "La núvia al costat del seu vestit en un saló antic, pla d’un vídeo de casament",
+  heroPosition: "55% 50%",
   introTitle: "Vídeo cinematogràfic, no vídeo-reportatge",
   intro: [
-    `Gravo casaments a Tarragona i la Costa Daurada ${SINCE}. Cada peça porta correcció de color, àudio net i un muntatge que respecta el ritme real del dia, sense recreacions.`,
+    `Soc videògraf de casaments a Tarragona i la Costa Daurada ${SINCE}. Cada peça porta correcció de color, àudio net i un muntatge que respecta el ritme real del dia, sense recreacions.`,
     `Si contracteu foto i vídeo junts, el Casament Complet costa ${P(BODA_COMPLETA.savings)} menys que per separat i treballem com un sol equip: ningú no es trepitja a la cerimònia.`,
   ],
-  introImage: { src: img(11).image, alt: alt(11) },
+  introImage: { src: VIDEO_STILLS.intro, alt: "Parella cara a cara, pla d’un vídeo de casament" },
   portfolioTitle: "Escenaris a Tarragona",
   portfolioIds: [4, 2, 8, 10],
   videosTitle: "Mireu com queda",

@@ -1,27 +1,24 @@
 "use client"
 
 import { motion } from "framer-motion"
-import {
-  Camera,
-  Film,
-  Sparkles,
-  Crown,
-  Check,
-  type LucideIcon,
-} from "lucide-react"
+import { Check } from "lucide-react"
 
 import { getWhatsAppLink } from "@/lib/config"
 import { cta } from "@/lib/cta"
+import { ROUTES } from "@/lib/i18n/config"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 import { NoBreakRanges } from "@/components/no-break-ranges"
+import { OliveDivider, OliveIcon, RingsIcon, SeaIcon, WreathIcon } from "@/components/wedding-icons"
 import { Spotlight } from "@/components/spotlight"
+import { TextLink } from "@/components/text-link"
 
-const SERVICE_ICONS: Record<string, LucideIcon> = {
-  preboda: Camera,
-  "boda-completa": Film,
-  postboda: Sparkles,
+const SERVICE_ICONS: Record<string, typeof RingsIcon> = {
+  preboda: OliveIcon,
+  "boda-completa": RingsIcon,
+  postboda: SeaIcon,
 }
 
 /**
@@ -35,7 +32,7 @@ const SERVICE_ICONS: Record<string, LucideIcon> = {
  *   bg-gradient-* falla en iOS Safari (fondo transparente → texto invisible).
  */
 export function ServicesSection() {
-  const { t: dict, c } = useI18n()
+  const { t: dict, c, lang } = useI18n()
   const t = dict.services
   const PACK_COMPLETO = c.pack
   const SERVICES = c.services
@@ -44,7 +41,7 @@ export function ServicesSection() {
     <Section
       id="servicios"
       rhythm="loose"
-      className="bg-gradient-to-b from-secondary/20 to-transparent"
+      className="bg-background"
       aria-label={t.sectionAria}
       itemScope
       itemType="https://schema.org/Service"
@@ -89,17 +86,14 @@ export function ServicesSection() {
               backgroundImage:
                 "linear-gradient(to bottom right, #1a365d 0%, #0f2440 100%)",
             }}
-            className="sobre-oscuro overflow-hidden rounded-3xl border border-white/10 p-6 shadow-2xl transition-colors duration-700 hover:border-accent/30 sm:p-8 md:p-12"
+            className="group sobre-oscuro grano invitacion overflow-hidden rounded-3xl border border-white/10 p-8 shadow-2xl transition-colors duration-700 hover:border-accent/30 sm:p-10 md:p-14"
           >
+            <span className="invitacion-marco" aria-hidden="true" />
             <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
               <div>
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="shrink-0 rounded-xl bg-white/10 p-3">
-                    <Crown
-                      className="h-7 w-7 text-accent sm:h-8 sm:w-8"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
+                <div className="mb-5 flex items-center gap-4">
+                  <div className="shrink-0">
+                    <WreathIcon className="h-16 w-16 text-accent" />
                   </div>
                   <div className="min-w-0">
                     <h3
@@ -121,7 +115,7 @@ export function ServicesSection() {
                 <div className="mb-6">
                   <div className="tabular flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span
-                      className="text-3xl font-bold text-accent sm:text-4xl"
+                      className="font-serif text-4xl text-accent sm:text-5xl"
                       itemProp="price"
                     >
                       {PACK_COMPLETO.price}
@@ -131,7 +125,7 @@ export function ServicesSection() {
                     </span>
                   </div>
                   <meta itemProp="priceCurrency" content="EUR" />
-                  <p className="mt-2 text-xs font-medium text-emerald-300 sm:text-sm">
+                  <p className="mt-2 text-xs font-medium text-accent sm:text-sm">
                     {t.savingsVsSeparate(PACK_COMPLETO.savingsLabel)}
                   </p>
                 </div>
@@ -171,18 +165,15 @@ export function ServicesSection() {
         </motion.article>
 
         {/* ─── SEPARADOR ─── */}
-        <div className="mb-10 flex items-center gap-6 sm:mb-12">
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
-          <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">
-            {t.orIndividual}
-          </p>
-          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <div className="mb-10 text-center sm:mb-12">
+          <OliveDivider className="mb-3" />
+          <p className="text-xs uppercase tracking-eyebrow text-muted-foreground">{t.orIndividual}</p>
         </div>
 
         {/* ─── SERVICIOS INDIVIDUALES ─── */}
         <div className="grid grid-cols-1 gap-6 sm:gap-6 md:grid-cols-[1fr_1.45fr_1fr] lg:gap-8">
           {SERVICES.map((service, index) => {
-            const Icon = SERVICE_ICONS[service.id] || Camera
+            const Icon = SERVICE_ICONS[service.id] || RingsIcon
 
             return (
               <motion.article
@@ -194,11 +185,9 @@ export function ServicesSection() {
               >
                 <Spotlight className="group flex w-full flex-col rounded-3xl border border-border/60 bg-card p-6 shadow-lg transition-[transform,box-shadow,border-color] duration-500 ease-suave hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-2xl sm:p-8">
                   <div className="mb-5 flex justify-center sm:mb-6">
-                    <div className="rounded-2xl bg-accent/10 p-4 transition-colors duration-500 group-hover:bg-accent/[0.18]">
+                    <div className="medallon h-24 w-24">
                       <Icon
-                        className="h-10 w-10 text-accent sm:h-12 sm:w-12"
-                        strokeWidth={1.5}
-                        aria-hidden="true"
+                        className="h-14 w-14 text-accent-ink"
                       />
                     </div>
                   </div>
@@ -231,10 +220,11 @@ export function ServicesSection() {
                     <div className="mb-5 text-center sm:mb-6">
                       <div className="tabular flex flex-wrap items-baseline justify-center gap-x-2.5">
                         <span
-                          className="text-xl font-bold text-accent-ink sm:text-2xl"
+                          className="font-serif text-3xl text-accent-ink"
                           itemProp="price"
                         >
-                          {t.from} {service.price}
+                          <span className="mr-2 align-middle font-sans text-xs uppercase tracking-[0.18em] text-muted-foreground">{t.from}</span>
+                          {service.price}
                         </span>
                         {service.individualTotalLabel && (
                           <span className="text-sm text-muted-foreground line-through">
@@ -244,7 +234,7 @@ export function ServicesSection() {
                       </div>
                       <meta itemProp="priceCurrency" content="EUR" />
                       {service.savingsLabel && (
-                        <p className="mt-1.5 text-xs font-medium text-emerald-700">
+                        <p className="mt-1.5 text-xs font-medium text-accent-ink">
                           {t.saving(service.savingsLabel)}
                         </p>
                       )}
@@ -265,6 +255,13 @@ export function ServicesSection() {
             )
           })}
         </div>
+
+        <nav aria-label={t.detailAria} className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-1 text-sm sm:mt-12">
+          <TextLink href={ROUTES[lang].services}>{t.detail}</TextLink>
+          {LOCATION_KEYS.map((key) => (
+            <TextLink key={key} href={ROUTES[lang][key]}>{LOCATION_LABELS[lang][key]}</TextLink>
+          ))}
+        </nav>
       </Container>
     </Section>
   )

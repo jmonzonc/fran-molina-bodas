@@ -33,7 +33,7 @@ export function ProcessSection() {
     <Section
       id="proceso"
       rhythm="loose"
-      className="bg-gradient-to-b from-secondary/15 to-transparent"
+      className="bg-lino"
       aria-label={t.sectionAria}
     >
       <Container width="wide">
@@ -80,7 +80,7 @@ export function ProcessSection() {
                 className={`group relative flex gap-6 sm:gap-8 pb-12 last:pb-0 ${index < reached ? "is-reached" : ""}`}
               >
                 <span
-                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-background font-serif text-accent-ink text-lg transition-colors duration-500 group-[.is-reached]:border-accent group-[.is-reached]:bg-accent group-[.is-reached]:text-[#1a365d]"
+                  className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-lino font-serif text-lg text-accent-ink transition-[border-color,box-shadow] duration-700 group-[.is-reached]:border-accent group-[.is-reached]:shadow-[inset_0_0_0_4px_var(--lino),inset_0_0_0_5px_rgb(212_165_116/0.45)]"
                   aria-hidden="true"
                 >
                   {step.label}

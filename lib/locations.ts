@@ -50,6 +50,8 @@ export interface LocationData {
   h1: string
   lede: string
   heroImage: string
+  /** Vídeo de fondo del hero; heroImage es entonces su primer fotograma. */
+  heroVideo?: string
   heroAlt: string
   heroPosition?: string
   introTitle: string
@@ -114,6 +116,13 @@ function photoOffers(city: string, t: { preboda: string; boda: string; postboda:
 
 export const img = (id: number) => PORTFOLIO_ITEMS.find((p) => p.id === id)!
 
+/** Planos de la película de Fran: no se repiten en las páginas de fotografía. */
+export const VIDEO_STILLS = {
+  hero: "/images/video/vestido.jpg",
+  heroVideo: "/videos/video-boda.mp4",
+  intro: "/images/video/pareja.jpg",
+} as const
+
 export const VIDEO_IDS = { sde: "VqVdUwGVQMg", ceremonia: "n5mSVcUFwcM" } as const
 
 const VIDEOS = {
@@ -128,7 +137,7 @@ const tarragona: LocationData = {
   lang: "es",
   slug: "fotografo-bodas-tarragona",
   city: "Tarragona",
-  metaTitle: "Fotógrafo de Bodas en Tarragona | Fran Momarch — Foto y Vídeo",
+  metaTitle: "Fotógrafo de Bodas en Tarragona: Precios y Lugares | Fran Momarch",
   metaDescription: `Fotógrafo y videógrafo de bodas en Tarragona y la Costa Daurada ${YEARS_LINE}. Preboda, boda completa y postboda. Boda Completa desde ${P(BODA_COMPLETA.priceNumeric)}.`,
   ogDescription: `Fotografía y vídeo de bodas en Tarragona, Reus, Salou y Cambrils. Pack Completo desde ${P(PACK_COMPLETO.priceNumeric)}.`,
   eyebrow: "Tarragona y Costa Daurada",
@@ -155,7 +164,7 @@ const tarragona: LocationData = {
   }),
   areasTitle: "Dónde trabajo en la provincia",
   areasText: "Sin coste de desplazamiento en toda la provincia de Tarragona.",
-  areas: ["Tarragona", "Reus", "Salou", "Cambrils", "Valls", "Tortosa", "Altafulla", "Torredembarra", "Vila-seca", "El Vendrell", "Priorat", "Montblanc"],
+  areas: ["Tarragona", "Reus", "Salou", "Cambrils", "Valls", "Tortosa", "Amposta", "Altafulla", "Torredembarra", "Vila-seca", "El Vendrell", "Priorat", "Montblanc"],
   faqs: [
     priceFaq("Tarragona"),
     {
@@ -329,21 +338,22 @@ const videoTarragona: LocationData = {
   lang: "es",
   slug: "video-boda-tarragona",
   city: "Tarragona",
-  metaTitle: "Vídeo de Bodas en Tarragona | Fran Momarch — Same Day Edit y Cine",
+  metaTitle: "Vídeo de Bodas en Tarragona | Videógrafo · Fran Momarch",
   metaDescription: `Videógrafo de bodas en Tarragona ${YEARS_LINE}: vídeo cinematográfico, highlight y Same Day Edit. Vídeo de boda desde ${P(ATOMIC_PRICES.bodaVideo)}.`,
   ogDescription: "Vídeo de bodas en Tarragona y Costa Daurada: Same Day Edit, highlight y vídeo cinematográfico.",
   eyebrow: "Vídeo · Tarragona y Costa Daurada",
   h1: "Vídeo de bodas en Tarragona",
   lede: "La voz que se quiebra en los votos, la risa antes del primer baile, el brindis. El vídeo os devuelve el sonido y el movimiento del día.",
-  heroImage: img(10).image,
-  heroAlt: "Pareja al atardecer en Tarragona — vídeo de bodas",
-  heroPosition: "50% 40%",
+  heroImage: VIDEO_STILLS.hero,
+  heroVideo: VIDEO_STILLS.heroVideo,
+  heroAlt: "La novia junto a su vestido en un salón antiguo, plano de un vídeo de boda",
+  heroPosition: "55% 50%",
   introTitle: "Vídeo cinematográfico, no vídeo-reportaje",
   intro: [
-    `Grabo bodas en Tarragona y la Costa Daurada ${YEARS_LINE}. Cada pieza lleva corrección de color, audio limpio y un montaje que respeta el ritmo real del día, sin recreaciones.`,
+    `Soy videógrafo de bodas en Tarragona y la Costa Daurada ${YEARS_LINE}. Cada pieza lleva corrección de color, audio limpio y un montaje que respeta el ritmo real del día, sin recreaciones.`,
     `Si contratáis foto y vídeo juntos, la Boda Completa cuesta ${P(BODA_COMPLETA.savings)} menos que por separado y trabajamos como un solo equipo: nadie se pisa en la ceremonia.`,
   ],
-  introImage: { src: img(11).image, alt: img(11).alt },
+  introImage: { src: VIDEO_STILLS.intro, alt: "Pareja frente a frente, plano de un vídeo de boda" },
   portfolioTitle: "Escenarios en Tarragona",
   portfolioIds: [4, 2, 8, 10],
   videosTitle: "Mirad cómo queda",

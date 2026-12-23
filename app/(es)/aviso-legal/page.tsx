@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Aviso Legal',
   description: `Aviso legal y condiciones de uso del sitio web de ${BUSINESS_INFO.name}, fotógrafo de bodas en Tarragona.`,
   alternates: { canonical: '/aviso-legal' },
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: true },
 }
 
 export default function AvisoLegalPage() {

@@ -6,11 +6,14 @@ import { Navbar } from "@/components/navbar"
 import { CookieBanner } from "@/components/cookie-banner"
 import { SmoothScroll } from "@/components/smooth-scroll"
 import { ScrollProgress } from "@/components/scroll-progress"
+import { RingsCursor } from "@/components/rings-cursor"
 import { FloatingWhatsApp } from "@/components/floating-whatsapp"
+import { LeadTracking } from "@/components/lead-tracking"
 import {
   SITE_URL,
   BODA_COMPLETA,
   BUSINESS_INFO,
+  BUSINESS_PROFILES,
   PHONE_DISPLAY,
   EMAIL,
   SOCIAL_LINKS,
@@ -42,7 +45,7 @@ const esMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Momarch",
+      "Fotógrafo y Videógrafo de Bodas en Tarragona | Fran Momarch",
     template: `%s | ${BUSINESS_INFO.name}`,
   },
   description:
@@ -67,7 +70,7 @@ const esMetadata: Metadata = {
     url: SITE_URL,
     siteName: BUSINESS_INFO.name,
     title:
-      "Fotógrafo y Videógrafo de Bodas en Tarragona y Costa Daurada | Fran Momarch",
+      "Fotógrafo y Videógrafo de Bodas en Tarragona | Fran Momarch",
     description:
       "Fotógrafo y videógrafo de bodas premium en Tarragona y Costa Daurada. " +
       `Preboda, boda completa, postboda y same day edit. Pack completo desde ${PACK_COMPLETO.price}.`,
@@ -219,6 +222,8 @@ const localBusinessSchema = {
     SOCIAL_LINKS.instagram,
     SOCIAL_LINKS.facebook,
     SOCIAL_LINKS.youtube,
+    BUSINESS_PROFILES.bodasNet,
+    BUSINESS_PROFILES.googleMaps,
   ].filter(Boolean),
   founder: { "@id": `${SITE_URL}/#person` },
   employee: { "@id": `${SITE_URL}/#person` },
@@ -384,6 +389,8 @@ export function RootShell({
             <ViewTransition name="pagina">{children}</ViewTransition>
           </div>
           <FloatingWhatsApp />
+          <LeadTracking />
+          <RingsCursor />
           <CookieBanner />
         </I18nProvider>
       </body>

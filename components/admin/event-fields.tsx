@@ -2,22 +2,34 @@
 
 import { useId } from "react"
 
+import { NO_TRANSLATIONS, TranslationFields, afterEdit } from "@/components/admin/translation-fields"
 import { Input } from "@/components/ui/input"
+import type { Translations } from "@/lib/events"
 import type { Category } from "@/lib/portfolio-data"
 
 const CATEGORIES: Category[] = ["Preboda", "Boda", "Postboda"]
 const AREAS = ["Tarragona", "Barcelona", "Girona", "Lleida"]
 
-export interface EventDraft {
+export interface EventDraft extends Translations {
   category: Category
   area: string
   venue: string
+  description: string
 }
 
-export const EMPTY_EVENT: EventDraft = { category: "Boda", area: "", venue: "" }
+export const EMPTY_EVENT: EventDraft = { category: "Boda", area: "", venue: "", description: "", ...NO_TRANSLATIONS }
 
-/** Tipo de sesión, finca o lugar y provincia: lo que da nombre al evento en la web. */
-export function EventFields({ value, onChange }: { value: EventDraft; onChange: (value: EventDraft) => void }) {
+/** Tipo de sesión, sitio y frase del evento: lo que se lee de él en la web. */
+export function EventFields({
+  value,
+  saved = NO_TRANSLATIONS,
+  onChange,
+}: {
+  value: EventDraft
+  /** Traducciones ya guardadas de la frase. */
+  saved?: Translations
+  onChange: (value: EventDraft) => void
+}) {
   const id = useId()
   const isWedding = value.category === "Boda"
 
@@ -64,6 +76,19 @@ export function EventFields({ value, onChange }: { value: EventDraft; onChange: 
           <datalist id={`${id}-areas`}>{AREAS.map((option) => <option key={option} value={option} />)}</datalist>
         </div>
       </div>
+      <div className="space-y-2">
+        <label htmlFor={`${id}-description`} className="block text-sm font-medium">Frase que lo describe</label>
+        <Input
+          id={`${id}-description`} lang="es" required minLength={2} maxLength={140} className="h-11"
+          aria-describedby={`${id}-description-help`}
+          placeholder="Un día para recordar" value={value.description}
+          onChange={(event) => onChange({ ...value, description: event.target.value, ...afterEdit(value, saved) })}
+        />
+        <p id={`${id}-description-help`} className="text-sm text-muted-foreground">
+          Sale junto al nombre en la web. Escríbela en castellano; el nombre del sitio no se traduce.
+        </p>
+      </div>
+      <TranslationFields noun="Frase" value={value} onChange={({ ca, en }) => onChange({ ...value, ca, en })} />
     </div>
   )
 }

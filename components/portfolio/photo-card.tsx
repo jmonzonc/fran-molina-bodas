@@ -81,8 +81,8 @@ export function PhotoCard({
   )
 }
 
-/** Pie de la pieza: tipo de sesión, sitio y una línea en cursiva. */
-export function PhotoCaption({ eyebrow, title, note }: { eyebrow: string; title: string; note?: string }) {
+/** Pie de la pieza: tipo de sesión, sitio, una frase en cursiva y un dato. */
+export function PhotoCaption({ eyebrow, title, note, detail }: { eyebrow: string; title: string; note?: string; detail?: string }) {
   return (
     <>
       <span className="block text-[11px] font-medium uppercase tracking-eyebrow text-[#d4a574]">{eyebrow}</span>
@@ -94,6 +94,7 @@ export function PhotoCaption({ eyebrow, title, note }: { eyebrow: string; title:
           {note}
         </span>
       )}
+      {detail && <span className="mt-1 block text-[13px] text-white/75">{detail}</span>}
     </>
   )
 }

@@ -10,13 +10,21 @@ const LANGUAGES = [
   { key: "en", label: "en inglés" },
 ] as const
 
+export const NO_TRANSLATIONS: Translations = { ca: "", en: "" }
+
+/** Al cambiar el castellano, las traducciones guardadas se vacían para que se hagan de nuevo; las escritas ahora se quedan. */
+export const afterEdit = (current: Translations, saved: Translations): Translations => ({
+  ca: current.ca === saved.ca ? "" : current.ca,
+  en: current.en === saved.en ? "" : current.en,
+})
+
 /** Catalán e inglés de un texto. Lo que se deja vacío se traduce solo al guardar. */
 export function TranslationFields({
   noun,
   value,
   onChange,
 }: {
-  noun: "Nombre" | "Texto"
+  noun: "Frase" | "Texto"
   value: Translations
   onChange: (value: Translations) => void
 }) {

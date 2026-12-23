@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Star } 
 
 import { EventFields, EMPTY_EVENT } from "@/components/admin/event-fields"
 import { EventPicker } from "@/components/admin/event-picker"
-import { TranslationFields } from "@/components/admin/translation-fields"
+import { NO_TRANSLATIONS, TranslationFields, afterEdit } from "@/components/admin/translation-fields"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,15 +30,8 @@ import { MAX_VISIBLE, eventName, type AdminEvent, type AdminPhoto, type Translat
 
 type Mode = "show" | "move" | "edit"
 
-const EMPTY: Translations = { ca: "", en: "" }
 const UNTRANSLATED =
   "Guardado, pero el traductor automático no ha respondido. Escribe tú el catalán y el inglés, o vuelve a guardar más tarde."
-
-/** Al cambiar el castellano, las traducciones guardadas se vacían para que se hagan de nuevo; las escritas ahora se quedan. */
-const afterEdit = (current: Translations, saved: Translations): Translations => ({
-  ca: current.ca === saved.ca ? "" : current.ca,
-  en: current.en === saved.en ? "" : current.en,
-})
 
 const plural = (n: number) => (n === 1 ? "1 foto" : `${n} fotos`)
 
@@ -127,8 +120,7 @@ export function EventPanel({
   const [mode, setMode] = useState<Mode>("show")
   const [shown, setShown] = useState(() => new Set(saved))
   const [picked, setPicked] = useState(() => new Set<string>())
-  const [details, setDetails] = useState({ category: event.category, area: event.area, venue: event.venue ?? "" })
-  const [venueIn, setVenueIn] = useState(event.translations)
+  const [details, setDetails] = useState({ category: event.category, area: event.area, venue: event.venue ?? "", description: event.description ?? "", ...event.translations })
   const [targetId, setTargetId] = useState("")
   const [target, setTarget] = useState({ ...EMPTY_EVENT, category: event.category, area: event.area })
   const [toDelete, setToDelete] = useState<AdminPhoto | null>(null)
@@ -188,7 +180,7 @@ export function EventPanel({
     submit.preventDefault()
     if (!captioned) return
     const { photo, text, translations } = captioned
-    const change = { id: photo.id, caption: text, ...(text.trim() ? translations : EMPTY) }
+    const change = { id: photo.id, caption: text, ...(text.trim() ? translations : NO_TRANSLATIONS) }
     if (await run(() => sendJson("PATCH", "/api/admin/photos", change))) setCaptioned(null)
   }
 
@@ -196,7 +188,7 @@ export function EventPanel({
 
   const saveDetails = async (submit: FormEvent) => {
     submit.preventDefault()
-    if (await run(() => sendJson("PATCH", "/api/admin/events", { id: event.id, ...details, ...venueIn }))) setMode("show")
+    if (await run(() => sendJson("PATCH", "/api/admin/events", { id: event.id, ...details }))) setMode("show")
   }
 
   const move = (submit: FormEvent) => {
@@ -235,6 +227,7 @@ export function EventPanel({
                 Falta el nombre {event.category === "Boda" ? "de la finca" : "del lugar"}
               </span>
             )}
+            {!event.description && <span className="mt-1 block text-sm text-amber-800">Falta la frase que lo describe</span>}
           </span>
           <ChevronDown className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
@@ -244,7 +237,7 @@ export function EventPanel({
         <div id={panelId} className="border-t p-3 sm:p-4">
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant={mode === "edit" ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("edit")}>
-              {event.venue ? "Cambiar nombre" : "Poner nombre"}
+              Cambiar nombre y frase
             </Button>
             <Button type="button" variant={moving ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("move")}>
               Pasar fotos a otro evento
@@ -263,14 +256,7 @@ export function EventPanel({
 
           {mode === "edit" && (
             <form onSubmit={saveDetails} className="mt-4 space-y-5 rounded-xl bg-muted/50 p-4">
-              <EventFields
-                value={details}
-                onChange={(next) => {
-                  if (next.venue !== details.venue) setVenueIn(afterEdit(venueIn, event.translations))
-                  setDetails(next)
-                }}
-              />
-              <TranslationFields noun="Nombre" value={venueIn} onChange={setVenueIn} />
+              <EventFields value={details} saved={event.translations} onChange={setDetails} />
               <Button type="submit" className="h-11" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
             </form>
           )}

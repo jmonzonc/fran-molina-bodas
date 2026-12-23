@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (error || (count ?? 0) >= MAX_VISIBLE) photo.visible = false
   }
 
-  const { values, translated } = await completeTranslations(photo.caption, "caption")
+  const { values, translated } = await completeTranslations(photo.caption)
   const { data, error } = await supabase
     .from(PHOTOS_TABLE)
     .insert({ ...photo, translations: values && { caption: values } })
@@ -71,7 +71,7 @@ export async function PATCH(request: Request) {
   if (readError) return unexpected("photos PATCH", readError, message)
   if (!current) return fail("Esta foto ya no existe. Recarga la página", 404)
 
-  const { values, translated } = await completeTranslations(text, "caption", { ca, en })
+  const { values, translated } = await completeTranslations(text, { ca, en })
   // La descripción para buscadores acompañaba al texto anterior: si cambia, deja de valer.
   const alt = text === current.caption ? current.translations?.alt : undefined
   const translations = alt || values ? { ...(alt && { alt }), ...(values && { caption: values }) } : null

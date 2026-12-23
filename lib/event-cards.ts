@@ -7,8 +7,7 @@ function fallbackCards(lang: Locale): EventCard[] {
   const texts = getContent(lang).portfolio
   return FALLBACK_EVENTS.map(({ id, category, venue, area, photoIds }) => {
     const photos = portfolioById(photoIds).map(({ id: photoId, image }) => ({ id: photoId, category, image, ...texts[photoId] }))
-    const place = typeof venue === "object" ? venue[lang] : venue
-    return { id, category, title: place ?? area, area: place ? area : "", count: photos.length, cover: photos[0], photos }
+    return { id, category, title: venue ?? area, area: venue ? area : "", count: photos.length, cover: photos[0], photos }
   })
 }
 

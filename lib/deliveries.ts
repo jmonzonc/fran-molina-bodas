@@ -7,7 +7,7 @@ export const GB = 1024 ** 3
  * Todo lo guardado a la vez, sumando todas las entregas: por debajo de los 10 GB
  * gratuitos de R2. Lo hace cumplir la base de datos (check_delivery_storage).
  */
-export const MAX_TOTAL_BYTES = 8.5 * GB
+export const MAX_TOTAL_BYTES = 9 * GB
 /** Todas las partes miden lo mismo menos la última, como exige R2. */
 export const PART_BYTES = 32 * MB
 /** Un ZIP mayor da problemas en móviles y obliga a empezar de cero si se corta. */

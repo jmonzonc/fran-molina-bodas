@@ -52,7 +52,7 @@ create index deliveries_cover_id_idx on public.deliveries (cover_id);
 create index deliveries_expires_at_idx on public.deliveries (expires_at) where purged_at is null;
 
 -- Tope de todo lo guardado en R2 a la vez, para no salir nunca de sus 10 GB
--- gratuitos. 8,5 GiB son 9,13 GB: el resto cubre las miniaturas. Cuenta también
+-- gratuitos. 9 GiB son 9,66 GB: el resto cubre las miniaturas. Cuenta también
 -- lo que aún se está subiendo. El cerrojo evita que dos subidas simultáneas
 -- pasen la comprobación a la vez. Mismo valor que MAX_TOTAL_BYTES en lib/deliveries.ts.
 create function public.check_delivery_storage()
@@ -67,7 +67,7 @@ begin
   perform pg_advisory_xact_lock(hashtext('delivery_storage'));
   select coalesce(sum(size + coalesce(web_size, 0)), 0) into used
   from public.delivery_files where id <> new.id;
-  if used + new.size + coalesce(new.web_size, 0) > 9126805504 then
+  if used + new.size + coalesce(new.web_size, 0) > 9663676416 then
     raise exception 'delivery storage full' using errcode = 'PT409';
   end if;
   return new;

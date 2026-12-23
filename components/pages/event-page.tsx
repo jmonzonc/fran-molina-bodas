@@ -13,6 +13,7 @@ import {
   getPublishedEvent,
   getPublishedEvents,
   isIndexable,
+  venueName,
   type PublishedEvent,
 } from "@/lib/published-photos"
 import { breadcrumbSchema } from "@/lib/schema"
@@ -28,7 +29,7 @@ export interface EventPageProps {
 
 export const eventParams = async () => (await getPublishedEvents()).map(({ slug }) => ({ evento: slug }))
 
-const placeOf = (event: PublishedEvent) => [event.venue, event.area].filter(Boolean).join(", ")
+const placeOf = (event: PublishedEvent, lang: Locale) => [venueName(event, lang), event.area].filter(Boolean).join(", ")
 
 export async function eventMetadata(lang: Locale, { params }: EventPageProps): Promise<Metadata> {
   const event = await getPublishedEvent((await params).evento)
@@ -36,8 +37,8 @@ export async function eventMetadata(lang: Locale, { params }: EventPageProps): P
 
   const t = getDict(lang).portfolio
   const cover = eventCover(event, lang)
-  const title = `${t.filters[event.category]} · ${placeOf(event)}`
-  const description = t.eventDescription(t.filters[event.category], placeOf(event), event.photos.length)
+  const title = `${t.filters[event.category]} · ${placeOf(event, lang)}`
+  const description = t.eventDescription(t.filters[event.category], placeOf(event, lang), event.photos.length)
   const url = `${SITE_URL}${eventPath(event, lang)}`
   return {
     title: { absolute: `${title} | ${BUSINESS_INFO.shortName}` },
@@ -66,7 +67,7 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
   const t = getDict(lang)
   const photos = eventGallery(event, lang)
   const cover = eventCover(event, lang)
-  const name = `${t.portfolio.filters[event.category]} · ${event.venue ?? event.area}`
+  const name = `${t.portfolio.filters[event.category]} · ${venueName(event, lang) ?? event.area}`
 
   return (
     <>
@@ -83,7 +84,7 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
               "@type": "ImageGallery",
               name,
               url: `${SITE_URL}${eventPath(event, lang)}`,
-              contentLocation: { "@type": "Place", name: placeOf(event) },
+              contentLocation: { "@type": "Place", name: placeOf(event, lang) },
               image: photos.map((photo) => ({
                 "@type": "ImageObject",
                 contentUrl: photo.image,
@@ -115,7 +116,7 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
                 <span className="mb-5 block font-sans text-xs uppercase leading-normal tracking-eyebrow text-[#d4a574]">
                   {t.portfolio.filters[event.category]}
                 </span>
-                {event.venue ?? event.area}
+                {venueName(event, lang) ?? event.area}
               </h1>
               {event.venue && <p className="mt-4 text-white/75">{event.area}</p>}
             </Container>

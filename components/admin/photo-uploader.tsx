@@ -46,7 +46,7 @@ export function PhotoUploader({
   const [newEvent, setNewEvent] = useState(EMPTY_EVENT)
   const [consent, setConsent] = useState(false)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
-  const [result, setResult] = useState<{ published: number; hidden: number; failed: number } | null>(null)
+  const [result, setResult] = useState<{ published: number; hidden: number; failed: number; untranslated: boolean } | null>(null)
   const previews = useRef(new Set<string>())
   const publishing = progress !== null
   const alreadyShown =
@@ -96,14 +96,22 @@ export function PhotoUploader({
     let target = eventId
     let published = 0
     let hidden = 0
+    let untranslated = false
     for (const [index, { draft, visible }] of queue.entries()) {
       setProgress({ done: index, total: queue.length })
       update(draft.key, { error: undefined })
       try {
         const path = await uploadPhoto(draft.file)
         // El evento se crea con la primera foto ya subida: así no quedan eventos vacíos.
-        if (!target) target = (await postJson<{ id: string }>("/api/admin/events", newEvent)).id
-        await postJson("/api/admin/photos", { path, event_id: target, caption: draft.caption, visible, consent })
+        if (!target) {
+          const created = await postJson<{ id: string; translated: boolean }>("/api/admin/events", newEvent)
+          target = created.id
+          untranslated ||= !created.translated
+        }
+        const { translated } = await postJson<{ translated: boolean }>("/api/admin/photos", {
+          path, event_id: target, caption: draft.caption, visible, consent,
+        })
+        untranslated ||= !translated
         discard(draft)
         if (!visible) hidden++
         published++
@@ -116,7 +124,7 @@ export function PhotoUploader({
     const failed = queue.length - published
     setEventId(published && failed ? target : published ? "" : eventId)
     setProgress(null)
-    setResult({ published, hidden, failed })
+    setResult({ published, hidden, failed, untranslated })
     if (!failed) {
       setConsent(false)
       setNewEvent(EMPTY_EVENT)
@@ -249,6 +257,11 @@ export function PhotoUploader({
                 {result.published === 1 ? "1 foto subida." : `${result.published} fotos subidas.`}{" "}
                 {result.hidden > 0 && `${result.hidden} ${result.hidden === 1 ? "está oculta" : "están ocultas"}: elige abajo cuáles se ven. `}
                 <a href="/portfolio" target="_blank" className="font-medium underline underline-offset-4">Ver el portfolio</a>
+              </p>
+            )}
+            {result?.untranslated && (
+              <p className="text-amber-800">
+                El traductor automático no ha respondido. Abre el evento y escribe el catalán y el inglés, o vuelve a guardar más tarde.
               </p>
             )}
             {result && result.failed > 0 && (

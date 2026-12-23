@@ -7,8 +7,7 @@ import { Button } from "@/components/ui/button"
 import type { AdminEvent } from "@/lib/events"
 
 /** Cambia cuando cambian los datos guardados: el panel vuelve a partir de ellos. */
-const version = (event: AdminEvent) =>
-  [event.id, event.category, event.venue, event.area, ...event.photos.map(({ id, visible }) => `${id}${visible}`)].join()
+const version = (event: AdminEvent) => JSON.stringify(event)
 
 export function EventList({
   events,
@@ -20,10 +19,15 @@ export function EventList({
   onReload: () => Promise<void>
 }) {
   const [openId, setOpenId] = useState<string | null>(null)
+  /** Vive aquí porque el panel se vuelve a montar al guardar. */
+  const [warning, setWarning] = useState({ id: "", text: "" })
 
   return (
     <section aria-labelledby="eventos">
       <h2 id="eventos" className="font-serif text-2xl text-primary">Tus eventos</h2>
+      <p className="mt-2 max-w-prose text-muted-foreground">
+        Salen en la web en este orden. En la portada se ve una foto de los seis primeros.
+      </p>
 
       {error && (
         <div role="alert" className="mt-4 space-y-3">
@@ -35,7 +39,7 @@ export function EventList({
         !error && <p className="mt-4 text-muted-foreground">Cargando…</p>
       ) : events.length === 0 ? (
         <p className="mt-4 text-muted-foreground">
-          Todavía no hay ninguno. Las 12 fotos que ya tenía la web no se gestionan desde este panel.
+          Todavía no hay ninguno. Sube las fotos del primero aquí arriba.
         </p>
       ) : (
         <ul className="mt-6 space-y-4">
@@ -47,6 +51,8 @@ export function EventList({
               open={openId === event.id}
               onOpen={(open) => setOpenId(open ? event.id : null)}
               onChanged={onReload}
+              warning={warning.id === event.id ? warning.text : ""}
+              onWarning={(text) => setWarning({ id: event.id, text })}
             />
           ))}
         </ul>

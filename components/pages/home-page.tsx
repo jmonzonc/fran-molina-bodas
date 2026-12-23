@@ -1,6 +1,6 @@
+import { getEventCards } from "@/lib/event-cards"
 import type { Locale } from "@/lib/i18n/config"
 import { getContent } from "@/lib/i18n/content"
-import { eventCover, getPublishedEvents } from "@/lib/published-photos"
 import { faqSchema } from "@/lib/schema"
 import { HeroSection } from "@/components/hero-section"
 import { PortfolioSection } from "@/components/portfolio/home-section"
@@ -13,7 +13,7 @@ import { Footer } from "@/components/footer"
 
 /** Home compartida por los tres idiomas. */
 export async function HomePage({ lang }: { lang: Locale }) {
-  const covers = (await getPublishedEvents()).map((event) => eventCover(event, lang))
+  const covers = (await getEventCards(lang)).map(({ cover }) => cover)
 
   return (
     <main itemScope itemType="https://schema.org/WebPage">

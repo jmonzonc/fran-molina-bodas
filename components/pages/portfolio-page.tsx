@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
 
 import { BUSINESS_INFO, SITE_URL } from "@/lib/config"
+import { getEventCards } from "@/lib/event-cards"
 import { OG_LOCALE, ROUTES, languageAlternates, type Locale } from "@/lib/i18n/config"
-import { getContent } from "@/lib/i18n/content"
 import { getDict } from "@/lib/i18n/dictionaries"
-import { FIXED_EVENTS, portfolioById, type EventCard } from "@/lib/portfolio-data"
-import { getPublishedEvents, toEventCard } from "@/lib/published-photos"
 import { breadcrumbSchema } from "@/lib/schema"
 import { Container, Section } from "@/components/ui/container"
 import { ContactSection } from "@/components/contact-section"
@@ -33,19 +31,10 @@ export function portfolioMetadata(lang: Locale): Metadata {
   }
 }
 
-function fixedEvents(lang: Locale): EventCard[] {
-  const texts = getContent(lang).portfolio
-  return FIXED_EVENTS.map(({ id, category, venue, area, photoIds }) => {
-    const photos = portfolioById(photoIds).map(({ id: photoId, image }) => ({ id: photoId, category, image, ...texts[photoId] }))
-    const place = typeof venue === "object" ? venue[lang] : venue
-    return { id, category, title: place ?? area, area: place ? area : "", count: photos.length, cover: photos[0], photos }
-  })
-}
-
-/** Portfolio completo: primero los eventos que publica Fran, después los fijos. */
+/** Portfolio completo: una tarjeta por evento. */
 export async function PortfolioPage({ lang }: { lang: Locale }) {
   const t = getDict(lang)
-  const events = [...(await getPublishedEvents()).map((event) => toEventCard(event, lang)), ...fixedEvents(lang)]
+  const events = await getEventCards(lang)
 
   return (
     <>

@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n/config"
 
 /**
- * Fotos fijas de la galería de la home y de las páginas de ubicación (que
- * eligen sus fotos por id). Las que Fran publica desde /admin están en
- * Supabase (lib/published-photos.ts), agrupadas por evento.
+ * Fotos de las páginas de ubicación, que las eligen por id. El portfolio y la
+ * galería de la home salen de Supabase (lib/published-photos.ts) y se
+ * gestionan desde /admin.
  *
  * ⚠️  URLs firmadas de Supabase (token en el bundle). Migrar a bucket
  * público y sustituir.
@@ -41,8 +41,11 @@ export interface EventCard {
   photos?: GalleryItem[]
 }
 
-/** Las fotos fijas, agrupadas por evento para /portfolio. La primera es la portada. */
-export const FIXED_EVENTS: { id: string; category: Category; venue?: string | Record<Locale, string>; area: string; photoIds: number[] }[] = [
+/**
+ * Copia de los eventos iniciales para cuando la base de datos no responde al
+ * compilar. Lo que se ve en la web se gestiona desde /admin.
+ */
+export const FALLBACK_EVENTS: { id: string; category: Category; venue?: string | Record<Locale, string>; area: string; photoIds: number[] }[] = [
   { id: "can-riera", category: "Boda", venue: "Can Riera de la Pineda", area: "Girona", photoIds: [1, 6] },
   { id: "el-rourell", category: "Boda", venue: "El Rourell", area: "Tarragona", photoIds: [4, 11] },
   { id: "marquesa", category: "Postboda", venue: { es: "Bosque de la Marquesa", ca: "Bosc de la Marquesa", en: "Bosque de la Marquesa" }, area: "Tarragona", photoIds: [2] },

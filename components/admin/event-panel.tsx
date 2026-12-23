@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
-import { Check, ChevronDown, EyeOff, MoreHorizontal, Star } from "lucide-react"
+import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Star } from "lucide-react"
 
 import { EventFields, EMPTY_EVENT } from "@/components/admin/event-fields"
 import { EventPicker } from "@/components/admin/event-picker"
+import { TranslationFields } from "@/components/admin/translation-fields"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,10 +24,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
 import { api, postJson, sendJson } from "@/lib/admin-api"
-import { MAX_VISIBLE, eventName, type AdminEvent, type AdminPhoto } from "@/lib/events"
+import { MAX_VISIBLE, eventName, type AdminEvent, type AdminPhoto, type Translations } from "@/lib/events"
 
 type Mode = "show" | "move" | "edit"
+
+const EMPTY: Translations = { ca: "", en: "" }
+const UNTRANSLATED =
+  "Guardado, pero el traductor automático no ha respondido. Escribe tú el catalán y el inglés, o vuelve a guardar más tarde."
+
+/** Al cambiar el castellano, las traducciones guardadas se vacían para que se hagan de nuevo; las escritas ahora se quedan. */
+const afterEdit = (current: Translations, saved: Translations): Translations => ({
+  ca: current.ca === saved.ca ? "" : current.ca,
+  en: current.en === saved.en ? "" : current.en,
+})
 
 const plural = (n: number) => (n === 1 ? "1 foto" : `${n} fotos`)
 
@@ -97,6 +109,8 @@ export function EventPanel({
   open,
   onOpen,
   onChanged,
+  warning,
+  onWarning,
 }: {
   event: AdminEvent
   events: AdminEvent[]
@@ -104,6 +118,8 @@ export function EventPanel({
   onOpen: (open: boolean) => void
   /** Vuelve a leer los eventos del servidor. */
   onChanged: () => Promise<void>
+  warning: string
+  onWarning: (text: string) => void
 }) {
   const saved = event.photos.filter((photo) => photo.visible).map((photo) => photo.id)
   const cover = event.photos.find((photo) => photo.id === event.cover_id && photo.visible) ?? event.photos.find((photo) => photo.visible)
@@ -112,9 +128,11 @@ export function EventPanel({
   const [shown, setShown] = useState(() => new Set(saved))
   const [picked, setPicked] = useState(() => new Set<string>())
   const [details, setDetails] = useState({ category: event.category, area: event.area, venue: event.venue ?? "" })
+  const [venueIn, setVenueIn] = useState(event.translations)
   const [targetId, setTargetId] = useState("")
   const [target, setTarget] = useState({ ...EMPTY_EVENT, category: event.category, area: event.area })
-  const [toDelete, setToDelete] = useState<string | null>(null)
+  const [toDelete, setToDelete] = useState<AdminPhoto | null>(null)
+  const [captioned, setCaptioned] = useState<{ photo: AdminPhoto; text: string; translations: Translations } | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
 
@@ -122,12 +140,14 @@ export function EventPanel({
   const moving = mode === "move"
   const others = events.filter(({ id }) => id !== event.id)
   const panelId = `evento-${event.id}`
+  const position = events.findIndex(({ id }) => id === event.id)
 
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (action: () => Promise<{ translated?: boolean }>) => {
     setBusy(true)
     setNotice("")
+    onWarning("")
     try {
-      await action()
+      if ((await action()).translated === false) onWarning(UNTRANSLATED)
       await onChanged()
       return true
     } catch (error) {
@@ -158,19 +178,34 @@ export function EventPanel({
     setNotice("")
   }
 
+  const reorder = (delta: number) => {
+    const ids = events.map(({ id }) => id)
+    ids.splice(position + delta, 0, ...ids.splice(position, 1))
+    return run(() => sendJson("PUT", "/api/admin/events", { ids }))
+  }
+
+  const saveCaption = async (submit: FormEvent) => {
+    submit.preventDefault()
+    if (!captioned) return
+    const { photo, text, translations } = captioned
+    const change = { id: photo.id, caption: text, ...(text.trim() ? translations : EMPTY) }
+    if (await run(() => sendJson("PATCH", "/api/admin/photos", change))) setCaptioned(null)
+  }
+
   const saveShown = () => run(() => sendJson("PUT", "/api/admin/events/visible", { id: event.id, photoIds: [...shown] }))
 
   const saveDetails = async (submit: FormEvent) => {
     submit.preventDefault()
-    if (await run(() => sendJson("PATCH", "/api/admin/events", { id: event.id, ...details }))) setMode("show")
+    if (await run(() => sendJson("PATCH", "/api/admin/events", { id: event.id, ...details, ...venueIn }))) setMode("show")
   }
 
   const move = (submit: FormEvent) => {
     submit.preventDefault()
     const photoIds = event.photos.filter(({ id }) => picked.has(id)).map(({ id }) => id)
     return run(async () => {
-      const to = targetId || (await postJson<{ id: string }>("/api/admin/events", target)).id
-      await postJson("/api/admin/photos/move", { from: event.id, to, photoIds })
+      const created = targetId ? null : await postJson<{ id: string; translated: boolean }>("/api/admin/events", target)
+      await postJson("/api/admin/photos/move", { from: event.id, to: created?.id ?? targetId, photoIds })
+      return { translated: created?.translated }
     })
   }
 
@@ -214,11 +249,28 @@ export function EventPanel({
             <Button type="button" variant={moving ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("move")}>
               Pasar fotos a otro evento
             </Button>
+            <span className="flex gap-2">
+              <Button type="button" variant="outline" className="h-11" disabled={busy || dirty || position === 0} onClick={() => void reorder(-1)}>
+                <ArrowUp aria-hidden="true" />
+                Subir
+              </Button>
+              <Button type="button" variant="outline" className="h-11" disabled={busy || dirty || position === events.length - 1} onClick={() => void reorder(1)}>
+                <ArrowDown aria-hidden="true" />
+                Bajar
+              </Button>
+            </span>
           </div>
 
           {mode === "edit" && (
             <form onSubmit={saveDetails} className="mt-4 space-y-5 rounded-xl bg-muted/50 p-4">
-              <EventFields value={details} onChange={setDetails} />
+              <EventFields
+                value={details}
+                onChange={(next) => {
+                  if (next.venue !== details.venue) setVenueIn(afterEdit(venueIn, event.translations))
+                  setDetails(next)
+                }}
+              />
+              <TranslationFields noun="Nombre" value={venueIn} onChange={setVenueIn} />
               <Button type="submit" className="h-11" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
             </form>
           )}
@@ -259,6 +311,13 @@ export function EventPanel({
                         <DropdownMenuItem className="min-h-11" asChild>
                           <a href={photo.url} target="_blank" rel="noopener noreferrer">Ver en grande</a>
                         </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="min-h-11"
+                          disabled={dirty}
+                          onSelect={() => setCaptioned({ photo, text: photo.caption ?? "", translations: photo.translations })}
+                        >
+                          {photo.caption ? "Cambiar texto" : "Poner texto"}
+                        </DropdownMenuItem>
                         {photo.visible && photo.id !== cover?.id && (
                           <DropdownMenuItem
                             className="min-h-11"
@@ -268,7 +327,7 @@ export function EventPanel({
                             Usar como portada
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem className="min-h-11 text-red-700" disabled={dirty} onSelect={() => setToDelete(photo.id)}>
+                        <DropdownMenuItem className="min-h-11 text-red-700" disabled={dirty} onSelect={() => setToDelete(photo)}>
                           Borrar foto
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -295,10 +354,10 @@ export function EventPanel({
             </form>
           )}
 
-          {(dirty || notice) && (
+          {(dirty || notice || warning) && (
             <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-3 shadow-lg">
               <p role="status" className="min-w-0 flex-1 basis-48 text-sm">
-                {notice || `${shown.size} de ${MAX_VISIBLE} elegidas. Sin guardar.`}
+                {notice || (dirty ? `${shown.size} de ${MAX_VISIBLE} elegidas. Sin guardar.` : warning)}
               </p>
               {dirty && (
                 <span className="flex gap-2">
@@ -315,17 +374,60 @@ export function EventPanel({
         </div>
       )}
 
+      <AlertDialog open={captioned !== null} onOpenChange={(isOpen) => !isOpen && setCaptioned(null)}>
+        <AlertDialogContent>
+          <form onSubmit={saveCaption} className="space-y-4">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Texto de la foto</AlertDialogTitle>
+              <AlertDialogDescription>Sale en la web y ayuda a Google a entender la foto. Escríbelo en castellano: el catalán y el inglés se traducen solos y puedes corregirlos.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <Input
+              aria-label="Texto de la foto"
+              lang="es"
+              className="h-11"
+              maxLength={140}
+              placeholder="Los novios bailando al atardecer"
+              value={captioned?.text ?? ""}
+              onChange={(change) =>
+                setCaptioned((current) =>
+                  current && {
+                    ...current,
+                    text: change.target.value,
+                    translations: afterEdit(current.translations, current.photo.translations),
+                  },
+                )
+              }
+            />
+            {captioned?.text.trim() && (
+              <TranslationFields
+                noun="Texto"
+                value={captioned.translations}
+                onChange={(translations) => setCaptioned((current) => current && { ...current, translations })}
+              />
+            )}
+            {notice && <p role="alert" className="text-sm text-red-700">{notice}</p>}
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button" className="h-11">Cancelar</AlertDialogCancel>
+              <Button type="submit" className="h-11" disabled={busy}>{busy ? "Guardando…" : "Guardar texto"}</Button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AlertDialog open={toDelete !== null} onOpenChange={(isOpen) => !isOpen && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>¿Borrar esta foto?</AlertDialogTitle>
             <AlertDialogDescription>
-              Se borra el archivo y no se puede recuperar. Si solo quieres que no salga en la web, ocúltala.
+              {toDelete?.shared
+                ? "Desaparece del portfolio y de este panel. Seguirá en las páginas de servicios o de zona que la usen."
+                : "Se borra el archivo y no se puede recuperar."}{" "}
+              Si solo quieres que no salga en el portfolio, ocúltala.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void run(() => api(`/api/admin/photos?id=${toDelete}`, { method: "DELETE" }))}>
+            <AlertDialogAction onClick={() => void run(() => api(`/api/admin/photos?id=${toDelete?.id}`, { method: "DELETE" }))}>
               Borrar foto
             </AlertDialogAction>
           </AlertDialogFooter>

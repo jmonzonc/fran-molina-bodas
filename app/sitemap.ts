@@ -9,19 +9,17 @@ import { LOCALES, languageAlternates, type RouteKey } from "@/lib/i18n/config"
  * actualizarla a mano al editar textos o fotos. Con la fecha del build
  * todas las URLs cambiaban en cada despliegue y Google deja de usar un
  * lastmod que no es fiable. La home avanza sola cuando Fran publica una
- * foto. priority y changefreq se omiten: los ignora.
+ * foto. priority y changefreq se omiten: los ignora. Las páginas legales
+ * llevan noindex y no se listan.
  */
 const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
-  home: "2026-11-30",
-  services: "2026-11-30",
-  tarragona: "2026-12-22",
-  barcelona: "2026-12-22",
-  girona: "2026-11-30",
-  videoTarragona: "2026-11-30",
+  home: "2026-12-23",
+  services: "2026-12-23",
+  tarragona: "2026-12-23",
+  barcelona: "2026-12-23",
+  girona: "2026-12-23",
+  videoTarragona: "2026-12-23",
 }
-
-const LEGAL_PAGES = ["privacidad", "cookies", "aviso-legal"]
-const LEGAL_UPDATE = "2026-11-30"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [latest] = await getPublishedPhotos()
@@ -31,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     home: latestPhoto > LAST_CONTENT_UPDATE.home ? latestPhoto : LAST_CONTENT_UPDATE.home,
   }
 
-  const pages = (Object.keys(LAST_CONTENT_UPDATE) as RouteKey[]).flatMap((key) => {
+  return (Object.keys(LAST_CONTENT_UPDATE) as RouteKey[]).flatMap((key) => {
     const languages = languageAlternates(key, SITE_URL)
     return LOCALES.map((lang) => ({
       url: languages[lang],
@@ -39,6 +37,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages },
     }))
   })
-
-  return [...pages, ...LEGAL_PAGES.map((path) => ({ url: `${SITE_URL}/${path}`, lastModified: LEGAL_UPDATE }))]
 }

@@ -6,7 +6,7 @@ import { Check, MapPin } from "lucide-react"
 
 import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
 import type { LocationData, LocationKey } from "@/lib/locations"
-import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-registry"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { OG_LOCALE, ROUTES, homeAnchor, type Locale } from "@/lib/i18n/config"
 import { getContent } from "@/lib/i18n/content"
 import { portfolioById } from "@/lib/portfolio-data"

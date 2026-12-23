@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Instagram, Mail, Phone, MapPin, Facebook, Youtube, type LucideIcon } from "lucide-react"
 import {
   PHONE_DISPLAY,
@@ -8,6 +9,8 @@ import {
   SOCIAL_LINKS,
   BUSINESS_INFO,
 } from "@/lib/config"
+import { ROUTES } from "@/lib/i18n/config"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { useI18n } from "@/components/i18n-provider"
 
 interface SocialLink {
@@ -43,6 +46,11 @@ export function Footer() {
     { href: SOCIAL_LINKS.facebook, label: t.facebook, icon: Facebook },
     { href: SOCIAL_LINKS.youtube, label: t.youtube, icon: Youtube },
   ]
+  // Enlaces en el HTML servido: el desplegable del menú solo existe al abrirlo.
+  const EXPLORE_LINKS = [
+    { href: ROUTES[lang].services, label: t.services },
+    ...LOCATION_KEYS.map((key) => ({ href: ROUTES[lang][key], label: LOCATION_LABELS[lang][key] })),
+  ]
   // Textos legales solo en castellano (vinculantes en esa versión).
   const LEGAL_LINKS = [
     { href: "/privacidad", label: t.privacy },
@@ -56,7 +64,7 @@ export function Footer() {
       role="contentinfo"
     >
       <div className="mx-auto max-w-[1376px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr] md:gap-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-14 xl:grid-cols-[1.15fr_1.1fr_1.2fr_0.9fr] xl:gap-10">
 
           <div>
             <h3 className="font-serif text-2xl text-white mb-4">
@@ -66,6 +74,19 @@ export function Footer() {
               {t.description}
             </p>
           </div>
+
+          <nav aria-label={t.explore}>
+            <h4 className="font-medium text-white mb-4">{t.explore}</h4>
+            <ul className="space-y-1">
+              {EXPLORE_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex min-h-11 items-center transition-colors duration-300 hover:text-accent md:min-h-9">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <nav aria-label={t.contactAria}>
             <h4 className="font-medium text-white mb-4">{t.contact}</h4>

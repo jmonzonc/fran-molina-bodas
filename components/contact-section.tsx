@@ -7,6 +7,7 @@ import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react"
 import { EMAIL, PHONE_DISPLAY, PHONE_LINK, getWhatsAppLink } from "@/lib/config"
 import { cta } from "@/lib/cta"
 import { reveal } from "@/lib/motion"
+import { trackLead } from "@/lib/track"
 import { useI18n } from "@/components/i18n-provider"
 
 interface ContactFormData {
@@ -23,12 +24,6 @@ const INITIAL_FORM_STATE: ContactFormData = {
   weddingDate: "",
   venue: "",
   message: "",
-}
-
-function trackEvent(name: string, params?: Record<string, string>) {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", name, params)
-  }
 }
 
 /**
@@ -129,10 +124,7 @@ export function ContactSection() {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    trackEvent("qualify_lead", {
-      method: "whatsapp_form",
-      wedding_date: formData.weddingDate,
-    })
+    trackLead("whatsapp_form", { wedding_date: formData.weddingDate })
 
     const message = [
       t.wa.hello(formData.name),
@@ -156,7 +148,7 @@ export function ContactSection() {
   }
 
   const handleDirectWhatsApp = () => {
-    trackEvent("qualify_lead", { method: "whatsapp_direct" })
+    trackLead("whatsapp_direct")
     setTimeout(() => window.open(getWhatsAppLink(c.whatsapp.general), "_blank"), 100)
   }
 
@@ -253,7 +245,7 @@ export function ContactSection() {
                 {t.fallback}{" "}
                 <a
                   href={emailHref}
-                  onClick={() => trackEvent("qualify_lead", { method: "email_fallback" })}
+                  data-lead="email_fallback"
                   className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
                 >
                   {t.fallbackLink}

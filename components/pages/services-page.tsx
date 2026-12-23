@@ -228,6 +228,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
 
           <header className="hero-v2-content absolute inset-0 flex items-end pb-14 sm:pb-20">
             <Container width="content" className="text-center">
+              <p className="hero-v2-fade mb-5 text-xs uppercase tracking-eyebrow text-[#d4a574]">{t.eyebrow}</p>
               <h1 className="hero-words mb-5 font-serif text-[clamp(2.4rem,1.5rem+3.6vw,4.75rem)] leading-[1.04] text-balance text-white">
                 {t.title.split(" ").map((word, i, all) => (
                   <Fragment key={i}>

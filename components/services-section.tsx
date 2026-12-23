@@ -5,12 +5,15 @@ import { Check } from "lucide-react"
 
 import { getWhatsAppLink } from "@/lib/config"
 import { cta } from "@/lib/cta"
+import { ROUTES } from "@/lib/i18n/config"
+import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { reveal } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Container, Section } from "@/components/ui/container"
 import { NoBreakRanges } from "@/components/no-break-ranges"
 import { OliveDivider, OliveIcon, RingsIcon, SeaIcon, WreathIcon } from "@/components/wedding-icons"
 import { Spotlight } from "@/components/spotlight"
+import { TextLink } from "@/components/text-link"
 
 const SERVICE_ICONS: Record<string, typeof RingsIcon> = {
   preboda: OliveIcon,
@@ -29,7 +32,7 @@ const SERVICE_ICONS: Record<string, typeof RingsIcon> = {
  *   bg-gradient-* falla en iOS Safari (fondo transparente → texto invisible).
  */
 export function ServicesSection() {
-  const { t: dict, c } = useI18n()
+  const { t: dict, c, lang } = useI18n()
   const t = dict.services
   const PACK_COMPLETO = c.pack
   const SERVICES = c.services
@@ -252,6 +255,13 @@ export function ServicesSection() {
             )
           })}
         </div>
+
+        <nav aria-label={t.detailAria} className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-1 text-sm sm:mt-12">
+          <TextLink href={ROUTES[lang].services}>{t.detail}</TextLink>
+          {LOCATION_KEYS.map((key) => (
+            <TextLink key={key} href={ROUTES[lang][key]}>{LOCATION_LABELS[lang][key]}</TextLink>
+          ))}
+        </nav>
       </Container>
     </Section>
   )

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Política de Cookies',
   description: `Política de cookies del sitio web de ${BUSINESS_INFO.name}, fotógrafo de bodas en Tarragona.`,
   alternates: { canonical: '/cookies' },
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: true },
 }
 
 function CookieTable({

@@ -229,6 +229,7 @@ const es = {
       preview: `Primeras fotos en ${D.previewHours} h`,
       gallery: `Galería en ${D.galleryWeeksMin}-${D.galleryWeeksMax} semanas`,
       recommended: "Recomendado",
+      album: "¿Queréis un álbum impreso? Lo añadimos como extra, con presupuesto aparte.",
       ask: "Consultar",
       options: [
         { name: "Solo fotografía", text: `${D.photosWedding}+ fotos editadas y cobertura del día completo (${D.coverageHours} h+).` },
@@ -497,6 +498,7 @@ const ca: Dict = {
       preview: `Primeres fotos en ${D.previewHours} h`,
       gallery: `Galeria en ${D.galleryWeeksMin}-${D.galleryWeeksMax} setmanes`,
       recommended: "Recomanat",
+      album: "Voleu un àlbum imprès? L'afegim com a extra, amb pressupost a part.",
       ask: "Consultar",
       options: [
         { name: "Només fotografia", text: `${D.photosWedding}+ fotos editades i cobertura de tot el dia (${D.coverageHours} h+).` },
@@ -761,6 +763,7 @@ const en: Dict = {
       preview: `First photos within ${D.previewHours} h`,
       gallery: `Gallery in ${D.galleryWeeksMin}-${D.galleryWeeksMax} weeks`,
       recommended: "Recommended",
+      album: "Would you like a printed album? We can add one as an extra, quoted separately.",
       ask: "Enquire",
       options: [
         { name: "Photography only", text: `${D.photosWedding}+ edited photos and full-day coverage (${D.coverageHours} h+).` },

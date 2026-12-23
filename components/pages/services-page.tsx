@@ -346,6 +346,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
                 )
               })}
             </div>
+            <p className="mt-6 text-center text-sm text-muted-foreground">{t.boda.album}</p>
 
             {/* Ceremonia editada */}
             <div className="mt-16 grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">

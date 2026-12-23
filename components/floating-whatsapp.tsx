@@ -19,7 +19,7 @@ export function FloatingWhatsApp() {
   const pathname = usePathname()
 
   useEffect(() => {
-    if (pathname === "/admin") {
+    if (pathname.startsWith("/admin")) {
       setVisible(false)
       return
     }

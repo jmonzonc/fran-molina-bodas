@@ -4,12 +4,12 @@ import { useState, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
 import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Star } from "lucide-react"
 
+import { ConfirmDelete } from "@/components/admin/confirm-delete"
 import { EventFields, EMPTY_EVENT } from "@/components/admin/event-fields"
 import { EventPicker } from "@/components/admin/event-picker"
 import { NO_TRANSLATIONS, TranslationFields, afterEdit } from "@/components/admin/translation-fields"
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -26,12 +26,20 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { api, postJson, sendJson } from "@/lib/admin-api"
-import { MAX_VISIBLE, eventName, type AdminEvent, type AdminPhoto, type Translations } from "@/lib/events"
+import { MAX_VISIBLE, eventName, spread, type AdminEvent, type AdminPhoto, type Translations } from "@/lib/events"
 
-type Mode = "show" | "move" | "edit"
+type Mode = "show" | "pick" | "edit"
 
 const UNTRANSLATED =
   "Guardado, pero el traductor automático no ha respondido. Escribe tú el catalán y el inglés, o vuelve a guardar más tarde."
+
+const SHARED = "Las que usan también las páginas de servicios o de zona seguirán en ellas. "
+
+/** Lo que admite la API en cada llamada. */
+const MAX_PER_CALL = 100
+
+const chunks = <T,>(items: T[]) =>
+  Array.from({ length: Math.ceil(items.length / MAX_PER_CALL) }, (_, i) => items.slice(i * MAX_PER_CALL, (i + 1) * MAX_PER_CALL))
 
 const plural = (n: number) => (n === 1 ? "1 foto" : `${n} fotos`)
 
@@ -123,13 +131,17 @@ export function EventPanel({
   const [details, setDetails] = useState({ category: event.category, area: event.area, venue: event.venue ?? "", description: event.description ?? "", ...event.translations })
   const [targetId, setTargetId] = useState("")
   const [target, setTarget] = useState({ ...EMPTY_EVENT, category: event.category, area: event.area })
-  const [toDelete, setToDelete] = useState<AdminPhoto | null>(null)
+  const [toDelete, setToDelete] = useState<AdminPhoto[] | null>(null)
+  const [deletingEvent, setDeletingEvent] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
   const [captioned, setCaptioned] = useState<{ photo: AdminPhoto; text: string; translations: Translations } | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
 
   const dirty = shown.size !== saved.length || saved.some((id) => !shown.has(id))
-  const moving = mode === "move"
+  const moving = mode === "pick"
+  const pickedPhotos = event.photos.filter(({ id }) => picked.has(id))
+  const hidden = event.photos.filter(({ id }) => !shown.has(id))
   const others = events.filter(({ id }) => id !== event.id)
   const panelId = `evento-${event.id}`
   const position = events.findIndex(({ id }) => id === event.id)
@@ -164,6 +176,19 @@ export function EventPanel({
     })
   }
 
+  const selectAll = () => {
+    setNotice("")
+    if (moving) return setPicked(new Set(event.photos.map(({ id }) => id)))
+    const chosen = spread(hidden.length, MAX_VISIBLE - shown.size)
+    setShown(new Set([...shown, ...hidden.filter((_, index) => chosen.has(index)).map(({ id }) => id)]))
+  }
+
+  const selectNone = () => {
+    setNotice("")
+    if (moving) setPicked(new Set())
+    else setShown(new Set())
+  }
+
   const changeMode = (next: Mode) => {
     setMode(mode === next ? "show" : next)
     setPicked(new Set())
@@ -193,12 +218,28 @@ export function EventPanel({
 
   const move = (submit: FormEvent) => {
     submit.preventDefault()
-    const photoIds = event.photos.filter(({ id }) => picked.has(id)).map(({ id }) => id)
     return run(async () => {
       const created = targetId ? null : await postJson<{ id: string; translated: boolean }>("/api/admin/events", target)
-      await postJson("/api/admin/photos/move", { from: event.id, to: created?.id ?? targetId, photoIds })
+      const to = created?.id ?? targetId
+      for (const photos of chunks(pickedPhotos)) {
+        await postJson("/api/admin/photos/move", { from: event.id, to, photoIds: photos.map(({ id }) => id) })
+      }
       return { translated: created?.translated }
     })
+  }
+
+  const deletePicked = async (photos: AdminPhoto[]) => {
+    const done = await run(async () => {
+      for (const batch of chunks(photos)) {
+        await sendJson("DELETE", "/api/admin/photos", { event_id: event.id, ids: batch.map(({ id }) => id) })
+      }
+      return {}
+    })
+    if (done) setToDelete(null)
+  }
+
+  const deleteEvent = async () => {
+    if (await run(() => api(`/api/admin/events?id=${event.id}`, { method: "DELETE" }))) setDeletingEvent(false)
   }
 
   return (
@@ -239,8 +280,8 @@ export function EventPanel({
             <Button type="button" variant={mode === "edit" ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("edit")}>
               Cambiar nombre y frase
             </Button>
-            <Button type="button" variant={moving ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("move")}>
-              Pasar fotos a otro evento
+            <Button type="button" variant={moving ? "default" : "outline"} className="h-11" disabled={busy || dirty} onClick={() => changeMode("pick")}>
+              Elegir varias fotos
             </Button>
             <span className="flex gap-2">
               <Button type="button" variant="outline" className="h-11" disabled={busy || dirty || position === 0} onClick={() => void reorder(-1)}>
@@ -252,6 +293,15 @@ export function EventPanel({
                 Bajar
               </Button>
             </span>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 text-red-700 hover:text-red-800"
+              disabled={busy || dirty}
+              onClick={() => { setNotice(""); setDeletingEvent(true) }}
+            >
+              Eliminar evento
+            </Button>
           </div>
 
           {mode === "edit" && (
@@ -263,9 +313,24 @@ export function EventPanel({
 
           <p className="mt-4 text-sm text-muted-foreground">
             {moving
-              ? "Toca las fotos que son de otro evento."
+              ? "Toca las fotos que quieras pasar a otro evento o borrar."
               : `Toca una foto para enseñarla u ocultarla. En la web caben ${MAX_VISIBLE}; las ocultas siguen guardadas aquí.`}
           </p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              disabled={busy || (moving ? picked.size === event.photos.length : hidden.length === 0 || shown.size >= MAX_VISIBLE)}
+              onClick={selectAll}
+            >
+              {moving ? "Seleccionar todas" : event.photos.length > MAX_VISIBLE ? `Completar hasta ${MAX_VISIBLE}` : "Mostrar todas"}
+            </Button>
+            <Button type="button" variant="outline" className="h-11" disabled={busy || (moving ? picked : shown).size === 0} onClick={selectNone}>
+              {moving ? "Quitar selección" : "Ocultar todas"}
+            </Button>
+          </div>
 
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-5">
             {event.photos.map((photo, index) => (
@@ -313,7 +378,7 @@ export function EventPanel({
                             Usar como portada
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem className="min-h-11 text-red-700" disabled={dirty} onSelect={() => setToDelete(photo)}>
+                        <DropdownMenuItem className="min-h-11 text-red-700" disabled={dirty} onSelect={() => setToDelete([photo])}>
                           Borrar foto
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -325,22 +390,28 @@ export function EventPanel({
           </ul>
 
           {moving && (
-            <form onSubmit={move} className="mt-4 space-y-5 rounded-xl bg-muted/50 p-4">
-              <EventPicker
-                id={`${panelId}-destino`}
-                events={others}
-                eventId={targetId}
-                onEventId={setTargetId}
-                draft={target}
-                onDraft={setTarget}
-              />
-              <Button type="submit" className="h-11" disabled={busy || picked.size === 0}>
-                {busy ? "Pasando…" : picked.size === 0 ? "Elige las fotos" : `Pasar ${plural(picked.size)}`}
-              </Button>
-            </form>
+            <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-3 shadow-lg">
+              <p role="status" className="min-w-0 flex-1 basis-32 text-sm">
+                {picked.size === 0 ? "Ninguna elegida" : picked.size === 1 ? "1 foto elegida" : `${picked.size} fotos elegidas`}
+              </p>
+              <span className="flex flex-wrap gap-2">
+                <Button type="button" className="h-11" disabled={busy || picked.size === 0} onClick={() => { setNotice(""); setMoveOpen(true) }}>
+                  Pasar a otro evento
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 text-red-700 hover:text-red-800"
+                  disabled={busy || picked.size === 0}
+                  onClick={() => { setNotice(""); setToDelete(pickedPhotos) }}
+                >
+                  Borrar
+                </Button>
+              </span>
+            </div>
           )}
 
-          {(dirty || notice || warning) && (
+          {!moving && (dirty || notice || warning) && (
             <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border bg-card p-3 shadow-lg">
               <p role="status" className="min-w-0 flex-1 basis-48 text-sm">
                 {notice || (dirty ? `${shown.size} de ${MAX_VISIBLE} elegidas. Sin guardar.` : warning)}
@@ -400,25 +471,63 @@ export function EventPanel({
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={toDelete !== null} onOpenChange={(isOpen) => !isOpen && setToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Borrar esta foto?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {toDelete?.shared
-                ? "Desaparece del portfolio y de este panel. Seguirá en las páginas de servicios o de zona que la usen."
-                : "Se borra el archivo y no se puede recuperar."}{" "}
-              Si solo quieres que no salga en el portfolio, ocúltala.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void run(() => api(`/api/admin/photos?id=${toDelete?.id}`, { method: "DELETE" }))}>
-              Borrar foto
-            </AlertDialogAction>
-          </AlertDialogFooter>
+      <AlertDialog open={moveOpen} onOpenChange={(isOpen) => !busy && setMoveOpen(isOpen)}>
+        <AlertDialogContent className="max-h-[90svh] overflow-y-auto">
+          <form onSubmit={move} className="space-y-5">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Pasar {plural(picked.size)} a otro evento</AlertDialogTitle>
+              <AlertDialogDescription>Elige uno que ya tengas o crea uno nuevo.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <EventPicker
+              id={`${panelId}-destino`}
+              events={others}
+              eventId={targetId}
+              onEventId={setTargetId}
+              draft={target}
+              onDraft={setTarget}
+            />
+            {notice && <p role="alert" className="text-sm text-red-700">{notice}</p>}
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button" className="h-11" disabled={busy}>Cancelar</AlertDialogCancel>
+              <Button type="submit" className="h-11" disabled={busy}>{busy ? "Pasando…" : `Pasar ${plural(picked.size)}`}</Button>
+            </AlertDialogFooter>
+          </form>
         </AlertDialogContent>
       </AlertDialog>
+
+      {toDelete && (
+        <ConfirmDelete
+          title={toDelete.length === 1 ? "¿Borrar esta foto?" : `¿Borrar ${plural(toDelete.length)}?`}
+          action={toDelete.length === 1 ? "Borrar foto" : `Borrar ${plural(toDelete.length)}`}
+          typed={toDelete.length > 1}
+          busy={busy}
+          error={notice}
+          onConfirm={() => void deletePicked(toDelete)}
+          onClose={() => { setToDelete(null); setNotice("") }}
+        >
+          {toDelete.length === event.photos.length
+            ? "Son todas las fotos del evento, así que el evento también desaparecerá. No se puede deshacer. "
+            : "No se puede deshacer. "}
+          {toDelete.some(({ shared }) => shared) && SHARED}
+          Si solo quieres que no salgan en el portfolio, ocúltalas.
+        </ConfirmDelete>
+      )}
+
+      {deletingEvent && (
+        <ConfirmDelete
+          title={`¿Eliminar «${eventName(event)}»?`}
+          action="Eliminar evento"
+          typed
+          busy={busy}
+          error={notice}
+          onConfirm={() => void deleteEvent()}
+          onClose={() => { setDeletingEvent(false); setNotice("") }}
+        >
+          Se borran el evento y sus {event.photos.length === 1 ? "única foto" : plural(event.photos.length)}, también las ocultas, y su página deja de
+          existir. No se puede deshacer. {event.photos.some(({ shared }) => shared) && SHARED}
+          Si solo quieres quitarlo de la web, oculta todas sus fotos.
+        </ConfirmDelete>
+      )}
     </li>
   )
 }

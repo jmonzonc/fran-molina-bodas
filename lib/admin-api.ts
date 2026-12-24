@@ -11,7 +11,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
-export const sendJson = <T>(method: "POST" | "PUT" | "PATCH", url: string, body: unknown) =>
+export const sendJson = <T>(method: "POST" | "PUT" | "PATCH" | "DELETE", url: string, body: unknown) =>
   api<T>(url, {
     method,
     headers: { "Content-Type": "application/json" },

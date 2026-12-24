@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
+import { STORED_PHOTO, deletePhotos, type StoredPhoto } from "@/lib/delete-photos"
 import { MAX_VISIBLE } from "@/lib/events"
 import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
@@ -80,39 +81,32 @@ export async function PATCH(request: Request) {
   return published({ translated })
 }
 
+const deleteSchema = z.object({ event_id: z.string().uuid(), ids: z.array(z.string().uuid()).min(1).max(100) })
+
+/** Borra fotos de un evento. Si se queda sin ninguna, el evento también desaparece. */
 export async function DELETE(request: Request) {
   const denied = await guard()
   if (denied) return denied
 
-  const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("id"))
-  if (!id.success) return fail("Foto no válida", 400)
+  const parsed = deleteSchema.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return fail("Elige entre 1 y 100 fotos", 400)
 
+  const { event_id, ids } = parsed.data
   const supabase = supabaseAdmin()
-  const { data, error } = await supabase
-    .from(PHOTOS_TABLE)
-    .select("path, source_url, event_id")
-    .eq("id", id.data)
-    .maybeSingle<{ path: string; source_url: string | null; event_id: string | null }>()
-  if (error) return unexpected("photos DELETE", error, "No se ha podido borrar la foto")
-
-  if (data) {
-    // Primero el archivo: si algo falla a medias, la fila sigue ahí y se puede reintentar.
-    // Las fotos iniciales las usan otras páginas: su archivo no se toca.
-    const { error: fileError } = data.source_url
-      ? { error: null }
-      : await supabase.storage.from(PHOTOS_BUCKET).remove([data.path])
-    const { error: rowError } = fileError
-      ? { error: fileError }
-      : await supabase.from(PHOTOS_TABLE).delete().eq("id", id.data)
-    if (rowError) return unexpected("photos DELETE", rowError, "No se ha podido borrar la foto")
-
-    if (data.event_id) {
-      const { count } = await supabase
-        .from(PHOTOS_TABLE)
-        .select("id", { count: "exact", head: true })
-        .eq("event_id", data.event_id)
-      if (count === 0) await supabase.from(EVENTS_TABLE).delete().eq("id", data.event_id)
-    }
+  try {
+    const { data, error } = await supabase
+      .from(PHOTOS_TABLE)
+      .select(STORED_PHOTO)
+      .eq("event_id", event_id)
+      .in("id", ids)
+      .overrideTypes<StoredPhoto[], { merge: false }>()
+    if (error) throw error
+    await deletePhotos(data)
+  } catch (error) {
+    return unexpected("photos DELETE", error, "No se han podido borrar las fotos")
   }
+
+  const { count } = await supabase.from(PHOTOS_TABLE).select("id", { count: "exact", head: true }).eq("event_id", event_id)
+  if (count === 0) await supabase.from(EVENTS_TABLE).delete().eq("id", event_id)
   return published({ ok: true })
 }

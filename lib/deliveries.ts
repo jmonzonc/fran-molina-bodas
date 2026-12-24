@@ -10,6 +10,8 @@ export const GB = 1024 ** 3
 export const MAX_TOTAL_BYTES = 9 * GB
 /** Todas las partes miden lo mismo menos la última, como exige R2. */
 export const PART_BYTES = 32 * MB
+/** Fotos que se registran o se cierran en una sola llamada al servidor. */
+export const MAX_BATCH = 40
 /** Un ZIP mayor da problemas en móviles y obliga a empezar de cero si se corta. */
 export const MAX_ZIP_BYTES = 2 * GB
 
@@ -63,6 +65,12 @@ export interface UploadTicket {
   ready: boolean
   parts: { number: number; url: string }[]
   previews: { web: string; thumb: string } | null
+}
+
+/** Una foto que cabe en una sola petición a R2. Sin `urls`, ya estaba subida. */
+export interface PhotoTicket {
+  id: string
+  urls: { original: string; web: string; thumb: string } | null
 }
 
 export interface GalleryPhoto {

@@ -93,12 +93,15 @@ const asciiName = (name: string) =>
 const encodeName = (name: string) =>
   encodeURIComponent(name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 
+export const attachment = (fileName: string) =>
+  `attachment; filename="${asciiName(fileName)}"; filename*=UTF-8''${encodeName(fileName)}`
+
 export async function createUpload(key: string, fileName: string, contentType: string): Promise<string> {
   const xml = await call(`/${key}?uploads=`, {
     method: "POST",
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `attachment; filename="${asciiName(fileName)}"; filename*=UTF-8''${encodeName(fileName)}`,
+      "Content-Disposition": attachment(fileName),
     },
   })
   const uploadId = tag(xml, "UploadId")
@@ -150,6 +153,15 @@ export async function objectExists(key: string): Promise<boolean> {
   if (response.ok) return true
   if (response.status === 404) return false
   throw new Error(`R2 HEAD ${response.status}`)
+}
+
+/** Peso de cada objeto de un archivo ("<entrega>/<archivo>/"), en una sola llamada. */
+export async function objectSizes(deliveryId: string, fileId: string): Promise<Partial<Record<ObjectName, number>>> {
+  const prefix = `${deliveryId}/${fileId}/`
+  const listing = await call(`?${new URLSearchParams({ "list-type": "2", prefix })}`)
+  return Object.fromEntries(
+    blocks(listing, "Contents").map((item) => [tag(item, "Key").slice(prefix.length), Number(tag(item, "Size"))]),
+  )
 }
 
 /** Borra todo lo que cuelga de un prefijo ("<entrega>/" o "<entrega>/<archivo>/"). */

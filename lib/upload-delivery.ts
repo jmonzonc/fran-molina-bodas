@@ -1,18 +1,25 @@
 import { downloadZip, predictLength } from "client-zip"
 
-import { api, postJson } from "@/lib/admin-api"
-import { MAX_ZIP_BYTES, PART_BYTES, type AdminFile, type UploadTicket } from "@/lib/deliveries"
+import { postJson, sendJson } from "@/lib/admin-api"
+import { MAX_BATCH, MAX_ZIP_BYTES, PART_BYTES, type AdminFile, type PhotoTicket, type UploadTicket } from "@/lib/deliveries"
+import { makePreviews, type Previews } from "@/lib/photo-previews"
+import { ATTEMPTS, batcher, limiter, pool, retry, wait } from "@/lib/upload-queue"
 
 /** Subida desde el navegador de Fran directamente a R2. Solo cliente. */
 
-const WEB = { side: 2048, quality: 0.86 }
-const THUMB = { side: 640, quality: 0.78 }
-const ATTEMPTS = 6
-const PARALLEL_PARTS = 4
+const PARALLEL_PARTS = 6
+/** Fotos en marcha entre preparar, registrar, subir y cerrar. */
+const PHOTOS_IN_FLIGHT = 48
+/** Fotos cuyos bytes viajan a la vez. */
+const PHOTOS_ON_WIRE = 8
+const ZIP_READS_AHEAD = 12
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+interface Options {
+  signal: AbortSignal
+  onBytes: (bytes: number) => void
+}
 
-/** Un corte de conexión no tira horas de subida: cada parte se reintenta durante un minuto. */
+/** Un corte de conexión no tira horas de subida: cada petición se reintenta durante un minuto. */
 async function put(url: string, body: Blob, signal: AbortSignal): Promise<void> {
   for (let attempt = 1; ; attempt++) {
     signal.throwIfAborted()
@@ -26,80 +33,134 @@ async function put(url: string, body: Blob, signal: AbortSignal): Promise<void> 
   }
 }
 
-/** Ejecuta `work` sobre todos los elementos, con un máximo a la vez. */
-export async function pool<T>(items: Iterable<T> | AsyncIterable<T>, size: number, work: (item: T) => Promise<void>) {
-  const running = new Set<Promise<void>>()
-  let failure: { error: unknown } | undefined
-  for await (const item of items) {
-    if (failure) break
-    const task: Promise<void> = work(item)
-      .catch((error: unknown) => {
-        failure ??= { error }
-      })
-      .finally(() => running.delete(task))
-    running.add(task)
-    if (running.size >= size) await Promise.race(running)
-  }
-  await Promise.all(running)
-  if (failure) throw failure.error
-}
+// ─── Copias ligeras ───────────────────────────────────────────────────────────
 
-function draw(source: ImageBitmap | HTMLCanvasElement, { side, quality }: typeof WEB) {
-  const scale = Math.min(1, side / Math.max(source.width, source.height))
-  const canvas = document.createElement("canvas")
-  canvas.width = Math.max(1, Math.round(source.width * scale))
-  canvas.height = Math.max(1, Math.round(source.height * scale))
-  const context = canvas.getContext("2d")
-  if (!context) throw new Error("El navegador no ha podido procesar la foto.")
-  context.fillStyle = "#ffffff"
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.imageSmoothingQuality = "high"
-  context.drawImage(source, 0, 0, canvas.width, canvas.height)
-  const blob = new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (result) => (result ? resolve(result) : reject(new Error("El navegador no ha podido procesar la foto."))),
-      "image/jpeg",
-      quality,
-    ),
-  )
-  return { canvas, blob }
-}
+const UNREADABLE = "El navegador no puede leer esta foto. Expórtala como JPG."
 
-async function makePreviews(file: File) {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => {
-    throw new Error("El navegador no puede leer esta foto. Expórtala como JPG.")
-  })
-  try {
-    const { width, height } = bitmap
-    const web = draw(bitmap, WEB)
-    const thumb = draw(web.canvas, THUMB)
-    return { width, height, web: await web.blob, thumb: await thumb.blob }
-  } finally {
-    bitmap.close()
+/** Prepara las copias en varios hilos: decodificar y comprimir es lo que más tarda de cada foto. */
+function previewMaker() {
+  const { hardwareConcurrency: cores = 4, deviceMemory: memory = 8 } = navigator as Navigator & { deviceMemory?: number }
+  const threads = Math.min(8, Math.max(2, cores - 2), memory < 8 ? 2 : 8)
+  const turn = limiter(threads)
+  const idle: Worker[] = []
+  const all: Worker[] = []
+  let usable = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined"
+
+  const inWorker = (file: File) =>
+    new Promise<Previews | null>((resolve, reject) => {
+      let worker = idle.pop()
+      if (!worker) {
+        worker = new Worker(new URL("./photo-previews.worker.ts", import.meta.url), { type: "module" })
+        all.push(worker)
+      }
+      const current = worker
+      current.onmessage = ({ data }: MessageEvent<Previews | null>) => {
+        idle.push(current)
+        resolve(data)
+      }
+      current.onerror = () => reject(new Error("worker"))
+      current.postMessage(file)
+    })
+
+  return {
+    make: (file: File): Promise<Previews> =>
+      turn(async () => {
+        if (usable) {
+          const previews = await inWorker(file).catch(() => {
+            usable = false
+            return null
+          })
+          if (previews) return previews
+        }
+        return makePreviews(file).catch(() => {
+          throw new Error(UNREADABLE)
+        })
+      }),
+    close: () => all.forEach((worker) => worker.terminate()),
   }
 }
+
+/** Copias ligeras recién subidas, para meterlas en el ZIP sin volver a descargarlas. */
+const recent = new Map<string, Blob>()
 
 export const isPhoto = (file: File) => ["image/jpeg", "image/png", "image/webp"].includes(file.type)
 export const isVideo = (file: File) => file.type.startsWith("video/")
 
-export async function uploadFile(
+/** Foto que cabe en una sola petición: va por la vía rápida, en lotes. */
+export const isQuickPhoto = (file: File) => isPhoto(file) && file.size <= PART_BYTES
+
+/**
+ * Sube muchas fotos a la vez. Cada una avanza por su cuenta: copias ligeras en
+ * otro hilo, registro en lote, bytes a R2 y cierre en lote.
+ */
+export async function uploadPhotos(
   deliveryId: string,
-  file: File,
-  { signal, onBytes }: { signal: AbortSignal; onBytes: (bytes: number) => void },
-): Promise<string> {
-  const previews = isPhoto(file) ? await makePreviews(file) : null
-  const ticket = await postJson<UploadTicket>("/api/admin/deliveries/files", {
-    delivery_id: deliveryId,
-    kind: previews ? "photo" : "video",
-    type: file.type,
-    name: file.name,
-    size: file.size,
-    ...(previews && { width: previews.width, height: previews.height, web_size: previews.web.size }),
-  })
-  if (ticket.ready) {
+  files: File[],
+  { signal, onBytes, onDone, onError }: Options & { onDone: () => void; onError: (file: File, error: Error) => void },
+): Promise<void> {
+  const previews = previewMaker()
+  const wire = limiter(PHOTOS_ON_WIRE)
+  const register = batcher(MAX_BATCH, (photos: { name: string; size: number; width: number; height: number; web_size: number }[]) =>
+    retry(() => postJson<{ tickets: PhotoTicket[] }>("/api/admin/deliveries/files/batch", { delivery_id: deliveryId, files: photos }), signal).then(
+      ({ tickets }) => tickets,
+    ),
+  )
+  const complete = batcher(
+    MAX_BATCH,
+    (ids: string[]) =>
+      retry(() => sendJson<{ done: string[] }>("PUT", "/api/admin/deliveries/files/batch", { ids }), signal).then(({ done }) =>
+        ids.map((id) => done.includes(id)),
+      ),
+    // Cerrar no frena a nadie: se espera un poco más para juntar más fotos por llamada.
+    800,
+  )
+
+  const upload = async (file: File) => {
+    const { width, height, web, thumb } = await previews.make(file)
+    signal.throwIfAborted()
+    const { id, urls } = await register({ name: file.name, size: file.size, width, height, web_size: web.size })
+    if (urls) {
+      await wire(() => Promise.all([put(urls.original, file, signal), put(urls.web, web, signal), put(urls.thumb, thumb, signal)]))
+      recent.set(id, web)
+    }
     onBytes(file.size)
-    return ticket.id
+    if (urls && !(await complete(id))) throw new Error("La foto no ha llegado completa. Vuelve a elegirla.")
+    onDone()
   }
+
+  try {
+    await pool(files, PHOTOS_IN_FLIGHT, async (file) => {
+      signal.throwIfAborted()
+      await upload(file).catch((error: Error) => {
+        signal.throwIfAborted()
+        onError(file, error)
+      })
+    })
+  } finally {
+    previews.close()
+  }
+}
+
+/** Vídeos y fotos muy grandes: por partes, que se reanudan. */
+export async function uploadFile(deliveryId: string, file: File, { signal, onBytes }: Options): Promise<void> {
+  const previews = isPhoto(file)
+    ? await makePreviews(file).catch(() => {
+        throw new Error(UNREADABLE)
+      })
+    : null
+  const ticket = await retry(
+    () =>
+      postJson<UploadTicket>("/api/admin/deliveries/files", {
+        delivery_id: deliveryId,
+        kind: previews ? "photo" : "video",
+        type: file.type,
+        name: file.name,
+        size: file.size,
+        ...(previews && { width: previews.width, height: previews.height, web_size: previews.web.size }),
+      }),
+    signal,
+  )
+  if (ticket.ready) return onBytes(file.size)
 
   const partOf = (number: number) => file.slice((number - 1) * PART_BYTES, number * PART_BYTES)
   const pending = ticket.parts.reduce((sum, { number }) => sum + partOf(number).size, 0)
@@ -113,8 +174,7 @@ export async function uploadFile(
     await put(url, part, signal)
     onBytes(part.size)
   })
-  await postJson("/api/admin/deliveries/files/complete", { id: ticket.id })
-  return ticket.id
+  await retry(() => postJson("/api/admin/deliveries/files/complete", { id: ticket.id }), signal)
 }
 
 // ─── ZIP ──────────────────────────────────────────────────────────────────────
@@ -179,16 +239,39 @@ async function* slices(stream: ReadableStream<Uint8Array<ArrayBuffer>>) {
   }
 }
 
-async function readSource(file: AdminFile, signal: AbortSignal): Promise<Blob> {
-  for (let attempt = 1; ; attempt++) {
-    const blob = await api<{ url: string }>(`/api/admin/deliveries/files/source?id=${file.id}`, { signal })
-      .then(({ url }) => fetch(url, { signal, cache: "no-store" }))
-      .then((response) => (response.ok ? response.blob() : null))
-      .catch(() => null)
-    signal.throwIfAborted()
-    if (blob && blob.size === bytesOf(file)) return blob
-    if (attempt === ATTEMPTS) throw new Error(`No se ha podido leer ${file.name} para meterla en el ZIP.`)
-    await wait(2 ** attempt * 1000)
+/** Lee las copias ligeras en orden, varias por delante: de memoria si se acaban de subir, si no de R2. */
+async function* readSources(files: AdminFile[], signal: AbortSignal) {
+  const sign = batcher(MAX_BATCH, (ids: string[]) =>
+    retry(() => postJson<{ urls: Record<string, string> }>("/api/admin/deliveries/files/source", { ids }), signal).then(({ urls }) =>
+      ids.map((id): string | undefined => urls[id]),
+    ),
+  )
+  const read = async (file: AdminFile): Promise<Blob> => {
+    const kept = recent.get(file.id)
+    if (kept?.size === bytesOf(file)) return kept
+    for (let attempt = 1; ; attempt++) {
+      const url = await sign(file.id)
+      const blob = url
+        ? await fetch(url, { signal, cache: "no-store" })
+            .then((response) => (response.ok ? response.blob() : null))
+            .catch(() => null)
+        : null
+      signal.throwIfAborted()
+      if (blob?.size === bytesOf(file)) return blob
+      if (attempt === ATTEMPTS) throw new Error(`No se ha podido leer ${file.name} para meterla en el ZIP.`)
+      await wait(2 ** attempt * 1000)
+    }
+  }
+
+  const ahead: Promise<Blob>[] = []
+  for (let next = 0; next < files.length || ahead.length; ) {
+    while (next < files.length && ahead.length < ZIP_READS_AHEAD) {
+      const reading = read(files[next++])
+      // El fallo se ve al llegar su turno; mientras, que no salte como error sin atender.
+      reading.catch(() => undefined)
+      ahead.push(reading)
+    }
+    yield await (ahead.shift() as Promise<Blob>)
   }
 }
 
@@ -196,7 +279,7 @@ export async function uploadZip(
   deliveryId: string,
   name: string,
   photos: AdminFile[],
-  { signal, onBytes }: { signal: AbortSignal; onBytes: (bytes: number) => void },
+  { signal, onBytes }: Options,
 ): Promise<void> {
   const names = entryNames(photos)
   const size = Number(predictLength(photos.map((photo, i) => ({ name: names[i], size: bytesOf(photo) }))))
@@ -210,9 +293,9 @@ export async function uploadZip(
   const urls = new Map(ticket.parts.map(({ number, url }) => [number, url]))
 
   async function* entries() {
-    for (const [i, photo] of photos.entries()) {
-      const input = await readSource(photo, signal)
-      yield { name: names[i], input, size: input.size, lastModified: Date.now() }
+    let i = 0
+    for await (const input of readSources(photos, signal)) {
+      yield { name: names[i++], input, size: input.size, lastModified: Date.now() }
     }
   }
 
@@ -224,5 +307,6 @@ export async function uploadZip(
     await put(url, part.body, signal)
     onBytes(part.body.size)
   })
-  await postJson("/api/admin/deliveries/files/complete", { id: ticket.id, members: photos.map(({ id }) => id) })
+  await retry(() => postJson("/api/admin/deliveries/files/complete", { id: ticket.id, members: photos.map(({ id }) => id) }), signal)
+  for (const { id } of photos) recent.delete(id)
 }

@@ -13,11 +13,10 @@ import {
   type AdminFile,
   type DeliverySummary,
 } from "@/lib/deliveries"
-import { isPhoto, isVideo, planZips, pool, uploadFile, uploadZip } from "@/lib/upload-delivery"
+import { isPhoto, isQuickPhoto, isVideo, planZips, uploadFile, uploadPhotos, uploadZip } from "@/lib/upload-delivery"
 
-const PARALLEL_FILES = 3
 /** Lo que añade cada foto además del original: copia ligera, y otra vez dentro del ZIP. */
-const EXTRA_PER_PHOTO = 1.5 * 1024 ** 2
+const EXTRA_PER_PHOTO = 0.8 * 1024 ** 2
 
 interface Job {
   phase: "Subiendo" | "Preparando el ZIP"
@@ -28,7 +27,7 @@ interface Job {
 
 function remaining({ done, total, startedAt }: Job): string {
   const elapsed = Date.now() - startedAt
-  if (elapsed < 15_000 || done === 0) return ""
+  if (elapsed < 8_000 || done === 0) return ""
   const minutes = Math.ceil((elapsed / done) * (total - done) / 60_000)
   return minutes > 90 ? `, quedan unas ${Math.round(minutes / 60)} h` : `, quedan unos ${minutes} min`
 }
@@ -119,16 +118,21 @@ export function DeliveryUploader({
           `No cabe: hacen falta unos ${formatBytes(needed)} y quedan ${formatBytes(Math.max(free, 0))}. Exporta el vídeo o las fotos con menos peso, o borra una entrega anterior.`,
         )
       }
-      await pool(files, PARALLEL_FILES, async (file) => {
+      const options = { signal: abort.signal, onBytes: advance }
+      const onError = (file: File, error: Error) => {
+        problems.push(`${file.name}: ${error.message}`)
+        setErrors([...problems])
+      }
+      await uploadPhotos(delivery.id, files.filter(isQuickPhoto), { ...options, onDone: () => void uploaded++, onError })
+      for (const file of files.filter((file) => !isQuickPhoto(file))) {
         try {
-          await uploadFile(delivery.id, file, { signal: abort.signal, onBytes: advance })
+          await uploadFile(delivery.id, file, options)
           uploaded++
         } catch (error) {
           abort.signal.throwIfAborted()
-          problems.push(`${file.name}: ${(error as Error).message}`)
-          setErrors([...problems])
+          onError(file, error as Error)
         }
-      })
+      }
       await buildZips(abort.signal)
       if (uploaded) setNotice(`${plural(uploaded, "archivo subido", "archivos subidos")}.`)
       else if (!files.length && !chosen.length) setNotice("ZIP preparado.")

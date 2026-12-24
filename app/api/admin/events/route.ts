@@ -2,8 +2,9 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
+import { STORED_PHOTO, deletePhotos, type StoredPhoto } from "@/lib/delete-photos"
 import { fetchAdminEvents } from "@/lib/published-photos"
-import { EVENTS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
+import { EVENTS_TABLE, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
 
 const translation = z.string().trim().max(MAX_TRANSLATION)
@@ -88,5 +89,40 @@ export async function PUT(request: Request) {
   )
   const failed = results.find(({ error }) => error)
   if (failed) return unexpected("events PUT", failed.error, "No se ha podido guardar el orden")
+  return published({ ok: true })
+}
+
+const BATCH = 100
+
+/** Elimina el evento con todas sus fotos. Si falla a medias, se puede repetir para terminar. */
+export async function DELETE(request: Request) {
+  const denied = await guard()
+  if (denied) return denied
+
+  const id = z.string().uuid().safeParse(new URL(request.url).searchParams.get("id"))
+  if (!id.success) return fail("Evento no válido", 400)
+
+  const supabase = supabaseAdmin()
+  let deleted = 0
+  try {
+    for (;;) {
+      const { data, error } = await supabase
+        .from(PHOTOS_TABLE)
+        .select(STORED_PHOTO)
+        .eq("event_id", id.data)
+        .limit(BATCH)
+        .overrideTypes<StoredPhoto[], { merge: false }>()
+      if (error) throw error
+      if (!data.length) break
+      await deletePhotos(data)
+      deleted += data.length
+    }
+    const { error } = await supabase.from(EVENTS_TABLE).delete().eq("id", id.data)
+    if (error) throw error
+  } catch (error) {
+    if (!deleted) return unexpected("events DELETE", error, "No se ha podido eliminar el evento")
+    console.error("events DELETE", error)
+    return published({ error: "Se han borrado parte de las fotos. Vuelve a eliminar el evento para terminar." }, 502)
+  }
   return published({ ok: true })
 }

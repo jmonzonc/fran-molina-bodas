@@ -3,6 +3,7 @@ import { z } from "zod"
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { STORED_PHOTO, deletePhotos, type StoredPhoto } from "@/lib/delete-photos"
 import { MAX_VISIBLE } from "@/lib/events"
+import { framingSchema } from "@/lib/framing-schema"
 import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
 
@@ -14,6 +15,7 @@ const photoSchema = z.object({
   caption,
   visible: z.boolean(),
   consent: z.literal(true),
+  framing: framingSchema.nullable(),
 })
 
 export async function POST(request: Request) {

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { postJson } from "@/lib/admin-api"
 import { MAX_VISIBLE, spread, type AdminEvent } from "@/lib/events"
+import { findFraming } from "@/lib/find-framing"
 import { preparePhoto } from "@/lib/prepare-photo"
 
 /** Por debajo, la foto ampliada a pantalla completa se ve borrosa. */
@@ -23,7 +24,7 @@ interface Draft {
   error?: string
 }
 
-async function uploadPhoto(file: File): Promise<string> {
+async function uploadPhoto(file: File) {
   const photo = await preparePhoto(file)
   const { path, signedUrl } = await postJson<{ path: string; signedUrl: string }>("/api/admin/photos/upload-url", {})
   const body = new FormData()
@@ -31,7 +32,9 @@ async function uploadPhoto(file: File): Promise<string> {
   body.append("", photo)
   const response = await fetch(signedUrl, { method: "PUT", headers: { "x-upsert": "false" }, body }).catch(() => null)
   if (!response?.ok) throw new Error("La foto no se ha podido subir. Inténtalo de nuevo.")
-  return path
+  // Si falla, el panel lo vuelve a intentar al abrirse.
+  const framing = await findFraming(photo).catch(() => null)
+  return { path, framing }
 }
 
 export function PhotoUploader({
@@ -101,7 +104,7 @@ export function PhotoUploader({
       setProgress({ done: index, total: queue.length })
       update(draft.key, { error: undefined })
       try {
-        const path = await uploadPhoto(draft.file)
+        const { path, framing } = await uploadPhoto(draft.file)
         // El evento se crea con la primera foto ya subida: así no quedan eventos vacíos.
         if (!target) {
           const created = await postJson<{ id: string; translated: boolean }>("/api/admin/events", newEvent)
@@ -109,7 +112,7 @@ export function PhotoUploader({
           untranslated ||= !created.translated
         }
         const { translated } = await postJson<{ translated: boolean }>("/api/admin/photos", {
-          path, event_id: target, caption: draft.caption, visible, consent,
+          path, framing, event_id: target, caption: draft.caption, visible, consent,
         })
         untranslated ||= !translated
         discard(draft)

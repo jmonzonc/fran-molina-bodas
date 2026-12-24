@@ -3,6 +3,7 @@ import Image from "next/image"
 import { notFound, permanentRedirect } from "next/navigation"
 
 import { BUSINESS_INFO, SITE_URL } from "@/lib/config"
+import { framingStyle } from "@/lib/framing"
 import { OG_LOCALE, ROUTES, type Locale } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
 import {
@@ -101,7 +102,7 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
       />
       <main>
         <section data-alianzas="" className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[480px] w-full overflow-hidden bg-[#0f1a2b]">
-          <div className="hero-v2-media absolute inset-0">
+          <div className="hero-v2-media absolute inset-0 [container-type:size]">
             <Image
               src={cover.image}
               alt={cover.alt}
@@ -111,6 +112,7 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
               quality={85}
               sizes="100vw"
               className="object-cover object-[50%_30%]"
+              style={framingStyle(cover.framing)}
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/30 to-[#111827]" aria-hidden="true" />

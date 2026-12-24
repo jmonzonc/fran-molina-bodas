@@ -7,6 +7,7 @@ import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Star } 
 import { ConfirmDelete } from "@/components/admin/confirm-delete"
 import { EventFields, EMPTY_EVENT } from "@/components/admin/event-fields"
 import { EventPicker } from "@/components/admin/event-picker"
+import { FramingDialog } from "@/components/admin/framing-dialog"
 import { NO_TRANSLATIONS, TranslationFields, afterEdit } from "@/components/admin/translation-fields"
 import {
   AlertDialog,
@@ -135,6 +136,7 @@ export function EventPanel({
   const [deletingEvent, setDeletingEvent] = useState(false)
   const [moveOpen, setMoveOpen] = useState(false)
   const [captioned, setCaptioned] = useState<{ photo: AdminPhoto; text: string; translations: Translations } | null>(null)
+  const [framed, setFramed] = useState<AdminPhoto | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
 
@@ -369,6 +371,9 @@ export function EventPanel({
                         >
                           {photo.caption ? "Cambiar texto" : "Poner texto"}
                         </DropdownMenuItem>
+                        <DropdownMenuItem className="min-h-11" disabled={dirty} onSelect={() => { setNotice(""); setFramed(photo) }}>
+                          Ajustar encuadre
+                        </DropdownMenuItem>
                         {photo.visible && photo.id !== cover?.id && (
                           <DropdownMenuItem
                             className="min-h-11"
@@ -494,6 +499,19 @@ export function EventPanel({
           </form>
         </AlertDialogContent>
       </AlertDialog>
+
+      {framed && (
+        <FramingDialog
+          photo={framed}
+          busy={busy}
+          error={notice}
+          onSave={async (framing) => {
+            const change = { photos: [{ id: framed.id, framing }], automatic: false }
+            if (await run(() => sendJson("PUT", "/api/admin/photos/framing", change))) setFramed(null)
+          }}
+          onClose={() => { setFramed(null); setNotice("") }}
+        />
+      )}
 
       {toDelete && (
         <ConfirmDelete

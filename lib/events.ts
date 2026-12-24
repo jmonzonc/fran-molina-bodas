@@ -1,3 +1,4 @@
+import type { Framing } from "@/lib/framing"
 import type { Category } from "@/lib/portfolio-data"
 
 /** Fotos de un mismo evento que se enseñan en la web. El resto queda guardado en /admin. */
@@ -23,6 +24,8 @@ export interface AdminPhoto {
   visible: boolean
   /** La usan también otras páginas: al borrarla del portfolio se conserva el archivo. */
   shared: boolean
+  /** Sin valor hasta que el panel busca las caras. */
+  framing: Framing | null
 }
 
 export interface AdminEvent extends EventData {

@@ -5,11 +5,12 @@ import Image from "next/image"
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
 
+import { framingStyle } from "@/lib/framing"
 import { EASE_SUAVE } from "@/lib/motion"
 import { mosaicCell } from "@/lib/mosaic"
 import type { GalleryItem } from "@/lib/portfolio-data"
 
-const SURFACE = "foco-interior sobre-oscuro absolute inset-0 block h-full w-full rounded-2xl text-left"
+const SURFACE = "[container-type:size] foco-interior sobre-oscuro absolute inset-0 block h-full w-full rounded-2xl text-left"
 
 /** Pieza del mosaico: abre el visor (onOpen) o lleva a la página del evento (href). */
 export function PhotoCard({
@@ -42,7 +43,8 @@ export function PhotoCard({
         alt={photo.alt}
         fill
         quality={85}
-        className="object-cover transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.03]"
+        className="object-cover object-[50%_30%] transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.03]"
+        style={framingStyle(photo.framing)}
         sizes={sizes}
         itemProp="contentUrl"
       />

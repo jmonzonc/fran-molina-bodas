@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { EventPanel } from "@/components/admin/event-panel"
 import { Button } from "@/components/ui/button"
 import type { AdminEvent } from "@/lib/events"
+import { fillFraming } from "@/lib/fill-framing"
 
 /** Cambia cuando cambian los datos guardados: el panel vuelve a partir de ellos. */
 const version = (event: AdminEvent) => JSON.stringify(event)
@@ -21,6 +22,15 @@ export function EventList({
   const [openId, setOpenId] = useState<string | null>(null)
   /** Vive aquí porque el panel se vuelve a montar al guardar. */
   const [warning, setWarning] = useState({ id: "", text: "" })
+
+  const framingStarted = useRef(false)
+
+  // Una vez por visita. No recarga la lista: se perderían los cambios sin guardar.
+  useEffect(() => {
+    if (!events || framingStarted.current) return
+    framingStarted.current = true
+    fillFraming(events).catch(() => undefined)
+  }, [events])
 
   return (
     <section aria-labelledby="eventos">

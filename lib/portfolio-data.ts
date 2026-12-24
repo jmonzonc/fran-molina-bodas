@@ -1,3 +1,5 @@
+import type { Framing } from "@/lib/framing"
+
 /**
  * Fotos de las páginas de ubicación, que las eligen por id. El portfolio y la
  * galería de la home salen de Supabase (lib/published-photos.ts) y se
@@ -25,6 +27,7 @@ export interface GalleryItem {
   place: string
   description: string
   alt: string
+  framing?: Framing | null
 }
 
 /** Tarjeta de un evento en /portfolio. Sin href, sus fotos se abren en el visor. */

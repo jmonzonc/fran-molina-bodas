@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache"
 import { SITE_URL } from "@/lib/config"
 import { MAX_VISIBLE, eventSlug, type AdminEvent, type EventData } from "@/lib/events"
 import { ROUTES, type Locale } from "@/lib/i18n/config"
+import type { Framing } from "@/lib/framing"
 import type { Category, EventCard, GalleryItem } from "@/lib/portfolio-data"
 import { EVENTS_TABLE, PHOTOS_BUCKET, SUPABASE_URL, isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase-admin"
 
@@ -16,6 +17,7 @@ interface PhotoRow {
   created_at: string
   /** Solo en las fotos iniciales, que viven fuera del bucket del panel. */
   source_url: string | null
+  framing: Framing | null
   translations: { alt?: Partial<Record<Locale, string>>; caption?: Partial<Record<Locale, string>> } | null
 }
 
@@ -41,7 +43,7 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
   let query = supabaseAdmin()
     .from(EVENTS_TABLE)
     .select(
-      "id, category, area, venue, description, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, created_at)",
+      "id, category, area, venue, description, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, framing, created_at)",
     )
     .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
@@ -69,11 +71,12 @@ export async function fetchAdminEvents(): Promise<AdminEvent[]> {
       translations: { ca: "", en: "", ...photo.translations?.caption },
       visible: photo.visible,
       shared: photo.source_url !== null,
+      framing: photo.framing,
     })),
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v3"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v4"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })
@@ -144,6 +147,7 @@ function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): Ga
     place: [event.area, venue].filter(Boolean).join(" — "),
     description: caption ?? "",
     alt: photo.translations?.alt?.[lang] ?? `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
+    framing: photo.framing,
   }
 }
 

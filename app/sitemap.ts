@@ -13,13 +13,13 @@ import { LOCALES, languageAlternates, type RouteKey } from "@/lib/i18n/config"
  * llevan noindex y no se listan.
  */
 const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
-  home: "2026-12-23",
+  home: "2026-12-27",
   portfolio: "2026-12-23",
-  services: "2026-12-23",
-  tarragona: "2026-12-23",
-  barcelona: "2026-12-23",
-  girona: "2026-12-23",
-  videoTarragona: "2026-12-23",
+  services: "2026-12-27",
+  tarragona: "2026-12-27",
+  barcelona: "2026-12-27",
+  girona: "2026-12-27",
+  videoTarragona: "2026-12-27",
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

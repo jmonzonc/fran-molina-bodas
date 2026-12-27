@@ -17,7 +17,7 @@ function priceFaq(city: string, extra = ""): LocationFaq {
       `Engagement and post-wedding sessions start at ${P(ATOMIC_PRICES.preboda)} each. ` +
       `Wedding photography starts at ${P(ATOMIC_PRICES.bodaFoto)}, the wedding film at ${P(ATOMIC_PRICES.bodaVideo)}, ` +
       `and the Full Wedding with photo and film at ${P(BODA_COMPLETA.priceNumeric)} (${P(BODA_COMPLETA.savings)} less than booking them separately). ` +
-      `The Complete Package with engagement session, wedding, Same Day Edit and post-wedding session starts at ${P(PACK_COMPLETO.priceNumeric)}.` +
+      `The Complete Package with engagement session, wedding photo, wedding film, Same Day Edit and post-wedding session starts at ${P(PACK_COMPLETO.priceNumeric)}.` +
       (extra ? ` ${extra}` : ""),
   }
 }

@@ -79,7 +79,7 @@ export const WHATSAPP_MESSAGES = {
   sameDayEdit: "Hola Fran, me interesa el Same Day Edit",
   postboda: "Hola Fran, me interesa la sesión de Postboda",
   packCompleto:
-    "Hola Fran, me interesa el Pack Completo (Preboda + Boda Completa + Same Day Edit + Postboda)",
+    "Hola Fran, me interesa el Pack Completo (Preboda + Foto Boda + Vídeo Boda + Same Day Edit + Postboda)",
 } as const
 
 // ============================================================
@@ -274,7 +274,8 @@ export const PACK_COMPLETO: PackCompleto = {
     "La experiencia completa: desde la sesión de preboda hasta la postboda, con cobertura total del día de la boda y Same Day Edit para sorprender a los invitados durante el banquete.",
   features: [
     "Sesión de Preboda",
-    `Boda Completa — fotografía + vídeo (${DELIVERABLES.coverageHours}h o más)`,
+    `Foto Boda — día completo (${DELIVERABLES.coverageHours}h o más)`,
+    `Vídeo Boda — día completo (${DELIVERABLES.coverageHours}h o más)`,
     "Same Day Edit para proyectar en el banquete",
     "Sesión de Postboda",
     `${DELIVERABLES.photosWedding}+ fotos editadas + highlight reel`,
@@ -353,7 +354,7 @@ export const PRICING_DATA: PricingRow[] = [
   },
   {
     service: PACK_COMPLETO.name,
-    description: "Preboda + Boda Completa + Same Day Edit + Postboda",
+    description: "Preboda + Foto Boda + Vídeo Boda + Same Day Edit + Postboda",
     photography: true,
     video: true,
     price: PACK_COMPLETO.price,

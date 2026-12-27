@@ -229,7 +229,8 @@ const CA = build("ca", {
       "L'experiència completa: de la sessió de preboda a la postboda, amb cobertura total del dia del casament i Same Day Edit per sorprendre els convidats durant el banquet.",
     features: [
       "Sessió de preboda",
-      `Casament Complet — fotografia + vídeo (${D.coverageHours} h o més)`,
+      `Foto Casament — tot el dia (${D.coverageHours} h o més)`,
+      `Vídeo Casament — tot el dia (${D.coverageHours} h o més)`,
       "Same Day Edit per projectar al banquet",
       "Sessió de postboda",
       `${D.photosWedding}+ fotos editades + highlight reel`,
@@ -243,7 +244,7 @@ const CA = build("ca", {
     "Boda Completa": { service: "Casament Complet", description: "Fotografia + vídeo de tot el dia" },
     "Same Day Edit": { service: "Same Day Edit", description: "Vídeo editat per projectar al banquet" },
     Postboda: { service: "Postboda", description: "Sessió artística després de la cerimònia" },
-    [PACK_COMPLETO.name]: { service: "Pack Complet", description: "Preboda + Casament Complet + Same Day Edit + Postboda" },
+    [PACK_COMPLETO.name]: { service: "Pack Complet", description: "Preboda + Foto Casament + Vídeo Casament + Same Day Edit + Postboda" },
   },
   whatsapp: {
     general: "Hola Fran! M'agradaria tenir més informació sobre els teus serveis de fotografia de casaments.",
@@ -253,13 +254,13 @@ const CA = build("ca", {
     bodaCompleta: "Hola Fran, m'interessa el Casament Complet amb fotografia i vídeo",
     sameDayEdit: "Hola Fran, m'interessa el Same Day Edit",
     postboda: "Hola Fran, m'interessa la sessió de postboda",
-    packCompleto: "Hola Fran, m'interessa el Pack Complet (Preboda + Casament Complet + Same Day Edit + Postboda)",
+    packCompleto: "Hola Fran, m'interessa el Pack Complet (Preboda + Foto Casament + Vídeo Casament + Same Day Edit + Postboda)",
   },
   faqs: [
     {
       id: "precio",
       question: "Quant costa un fotògraf de casaments a Tarragona?",
-      answer: `La sessió de preboda comença en ${moneyCa(PRICE_LIST.preboda)}; el casament només amb fotografia, en ${moneyCa(ATOMIC_PRICES.bodaFoto)}; només amb vídeo, en ${moneyCa(ATOMIC_PRICES.bodaVideo)}; i el Casament Complet (foto + vídeo), en ${moneyCa(BODA_COMPLETA.priceNumeric)}. El Pack Complet, amb preboda, casament, Same Day Edit i postboda, costa ${moneyCa(PACK_COMPLETO.priceNumeric)} en lloc de ${moneyCa(PACK_COMPLETO.individualTotal)}. Preus orientatius, IVA no inclòs.`,
+      answer: `La sessió de preboda comença en ${moneyCa(PRICE_LIST.preboda)}; el casament només amb fotografia, en ${moneyCa(ATOMIC_PRICES.bodaFoto)}; només amb vídeo, en ${moneyCa(ATOMIC_PRICES.bodaVideo)}; i el Casament Complet (foto + vídeo), en ${moneyCa(BODA_COMPLETA.priceNumeric)}. El Pack Complet, amb preboda, foto casament, vídeo casament, Same Day Edit i postboda, costa ${moneyCa(PACK_COMPLETO.priceNumeric)} en lloc de ${moneyCa(PACK_COMPLETO.individualTotal)}. Preus orientatius, IVA no inclòs.`,
     },
     {
       id: "antelacion",
@@ -336,7 +337,8 @@ const EN = build("en", {
       "The full experience: from the engagement session to the post-wedding shoot, with complete wedding-day coverage and a Same Day Edit to surprise your guests at the reception.",
     features: [
       "Engagement session",
-      `Full Wedding — photography + film (${D.coverageHours} h or more)`,
+      `Wedding Photo — full day (${D.coverageHours} h or more)`,
+      `Wedding Film — full day (${D.coverageHours} h or more)`,
       "Same Day Edit screened at the reception",
       "Post-wedding session",
       `${D.photosWedding}+ edited photos + highlight reel`,
@@ -350,7 +352,7 @@ const EN = build("en", {
     "Boda Completa": { service: "Full Wedding", description: "Full-day photography + film" },
     "Same Day Edit": { service: "Same Day Edit", description: "Edited film screened at the reception" },
     Postboda: { service: "Post-wedding Session", description: "Artistic session after the wedding" },
-    [PACK_COMPLETO.name]: { service: "Complete Package", description: "Engagement + Full Wedding + Same Day Edit + Post-wedding" },
+    [PACK_COMPLETO.name]: { service: "Complete Package", description: "Engagement + Wedding Photo + Wedding Film + Same Day Edit + Post-wedding" },
   },
   whatsapp: {
     general: "Hi Fran! I would like more information about your wedding photography services.",
@@ -360,13 +362,13 @@ const EN = build("en", {
     bodaCompleta: "Hi Fran, I'm interested in the Full Wedding with photo and film",
     sameDayEdit: "Hi Fran, I'm interested in the Same Day Edit",
     postboda: "Hi Fran, I'm interested in the post-wedding session",
-    packCompleto: "Hi Fran, I'm interested in the Complete Package (Engagement + Full Wedding + Same Day Edit + Post-wedding)",
+    packCompleto: "Hi Fran, I'm interested in the Complete Package (Engagement + Wedding Photo + Wedding Film + Same Day Edit + Post-wedding)",
   },
   faqs: [
     {
       id: "precio",
       question: "How much does a wedding photographer in Tarragona cost?",
-      answer: `The engagement session starts at ${moneyEn(PRICE_LIST.preboda)}; wedding photography only at ${moneyEn(ATOMIC_PRICES.bodaFoto)}; film only at ${moneyEn(ATOMIC_PRICES.bodaVideo)}; and the Full Wedding (photo + film) at ${moneyEn(BODA_COMPLETA.priceNumeric)}. The Complete Package, with engagement session, wedding, Same Day Edit and post-wedding session, costs ${moneyEn(PACK_COMPLETO.priceNumeric)} instead of ${moneyEn(PACK_COMPLETO.individualTotal)}. Guide prices, VAT not included.`,
+      answer: `The engagement session starts at ${moneyEn(PRICE_LIST.preboda)}; wedding photography only at ${moneyEn(ATOMIC_PRICES.bodaFoto)}; film only at ${moneyEn(ATOMIC_PRICES.bodaVideo)}; and the Full Wedding (photo + film) at ${moneyEn(BODA_COMPLETA.priceNumeric)}. The Complete Package, with engagement session, wedding photo, wedding film, Same Day Edit and post-wedding session, costs ${moneyEn(PACK_COMPLETO.priceNumeric)} instead of ${moneyEn(PACK_COMPLETO.individualTotal)}. Guide prices, VAT not included.`,
     },
     {
       id: "antelacion",

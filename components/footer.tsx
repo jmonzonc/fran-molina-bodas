@@ -61,7 +61,7 @@ export function Footer() {
 
   return (
     <footer
-      className="sobre-oscuro bg-[#111827] text-white/80 py-12 border-t border-white/10"
+      className="sobre-oscuro bg-[#111827] text-white/80 pb-28 pt-12 border-t border-white/10"
       role="contentinfo"
     >
       <div className="mx-auto max-w-[1376px] px-5 sm:px-8 lg:px-12">

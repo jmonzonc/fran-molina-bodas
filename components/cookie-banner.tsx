@@ -39,6 +39,21 @@ export function CookieBanner() {
 
   const preferencesOpen = visible && view === "preferences"
   const dialogRef = useRef<HTMLDivElement>(null)
+  const bannerOpen = visible && view === "banner"
+  const bannerRef = useRef<HTMLDivElement>(null)
+
+  // El botón flotante de WhatsApp se coloca encima del aviso, no detrás.
+  useEffect(() => {
+    const banner = bannerRef.current
+    if (!bannerOpen || !banner) return
+    const { style } = document.documentElement
+    const observer = new ResizeObserver(() => style.setProperty("--aviso-alto", `${banner.offsetHeight}px`))
+    observer.observe(banner)
+    return () => {
+      observer.disconnect()
+      style.removeProperty("--aviso-alto")
+    }
+  }, [bannerOpen])
 
   // Preferencias es un diálogo modal: foco dentro, Escape cierra y al salir vuelve a su origen.
   useEffect(() => {
@@ -89,6 +104,7 @@ export function CookieBanner() {
   if (view === "banner") {
     return (
       <div
+        ref={bannerRef}
         className="aviso-entrar pointer-events-none fixed bottom-0 left-0 right-0 z-[100] flex justify-center p-4"
         role="dialog"
         aria-labelledby="cookie-banner-title"

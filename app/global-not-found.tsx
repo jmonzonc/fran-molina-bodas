@@ -3,6 +3,8 @@ import Link from "next/link"
 
 import { BUSINESS_INFO } from "@/lib/config"
 import { ROUTES } from "@/lib/i18n/config"
+import { FloatingWhatsApp } from "@/components/floating-whatsapp"
+import { I18nProvider } from "@/components/i18n-provider"
 import { FONT_VARIABLES } from "./_shell/fonts"
 import "./globals.css"
 
@@ -40,6 +42,9 @@ export default function GlobalNotFound() {
           ))}
           </div>
         </main>
+        <I18nProvider lang="es">
+          <FloatingWhatsApp />
+        </I18nProvider>
       </body>
     </html>
   )

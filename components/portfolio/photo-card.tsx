@@ -1,7 +1,6 @@
 "use client"
 
 import type { ReactNode } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
 
@@ -9,6 +8,7 @@ import { framingStyle } from "@/lib/framing"
 import { EASE_SUAVE } from "@/lib/motion"
 import { mosaicCell } from "@/lib/mosaic"
 import type { GalleryItem } from "@/lib/portfolio-data"
+import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 
 const SURFACE = "[container-type:size] foco-interior sobre-oscuro absolute inset-0 block h-full w-full rounded-2xl text-left"
 
@@ -38,9 +38,8 @@ export function PhotoCard({
 
   const content = (
     <>
-      <Image
-        src={photo.image}
-        alt={photo.alt}
+      <PortfolioImage
+        photo={photo}
         fill
         quality={85}
         className="object-cover object-[50%_30%] transition-transform duration-[1.2s] ease-suave group-hover:scale-[1.03]"

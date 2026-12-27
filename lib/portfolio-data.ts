@@ -28,6 +28,8 @@ export interface GalleryItem {
   description: string
   alt: string
   framing?: Framing | null
+  /** Tiene copias en varios anchos (lib/photo-sizes.ts). */
+  resized?: boolean
 }
 
 /** Tarjeta de un evento en /portfolio. Sin href, sus fotos se abren en el visor. */

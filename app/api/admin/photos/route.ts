@@ -1,11 +1,17 @@
+import { revalidateTag } from "next/cache"
+import { after } from "next/server"
 import { z } from "zod"
 
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { STORED_PHOTO, deletePhotos, type StoredPhoto } from "@/lib/delete-photos"
 import { MAX_VISIBLE } from "@/lib/events"
 import { framingSchema } from "@/lib/framing-schema"
+import { PHOTOS_TAG } from "@/lib/published-photos"
+import { resizePhoto } from "@/lib/resize-photos"
 import { EVENTS_TABLE, PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 import { MAX_TRANSLATION, completeTranslations } from "@/lib/translate"
+
+export const maxDuration = 60
 
 const caption = z.string().trim().max(140).optional().transform((value) => value || null)
 
@@ -50,6 +56,15 @@ export async function POST(request: Request) {
     await bucket.remove([photo.path])
     return unexpected("photos POST", error, "No se ha podido guardar la foto")
   }
+  // Sin hacer esperar a quien sube. Si falla, el panel lo repite en la próxima visita.
+  after(async () => {
+    try {
+      await resizePhoto({ id: data.id, path: photo.path, source_url: null })
+      revalidateTag(PHOTOS_TAG, { expire: 0 })
+    } catch (reason) {
+      console.error("photos POST sizes", data.id, reason)
+    }
+  })
   return published({ id: data.id, translated }, 201)
 }
 

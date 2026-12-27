@@ -1,0 +1,52 @@
+import sharp from "sharp"
+
+import { sizePaths, type StoredPhoto } from "@/lib/delete-photos"
+import { PHOTO_WIDTHS, SIZES_FOLDER, sizeFile } from "@/lib/photo-sizes"
+import { PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
+
+const QUALITY = 82
+const DOWNLOAD_TIMEOUT = 20_000
+
+async function download({ path, source_url }: StoredPhoto): Promise<Buffer> {
+  if (!source_url) {
+    const { data, error } = await supabaseAdmin().storage.from(PHOTOS_BUCKET).download(path)
+    if (error) throw error
+    return Buffer.from(await data.arrayBuffer())
+  }
+  const response = await fetch(source_url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT) })
+  if (!response.ok) throw new Error(`Descarga ${response.status}`)
+  return Buffer.from(await response.arrayBuffer())
+}
+
+/** Guarda las copias de la foto y la marca como lista. Se puede repetir. */
+export async function resizePhoto(photo: StoredPhoto): Promise<void> {
+  const supabase = supabaseAdmin()
+  const bucket = supabase.storage.from(PHOTOS_BUCKET)
+  const largest = PHOTO_WIDTHS[PHOTO_WIDTHS.length - 1]
+  // Una sola lectura del original, que puede medir 6000 px.
+  const { data, info } = await sharp(await download(photo))
+    .rotate()
+    .resize({ width: largest, withoutEnlargement: true })
+    .toColourspace("srgb")
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })
+  const raw = { width: info.width, height: info.height, channels: info.channels }
+
+  await Promise.all(
+    PHOTO_WIDTHS.map(async (width) => {
+      const copy = await sharp(data, { raw }).resize({ width, withoutEnlargement: true }).webp({ quality: QUALITY }).toBuffer()
+      const { error } = await bucket.upload(`${SIZES_FOLDER}/${sizeFile(photo.id, width)}`, copy, {
+        contentType: "image/webp",
+        cacheControl: "31536000",
+        upsert: true,
+      })
+      if (error) throw error
+    }),
+  )
+
+  const { data: updated, error } = await supabase.from(PHOTOS_TABLE).update({ resized: true }).eq("id", photo.id).select("id")
+  if (error) throw error
+  // La han borrado mientras tanto.
+  if (!updated.length) await bucket.remove(sizePaths(photo.id))
+}

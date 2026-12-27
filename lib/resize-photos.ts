@@ -1,10 +1,11 @@
 import sharp from "sharp"
 
-import { sizePaths, type StoredPhoto } from "@/lib/delete-photos"
+import { oldSizePaths, sizePaths, type StoredPhoto } from "@/lib/delete-photos"
 import { PHOTO_WIDTHS, SIZES_FOLDER, sizeFile } from "@/lib/photo-sizes"
 import { PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 
-const QUALITY = 82
+// Los mismos ajustes que da el optimizador con quality 85, con menos esfuerzo: pesa igual y tarda la mitad.
+const AVIF = { quality: 65, effort: 2 }
 const DOWNLOAD_TIMEOUT = 20_000
 
 async function download({ path, source_url }: StoredPhoto): Promise<Buffer> {
@@ -35,9 +36,9 @@ export async function resizePhoto(photo: StoredPhoto): Promise<void> {
 
   await Promise.all(
     PHOTO_WIDTHS.map(async (width) => {
-      const copy = await sharp(data, { raw }).resize({ width, withoutEnlargement: true }).webp({ quality: QUALITY }).toBuffer()
+      const copy = await sharp(data, { raw }).resize({ width, withoutEnlargement: true }).avif(AVIF).toBuffer()
       const { error } = await bucket.upload(`${SIZES_FOLDER}/${sizeFile(photo.id, width)}`, copy, {
-        contentType: "image/webp",
+        contentType: "image/avif",
         cacheControl: "31536000",
         upsert: true,
       })
@@ -47,6 +48,6 @@ export async function resizePhoto(photo: StoredPhoto): Promise<void> {
 
   const { data: updated, error } = await supabase.from(PHOTOS_TABLE).update({ resized: true }).eq("id", photo.id).select("id")
   if (error) throw error
-  // La han borrado mientras tanto.
-  if (!updated.length) await bucket.remove(sizePaths(photo.id))
+  // Sin fila, la han borrado mientras tanto.
+  await bucket.remove(updated.length ? oldSizePaths(photo.id) : sizePaths(photo.id))
 }

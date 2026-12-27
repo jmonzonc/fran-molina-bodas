@@ -45,7 +45,7 @@ export function FramingDialog({
   onClose: () => void
 }) {
   const [framing, setFraming] = useState<Framing | null>(photo.framing)
-  const src = panelImage(photo.url)
+  const src = panelImage(photo)
 
   const pick = (event: MouseEvent<HTMLButtonElement>) => {
     // Con el teclado, el clic no trae posición.

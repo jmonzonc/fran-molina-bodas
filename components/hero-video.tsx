@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 
+import { posterLoader } from "@/lib/poster-copy"
+
 interface HeroVideoProps {
   /** MP4 (H.264). Debe estar codificado con -movflags +faststart. */
   srcMp4: string
@@ -136,6 +138,7 @@ export function HeroVideo({
       {!posterFailed && (
         <Image
           src={poster}
+          loader={posterLoader(poster)}
           alt={posterAlt}
           fill
           priority

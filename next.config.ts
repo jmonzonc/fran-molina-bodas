@@ -17,6 +17,19 @@ import type { NextConfig } from "next"
  *      doble encoding (%2520) en cada URL.
  */
 const nextConfig: NextConfig = {
+  // Los pósteres se piden en WebP; si el navegador admite AVIF, recibe ese archivo.
+  rewrites: async () => ({
+    beforeFiles: [
+      {
+        source: "/images/v/:file(.*).webp",
+        has: [{ type: "header", key: "accept", value: ".*image/avif.*" }],
+        destination: "/images/v/:file.avif",
+      },
+    ],
+    afterFiles: [],
+    fallback: [],
+  }),
+  headers: async () => [{ source: "/images/v/:file*", headers: [{ key: "Vary", value: "Accept" }] }],
   experimental: {
     viewTransition: true,
     // 404 propia con varios root layouts (app/global-not-found.tsx).

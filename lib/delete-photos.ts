@@ -9,7 +9,13 @@ export interface StoredPhoto {
 
 export const STORED_PHOTO = "id, path, source_url"
 
-export const sizePaths = (id: string) => PHOTO_WIDTHS.map((width) => `${SIZES_FOLDER}/${sizeFile(id, width)}`)
+/** Las primeras copias eran WebP. */
+export const oldSizePaths = (id: string) => PHOTO_WIDTHS.map((width) => `${SIZES_FOLDER}/${id}-${width}.webp`)
+
+export const sizePaths = (id: string) => [
+  ...PHOTO_WIDTHS.map((width) => `${SIZES_FOLDER}/${sizeFile(id, width)}`),
+  ...oldSizePaths(id),
+]
 
 /**
  * Borra archivos y filas. Primero los archivos: si algo falla a medias, las

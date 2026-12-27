@@ -16,16 +16,7 @@ import type { NextConfig } from "next"
  *   3. Renombrar a minúsculas sin espacios: "Web's components" fuerza
  *      doble encoding (%2520) en cada URL.
  */
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://clmmicwprzdhnkbeczoi.supabase.co"
-
 const nextConfig: NextConfig = {
-  // Copias de reserva de las fotos del portfolio. Vercel no las guarda en caché: Supabase responde con una cookie.
-  rewrites: async () => [
-    {
-      source: "/fotos/:file([0-9a-f-]+\\.webp)",
-      destination: `${SUPABASE_URL}/storage/v1/object/public/portfolio/v/:file`,
-    },
-  ],
   experimental: {
     viewTransition: true,
     // 404 propia con varios root layouts (app/global-not-found.tsx).

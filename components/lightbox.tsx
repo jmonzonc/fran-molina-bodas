@@ -11,7 +11,6 @@ import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 export interface Slide {
   id: number | string
   image: string
-  resized?: boolean
   alt: string
   caption: string
   eyebrow?: string

@@ -78,7 +78,7 @@ export async function fetchAdminEvents(): Promise<AdminEvent[]> {
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v5"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v6"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })
@@ -150,7 +150,6 @@ function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): Ga
     description: caption ?? "",
     alt: photo.translations?.alt?.[lang] ?? `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
     framing: photo.framing,
-    resized: photo.resized,
   }
 }
 

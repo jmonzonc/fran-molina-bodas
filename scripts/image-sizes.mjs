@@ -1,23 +1,20 @@
-// Copias WebP de las fotos fijas de public/images. Ejecutar al añadir o cambiar una: node scripts/image-sizes.mjs
-import { mkdir, readdir } from "node:fs/promises"
+// Copias AVIF y WebP de los fotogramas de cabecera. Ejecutar al cambiar uno: node scripts/image-sizes.mjs
+import { mkdir } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
 
-const ROOT = "public/images"
-const OUT = `${ROOT}/v`
-// Mismos anchos que PHOTO_WIDTHS en lib/photo-sizes.ts.
-const WIDTHS = [640, 1080, 1600, 1920, 2560]
+const PHOTOS = ["public/images/hero-poster.jpg", "public/images/video/vestido.jpg"]
+const OUT = "public/images/v"
+// Los deviceSizes de next.config.ts.
+const WIDTHS = [640, 828, 1080, 1280, 1600, 1920, 2560]
 
 await mkdir(OUT, { recursive: true })
-const files = (await readdir(ROOT, { recursive: true })).filter(
-  (file) => /\.jpe?g$/i.test(file) && !file.startsWith("v/") && !path.basename(file).startsWith("og-"),
-)
-for (const file of files) {
+for (const photo of PHOTOS) {
   for (const width of WIDTHS) {
-    await sharp(path.join(ROOT, file))
-      .rotate()
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: 78, effort: 6 })
-      .toFile(path.join(OUT, `${path.parse(file).name}-${width}.webp`))
+    const copy = sharp(photo).rotate().resize({ width, withoutEnlargement: true })
+    const out = path.join(OUT, `${path.parse(photo).name}-${width}`)
+    // Lo mismo que hace next/image: con las qualities de next.config.ts, 72 pasa a 75; en AVIF resta 20.
+    await copy.clone().avif({ quality: 55, effort: 3 }).toFile(`${out}.avif`)
+    await copy.clone().webp({ quality: 75 }).toFile(`${out}.webp`)
   }
 }

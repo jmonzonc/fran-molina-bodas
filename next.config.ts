@@ -19,16 +19,25 @@ import type { NextConfig } from "next"
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://clmmicwprzdhnkbeczoi.supabase.co"
 
 const nextConfig: NextConfig = {
-  // Copias de las fotos del portfolio: se sirven desde nuestro dominio y se quedan en la caché de Vercel.
-  rewrites: async () => [
-    {
-      source: "/fotos/:file([0-9a-f-]+\\.webp)",
-      destination: `${SUPABASE_URL}/storage/v1/object/public/portfolio/v/:file`,
-    },
-  ],
-  headers: async () => [
-    { source: "/fotos/:file*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }] },
-  ],
+  // Copias de reserva de las fotos del portfolio. Vercel no las guarda en caché: Supabase responde con una cookie.
+  rewrites: async () => ({
+    // Los pósteres se piden en WebP; si el navegador admite AVIF, recibe ese archivo.
+    beforeFiles: [
+      {
+        source: "/images/v/:file(.*).webp",
+        has: [{ type: "header", key: "accept", value: ".*image/avif.*" }],
+        destination: "/images/v/:file.avif",
+      },
+    ],
+    afterFiles: [
+      {
+        source: "/fotos/:file([0-9a-f-]+\\.webp)",
+        destination: `${SUPABASE_URL}/storage/v1/object/public/portfolio/v/:file`,
+      },
+    ],
+    fallback: [],
+  }),
+  headers: async () => [{ source: "/images/v/:file*", headers: [{ key: "Vary", value: "Accept" }] }],
   experimental: {
     viewTransition: true,
     // 404 propia con varios root layouts (app/global-not-found.tsx).

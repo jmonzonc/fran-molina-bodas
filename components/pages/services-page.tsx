@@ -1,4 +1,5 @@
 import { Fragment } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { Check, Clock, Images, Film, Sparkles } from "lucide-react"
 
@@ -24,7 +25,6 @@ import { Footer } from "@/components/footer"
 import { YouTubeFacade } from "@/components/youtube-facade"
 import { ServiciosSubnav } from "@/components/servicios/subnav"
 import { RevealImage } from "@/components/servicios/reveal-image"
-import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 import { ProcessSection } from "@/components/process-section"
 import { FaqSection } from "@/components/faq-section"
 import { ContactSection } from "@/components/contact-section"
@@ -199,8 +199,9 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         {/* ═══ HERO ═══ */}
         <section data-alianzas="" className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[520px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0">
-            <PortfolioImage
-              photo={{ id: IMAGES.hero, image: IMAGES.hero, alt: t.heroAlt }}
+            <Image
+              src={IMAGES.hero}
+              alt={t.heroAlt}
               fill
               priority
               fetchPriority="high"

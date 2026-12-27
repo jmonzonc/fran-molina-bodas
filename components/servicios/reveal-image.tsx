@@ -1,12 +1,12 @@
 "use client"
 
 import { useCallback, useState } from "react"
+import Image from "next/image"
 import { motion, useReducedMotion } from "framer-motion"
 
 import { EASE_SUAVE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { Lightbox } from "@/components/lightbox"
-import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 
 /**
  * Foto de capítulo: se descubre de abajo arriba (clip-path) mientras la
@@ -48,8 +48,9 @@ export function RevealImage({
           viewport={{ once: true, margin: "-10%" }}
           transition={{ duration: 1.6, ease: EASE_SUAVE }}
         >
-          <PortfolioImage
-            photo={{ id: src, image: src, alt }}
+          <Image
+            src={src}
+            alt={alt}
             fill
             quality={85}
             priority={priority}

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent, type ReactNode } from "react"
+import Image from "next/image"
 import { ArrowDown, ArrowUp, Check, ChevronDown, EyeOff, MoreHorizontal, Star } from "lucide-react"
 
 import { ConfirmDelete } from "@/components/admin/confirm-delete"
@@ -8,7 +9,6 @@ import { EventFields, EMPTY_EVENT } from "@/components/admin/event-fields"
 import { EventPicker } from "@/components/admin/event-picker"
 import { FramingDialog } from "@/components/admin/framing-dialog"
 import { NO_TRANSLATIONS, TranslationFields, afterEdit } from "@/components/admin/translation-fields"
-import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -28,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { api, postJson, sendJson } from "@/lib/admin-api"
 import { MAX_VISIBLE, eventName, spread, type AdminEvent, type AdminPhoto, type Translations } from "@/lib/events"
+import { panelImage } from "@/lib/panel-image"
 
 type Mode = "show" | "pick" | "edit"
 
@@ -76,10 +77,11 @@ function Tile({
           pressed ? "border-primary" : "border-transparent"
         }`}
       >
-        <PortfolioImage
-          photo={{ id: photo.id, image: photo.url, resized: photo.resized, alt: "" }}
+        <Image
+          src={panelImage(photo)}
+          alt=""
           fill
-          sizes="256px"
+          unoptimized
           className={`object-cover transition-[filter,opacity] duration-200 ${pressed || moving ? "" : "opacity-45 grayscale"}`}
         />
         {state && (
@@ -261,7 +263,7 @@ export function EventPanel({
           className="flex w-full items-center gap-4 rounded-2xl p-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-4"
         >
           <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20">
-            {cover && <PortfolioImage photo={{ id: cover.id, image: cover.url, resized: cover.resized, alt: "" }} fill sizes="256px" className="object-cover" />}
+            {cover && <Image src={panelImage(cover)} alt="" fill unoptimized className="object-cover" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block break-words font-serif text-lg leading-snug text-primary">{eventName(event)}</span>

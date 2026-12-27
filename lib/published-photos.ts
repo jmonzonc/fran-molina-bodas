@@ -150,6 +150,7 @@ function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): Ga
     description: caption ?? "",
     alt: photo.translations?.alt?.[lang] ?? `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
     framing: photo.framing,
+    resized: photo.resized,
   }
 }
 

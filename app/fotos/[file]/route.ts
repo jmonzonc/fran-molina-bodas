@@ -1,9 +1,10 @@
 import { SIZES_FOLDER } from "@/lib/photo-sizes"
 import { PHOTOS_BUCKET, SUPABASE_URL } from "@/lib/supabase-admin"
 
-const FILE = /^([0-9a-f-]{36}-\d{3,4})\.(avif|webp)$/
+// Las WebP son las primeras copias: las siguen pidiendo las páginas que ya estaban abiertas.
+const FILE = /^[0-9a-f-]{36}-\d{3,4}\.(avif|webp)$/
 const TIMEOUT = 10_000
-const YEAR = 31536000
+const CACHE = "public, max-age=31536000"
 
 const download = (file: string): Promise<Response | null> =>
   fetch(`${SUPABASE_URL}/storage/v1/object/public/${PHOTOS_BUCKET}/${SIZES_FOLDER}/${file}`, {
@@ -11,29 +12,19 @@ const download = (file: string): Promise<Response | null> =>
     signal: AbortSignal.timeout(TIMEOUT),
   }).catch(() => null)
 
-const send = (photo: Response, type: string, seconds: number) =>
-  new Response(photo.body, {
-    headers: {
-      "Content-Type": `image/${type}`,
-      "Cache-Control": `public, max-age=${seconds}`,
-      "Vercel-CDN-Cache-Control": `public, max-age=${seconds}`,
-    },
-  })
-
 /**
  * Copias de las fotos del portfolio. Pasan por aquí y no por un rewrite porque Supabase
  * añade una cookie y Vercel no guarda en caché las respuestas que la llevan.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
-  const [file, name, type] = FILE.exec((await params).file) ?? []
+  const [file, type] = FILE.exec((await params).file) ?? []
   if (!file) return new Response(null, { status: 404 })
 
   const photo = await download(file)
-  if (photo?.ok) return send(photo, type, YEAR)
-
-  // Las primeras copias eran WebP: sirven, por poco tiempo, hasta que se prepara la AVIF.
-  const old = type === "avif" ? await download(`${name}.webp`) : null
-  if (old?.ok) return send(old, "webp", 60)
-
-  return new Response(null, { status: photo && photo.status < 500 ? 404 : 502, headers: { "Cache-Control": "no-store" } })
+  if (!photo?.ok) {
+    return new Response(null, { status: photo && photo.status < 500 ? 404 : 502, headers: { "Cache-Control": "no-store" } })
+  }
+  return new Response(photo.body, {
+    headers: { "Content-Type": `image/${type}`, "Cache-Control": CACHE, "Vercel-CDN-Cache-Control": CACHE },
+  })
 }

@@ -28,9 +28,15 @@ const FIXED_PHOTOS: Record<string, number> = {
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
-/** Id con el que se guardaron las copias de la foto, o undefined si no puede tenerlas. */
-export function copyId(id: number | string, image: string): string | undefined {
-  if (UUID.test(String(id))) return String(id)
+export interface SizedPhoto {
+  id: number | string
+  image: string
+  resized?: boolean
+}
+
+/** Id con el que se guardaron las copias de la foto, o undefined si no las tiene. */
+export function copyId({ id, image, resized }: SizedPhoto): string | undefined {
+  if (UUID.test(String(id))) return resized ? String(id) : undefined
   if (!image.includes("/object/sign/")) return undefined
   const number = FIXED_PHOTOS[decodeURIComponent(image.split("?")[0].split("/").pop() ?? "")]
   return number ? `00000000-0000-4000-8000-${String(number).padStart(12, "0")}` : undefined

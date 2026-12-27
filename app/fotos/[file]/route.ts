@@ -1,14 +1,15 @@
 import { SIZES_FOLDER } from "@/lib/photo-sizes"
-import { PHOTOS_BUCKET, supabaseAdmin } from "@/lib/supabase-admin"
+import { PHOTOS_BUCKET, SUPABASE_URL } from "@/lib/supabase-admin"
 
 const FILE = /^([0-9a-f-]{36}-\d{3,4})\.(avif|webp)$/
 const TIMEOUT = 10_000
 const YEAR = 31536000
 
-function download(file: string): Promise<Response | null> {
-  const { data } = supabaseAdmin().storage.from(PHOTOS_BUCKET).getPublicUrl(`${SIZES_FOLDER}/${file}`)
-  return fetch(data.publicUrl, { cache: "no-store", signal: AbortSignal.timeout(TIMEOUT) }).catch(() => null)
-}
+const download = (file: string): Promise<Response | null> =>
+  fetch(`${SUPABASE_URL}/storage/v1/object/public/${PHOTOS_BUCKET}/${SIZES_FOLDER}/${file}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT),
+  }).catch(() => null)
 
 const send = (photo: Response, type: string, seconds: number) =>
   new Response(photo.body, {

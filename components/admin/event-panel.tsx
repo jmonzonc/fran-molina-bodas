@@ -178,6 +178,13 @@ export function EventPanel({
     })
   }
 
+  const closeMove = () => {
+    setMoveOpen(false)
+    setNotice("")
+    // Abierto desde el menú de una foto, no hay selección que conservar.
+    if (!moving) setPicked(new Set())
+  }
+
   const selectAll = () => {
     setNotice("")
     if (moving) return setPicked(new Set(event.photos.map(({ id }) => id)))
@@ -374,6 +381,13 @@ export function EventPanel({
                         <DropdownMenuItem className="min-h-11" disabled={dirty} onSelect={() => { setNotice(""); setFramed(photo) }}>
                           Ajustar encuadre
                         </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="min-h-11"
+                          disabled={dirty}
+                          onSelect={() => { setNotice(""); setPicked(new Set([photo.id])); setMoveOpen(true) }}
+                        >
+                          Pasar a otro evento
+                        </DropdownMenuItem>
                         {photo.visible && photo.id !== cover?.id && (
                           <DropdownMenuItem
                             className="min-h-11"
@@ -476,7 +490,7 @@ export function EventPanel({
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={moveOpen} onOpenChange={(isOpen) => !busy && setMoveOpen(isOpen)}>
+      <AlertDialog open={moveOpen} onOpenChange={(isOpen) => !isOpen && !busy && closeMove()}>
         <AlertDialogContent className="max-h-[90svh] overflow-y-auto">
           <form onSubmit={move} className="space-y-5">
             <AlertDialogHeader>

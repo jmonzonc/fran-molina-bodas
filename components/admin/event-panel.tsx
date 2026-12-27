@@ -28,7 +28,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { api, postJson, sendJson } from "@/lib/admin-api"
 import { MAX_VISIBLE, eventName, spread, type AdminEvent, type AdminPhoto, type Translations } from "@/lib/events"
-import { panelImage } from "@/lib/panel-image"
+import { thumbnail } from "@/lib/panel-image"
 
 type Mode = "show" | "pick" | "edit"
 
@@ -78,10 +78,9 @@ function Tile({
         }`}
       >
         <Image
-          src={panelImage(photo)}
+          {...thumbnail(photo)}
           alt=""
           fill
-          unoptimized
           className={`object-cover transition-[filter,opacity] duration-200 ${pressed || moving ? "" : "opacity-45 grayscale"}`}
         />
         {state && (
@@ -263,7 +262,7 @@ export function EventPanel({
           className="flex w-full items-center gap-4 rounded-2xl p-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-4"
         >
           <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-20">
-            {cover && <Image src={panelImage(cover)} alt="" fill unoptimized className="object-cover" />}
+            {cover && <Image {...thumbnail(cover)} alt="" fill className="object-cover" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block break-words font-serif text-lg leading-snug text-primary">{eventName(event)}</span>

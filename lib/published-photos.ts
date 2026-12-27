@@ -78,7 +78,7 @@ export async function fetchAdminEvents(): Promise<AdminEvent[]> {
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v5"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v6"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })

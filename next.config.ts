@@ -16,12 +16,9 @@ import type { NextConfig } from "next"
  *   3. Renombrar a minúsculas sin espacios: "Web's components" fuerza
  *      doble encoding (%2520) en cada URL.
  */
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://clmmicwprzdhnkbeczoi.supabase.co"
-
 const nextConfig: NextConfig = {
-  // Copias de reserva de las fotos del portfolio. Vercel no las guarda en caché: Supabase responde con una cookie.
+  // Los pósteres se piden en WebP; si el navegador admite AVIF, recibe ese archivo.
   rewrites: async () => ({
-    // Los pósteres se piden en WebP; si el navegador admite AVIF, recibe ese archivo.
     beforeFiles: [
       {
         source: "/images/v/:file(.*).webp",
@@ -29,12 +26,7 @@ const nextConfig: NextConfig = {
         destination: "/images/v/:file.avif",
       },
     ],
-    afterFiles: [
-      {
-        source: "/fotos/:file([0-9a-f-]+\\.webp)",
-        destination: `${SUPABASE_URL}/storage/v1/object/public/portfolio/v/:file`,
-      },
-    ],
+    afterFiles: [],
     fallback: [],
   }),
   headers: async () => [{ source: "/images/v/:file*", headers: [{ key: "Vary", value: "Accept" }] }],

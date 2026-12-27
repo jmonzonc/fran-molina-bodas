@@ -3,22 +3,19 @@
 import { useState } from "react"
 import Image, { type ImageProps } from "next/image"
 
-import { sizeUrl } from "@/lib/photo-sizes"
+import { copyId, sizeUrl, type SizedPhoto } from "@/lib/photo-sizes"
 
 export interface PortfolioImageProps extends Omit<ImageProps, "src" | "alt" | "loader" | "onError" | "unoptimized"> {
-  photo: { id: number | string; image: string; alt: string; resized?: boolean }
+  photo: SizedPhoto & { alt: string }
 }
 
-/** Si una falla, se prueba la siguiente en vez de dejar el hueco vacío. */
-type Source = "optimizer" | "copy" | "original"
+/** Si una falla, se prueba la siguiente en vez de dejar el hueco vacío. El optimizador gasta la cuota mensual de Vercel. */
+type Source = "copy" | "optimizer" | "original"
 
-/**
- * Foto del portfolio. Va primero el optimizador porque sus AVIF pesan la mitad y se quedan
- * en la caché de Vercel. Las copias WebP cubren sus fallos (p. ej. cuota mensual agotada).
- */
+/** Foto de Supabase: usa las copias ya preparadas y, si faltan, el optimizador. */
 export function PortfolioImage({ photo, ...props }: PortfolioImageProps) {
-  const [source, setSource] = useState<Source>("optimizer")
-  const id = String(photo.id)
+  const id = copyId(photo)
+  const [source, setSource] = useState<Source>(id ? "copy" : "optimizer")
 
   return (
     <Image
@@ -26,9 +23,9 @@ export function PortfolioImage({ photo, ...props }: PortfolioImageProps) {
       key={source}
       src={photo.image}
       alt={photo.alt}
-      loader={source === "copy" ? ({ width }) => sizeUrl(id, width) : undefined}
+      loader={source === "copy" && id ? ({ width }) => sizeUrl(id, width) : undefined}
       unoptimized={source === "original"}
-      onError={source === "original" ? undefined : () => setSource(source === "optimizer" && photo.resized ? "copy" : "original")}
+      onError={source === "original" ? undefined : () => setSource(source === "copy" ? "optimizer" : "original")}
     />
   )
 }

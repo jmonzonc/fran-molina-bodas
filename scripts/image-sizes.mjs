@@ -13,8 +13,8 @@ for (const photo of PHOTOS) {
   for (const width of WIDTHS) {
     const copy = sharp(photo).rotate().resize({ width, withoutEnlargement: true })
     const out = path.join(OUT, `${path.parse(photo).name}-${width}`)
-    // Lo mismo que hace next/image: con las qualities de next.config.ts, 72 pasa a 75; en AVIF resta 20.
-    await copy.clone().avif({ quality: 55, effort: 3 }).toFile(`${out}.avif`)
+    // Los ajustes con los que sirve Vercel la calidad 75 (la 72 pasa a 75): en AVIF, 75 × 50/80.
+    await copy.clone().avif({ quality: 47, effort: 3 }).toFile(`${out}.avif`)
     await copy.clone().webp({ quality: 75 }).toFile(`${out}.webp`)
   }
 }

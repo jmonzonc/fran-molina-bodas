@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { Fragment } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { Check, MapPin } from "lucide-react"
 
@@ -18,6 +17,7 @@ import { TextLink } from "@/components/text-link"
 import { Container, Section } from "@/components/ui/container"
 import { HeroVideo } from "@/components/hero-video"
 import { LocationGallery } from "@/components/location-gallery"
+import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 import { RevealImage } from "@/components/servicios/reveal-image"
 import { Spotlight } from "@/components/spotlight"
 import { YouTubeFacade } from "@/components/youtube-facade"
@@ -149,9 +149,8 @@ export function LocationPage({ data: d }: { data: LocationData }) {
                 className="absolute inset-0"
               />
             ) : (
-              <Image
-                src={d.heroImage}
-                alt={d.heroAlt}
+              <PortfolioImage
+                photo={{ id: d.heroImage, image: d.heroImage, alt: d.heroAlt }}
                 fill
                 priority
                 fetchPriority="high"

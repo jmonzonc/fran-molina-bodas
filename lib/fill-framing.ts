@@ -18,10 +18,10 @@ export async function fillFraming(events: AdminEvent[]): Promise<void> {
 
   for (let start = 0; start < pending.length; start += BATCH) {
     const photos: { id: string; framing: Framing }[] = []
-    for (const { id, url } of pending.slice(start, start + BATCH)) {
+    for (const photo of pending.slice(start, start + BATCH)) {
       try {
-        const response = await fetch(panelImage(url))
-        if (response.ok) photos.push({ id, framing: await findFraming(await response.blob()) })
+        const response = await fetch(panelImage(photo))
+        if (response.ok) photos.push({ id: photo.id, framing: await findFraming(await response.blob()) })
       } catch {
         continue
       }

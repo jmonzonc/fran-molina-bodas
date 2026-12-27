@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 
+import { fixedCopy } from "@/lib/photo-sizes"
+
 interface HeroVideoProps {
   /** MP4 (H.264). Debe estar codificado con -movflags +faststart. */
   srcMp4: string
@@ -130,12 +132,14 @@ export function HeroVideo({
   }, [shouldLoad, videoFailed, attemptPlay])
 
   const showVideo = shouldLoad && !videoFailed
+  const posterCopy = fixedCopy(poster)
 
   return (
     <div className={className} style={{ backgroundColor: fallbackColor }}>
       {!posterFailed && (
         <Image
           src={poster}
+          loader={posterCopy && (({ width }) => posterCopy(width))}
           alt={posterAlt}
           fill
           priority

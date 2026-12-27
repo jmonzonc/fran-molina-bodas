@@ -1,11 +1,11 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import Image from "next/image"
 
 import type { GalleryItem } from "@/lib/portfolio-data"
 import { useI18n } from "@/components/i18n-provider"
 import { Lightbox } from "@/components/lightbox"
+import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 
 const CELL = [
   "col-span-2 h-[clamp(18rem,60vw,28rem)] lg:row-span-2",
@@ -33,9 +33,8 @@ export function LocationGallery({ photos }: { photos: GalleryItem[] }) {
             aria-label={`${t.portfolio.enlarge}: ${p.alt}`}
             className={`velo-foto foco-interior sobre-oscuro group relative cursor-zoom-in overflow-hidden rounded-2xl bg-muted lg:h-auto ${CELL[i % CELL.length]}`}
           >
-            <Image
-              src={p.image}
-              alt={p.alt}
+            <PortfolioImage
+              photo={p}
               fill
               quality={85}
               sizes={i === 0 || i === 3 ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}

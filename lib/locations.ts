@@ -86,7 +86,7 @@ function priceFaq(city: string, extra = ""): LocationFaq {
       `La preboda y la postboda empiezan en ${P(ATOMIC_PRICES.preboda)} cada una. ` +
       `El reportaje de fotografía de boda, desde ${P(ATOMIC_PRICES.bodaFoto)}; el vídeo, desde ${P(ATOMIC_PRICES.bodaVideo)}; ` +
       `y la Boda Completa con foto y vídeo, desde ${P(BODA_COMPLETA.priceNumeric)} (${P(BODA_COMPLETA.savings)} menos que por separado). ` +
-      `El Pack Completo con preboda, boda, Same Day Edit y postboda sale desde ${P(PACK_COMPLETO.priceNumeric)}.` +
+      `El Pack Completo con preboda, foto boda, vídeo boda, Same Day Edit y postboda sale desde ${P(PACK_COMPLETO.priceNumeric)}.` +
       (extra ? ` ${extra}` : ""),
   }
 }

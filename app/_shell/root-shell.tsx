@@ -256,7 +256,7 @@ const localBusinessSchema = {
       ),
       offer(
         PACK_COMPLETO.name,
-        `Preboda + Boda Completa (foto y vídeo, ${DELIVERABLES.coverageHours}h+) + Same Day Edit + Postboda. ${DELIVERABLES.photosWedding}+ fotos editadas, highlight reel y galería online privada descargable. Ahorro de ${PACK_COMPLETO.savingsLabel} frente a la contratación por separado.`,
+        `Preboda + Foto Boda + Vídeo Boda (${DELIVERABLES.coverageHours}h+) + Same Day Edit + Postboda. ${DELIVERABLES.photosWedding}+ fotos editadas, highlight reel y galería online privada descargable. Ahorro de ${PACK_COMPLETO.savingsLabel} frente a la contratación por separado.`,
         PACK_COMPLETO.priceNumeric,
       ),
     ],

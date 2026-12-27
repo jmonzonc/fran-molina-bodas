@@ -26,6 +26,8 @@ export interface AdminPhoto {
   shared: boolean
   /** Sin valor hasta que el panel busca las caras. */
   framing: Framing | null
+  /** Copias en varios anchos ya preparadas. */
+  resized: boolean
 }
 
 export interface AdminEvent extends EventData {

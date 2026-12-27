@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import { notFound, permanentRedirect } from "next/navigation"
 
 import { BUSINESS_INFO, SITE_URL } from "@/lib/config"
@@ -22,6 +21,7 @@ import { Container, Section } from "@/components/ui/container"
 import { ContactSection } from "@/components/contact-section"
 import { Footer } from "@/components/footer"
 import { TextLink } from "@/components/text-link"
+import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 import { EventGallery } from "@/components/portfolio/event-gallery"
 
 export interface EventPageProps {
@@ -103,9 +103,8 @@ export async function EventPage({ lang, params }: EventPageProps & { lang: Local
       <main>
         <section data-alianzas="" className="hero-v2 sobre-oscuro relative h-[72svh] min-h-[480px] w-full overflow-hidden bg-[#0f1a2b]">
           <div className="hero-v2-media absolute inset-0 [container-type:size]">
-            <Image
-              src={cover.image}
-              alt={cover.alt}
+            <PortfolioImage
+              photo={cover}
               fill
               priority
               fetchPriority="high"

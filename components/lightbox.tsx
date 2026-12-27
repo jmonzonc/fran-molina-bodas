@@ -1,16 +1,17 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { EASE_SUAVE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
+import { PortfolioImage } from "@/components/portfolio/portfolio-image"
 
 export interface Slide {
   id: number | string
   image: string
+  resized?: boolean
   alt: string
   caption: string
   eyebrow?: string
@@ -122,9 +123,8 @@ export function Lightbox({
                 transition={{ duration: 0.45, ease: EASE_SUAVE }}
               >
                 <div className="relative h-full w-full" data-alianzas="">
-                  <Image
-                    src={item.image}
-                    alt={item.alt}
+                  <PortfolioImage
+                    photo={item}
                     fill
                     quality={90}
                     sizes="100vw"

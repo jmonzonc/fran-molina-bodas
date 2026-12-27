@@ -19,15 +19,12 @@ import type { NextConfig } from "next"
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://clmmicwprzdhnkbeczoi.supabase.co"
 
 const nextConfig: NextConfig = {
-  // Copias de las fotos del portfolio: se sirven desde nuestro dominio y se quedan en la caché de Vercel.
+  // Copias de reserva de las fotos del portfolio. Vercel no las guarda en caché: Supabase responde con una cookie.
   rewrites: async () => [
     {
       source: "/fotos/:file([0-9a-f-]+\\.webp)",
       destination: `${SUPABASE_URL}/storage/v1/object/public/portfolio/v/:file`,
     },
-  ],
-  headers: async () => [
-    { source: "/fotos/:file*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }] },
   ],
   experimental: {
     viewTransition: true,

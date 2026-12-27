@@ -9,12 +9,15 @@ export interface PortfolioImageProps extends Omit<ImageProps, "src" | "alt" | "l
   photo: { id: number | string; image: string; alt: string; resized?: boolean }
 }
 
-/** De más rápida a más lenta. Si una falla, se prueba la siguiente en vez de dejar el hueco vacío. */
-type Source = "copy" | "optimizer" | "original"
+/** Si una falla, se prueba la siguiente en vez de dejar el hueco vacío. */
+type Source = "optimizer" | "copy" | "original"
 
-/** Foto del portfolio: usa las copias ya preparadas y, si faltan, el optimizador. */
+/**
+ * Foto del portfolio. Va primero el optimizador porque sus AVIF pesan la mitad y se quedan
+ * en la caché de Vercel. Las copias WebP cubren sus fallos (p. ej. cuota mensual agotada).
+ */
 export function PortfolioImage({ photo, ...props }: PortfolioImageProps) {
-  const [source, setSource] = useState<Source>(photo.resized ? "copy" : "optimizer")
+  const [source, setSource] = useState<Source>("optimizer")
   const id = String(photo.id)
 
   return (
@@ -25,7 +28,7 @@ export function PortfolioImage({ photo, ...props }: PortfolioImageProps) {
       alt={photo.alt}
       loader={source === "copy" ? ({ width }) => sizeUrl(id, width) : undefined}
       unoptimized={source === "original"}
-      onError={source === "original" ? undefined : () => setSource(source === "copy" ? "optimizer" : "original")}
+      onError={source === "original" ? undefined : () => setSource(source === "optimizer" && photo.resized ? "copy" : "original")}
     />
   )
 }

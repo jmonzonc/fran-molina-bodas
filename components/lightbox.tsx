@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
+import { getWhatsAppLink } from "@/lib/config"
 import { EASE_SUAVE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
 import { PortfolioImage } from "@/components/portfolio/portfolio-image"
+import { WhatsAppIcon } from "@/components/whatsapp-icon"
 
 export interface Slide {
   id: number | string
@@ -32,7 +34,7 @@ export function Lightbox({
   const ref = useRef<HTMLDialogElement>(null)
   const startX = useRef<number | null>(null)
   const [direction, setDirection] = useState(0)
-  const { t } = useI18n()
+  const { t, c } = useI18n()
 
   useEffect(() => {
     const dialog = ref.current
@@ -100,15 +102,28 @@ export function Lightbox({
             <p className="font-serif text-base italic text-muted-foreground">
               {several && `${(position ?? 0) + 1} / ${total}`}
             </p>
-            <button
-              type="button"
-              onClick={onClose}
-              autoFocus
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15"
-              aria-label={t.portfolio.close}
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+            {/* Cerrar va primero en el DOM: showModal() enfoca el primer control */}
+            <div className="flex flex-row-reverse items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                autoFocus
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-accent/50 text-primary transition-colors duration-300 hover:border-accent hover:bg-accent/15"
+                aria-label={t.portfolio.close}
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <a
+                href={getWhatsAppLink(c.whatsapp.general)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.floating.aria}
+                data-lead="whatsapp_visor"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-[#1a365d] transition-colors duration-300 hover:bg-[#dcb287]"
+              >
+                <WhatsAppIcon className="h-5 w-5" />
+              </a>
+            </div>
           </div>
 
           <div className="relative min-h-0 overflow-hidden">

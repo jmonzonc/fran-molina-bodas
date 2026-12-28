@@ -283,7 +283,7 @@ export function Navbar() {
             transition={{ duration: 0.4, ease: EASE }}
             className="overflow-hidden border-t border-white/10 bg-[#111827]/98 backdrop-blur-md lg:hidden"
           >
-            <div className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 py-4 md:max-h-[calc(100dvh-5rem)]">
+            <div className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 pb-24 pt-4 md:max-h-[calc(100dvh-5rem)]">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}

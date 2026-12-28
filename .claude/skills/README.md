@@ -14,7 +14,7 @@ trabajar en este repo. Cada carpeta conserva su licencia original.
 | `shader-glsl`, `threejs-animation`, `particle-system` | iart-ai/webgl-animation-skills | MIT | Shaders y WebGL. Las dos últimas, solo si el proyecto usa Three.js |
 | `scroll-craft` | nateherkai/scroll-craft | MIT | Landings guiadas por scroll. Quitados `scripts/kie.mjs` (sube imágenes a kie.ai, de pago) y `allowed-tools`, que preaprobaba Bash. Necesita Chrome, ffmpeg y `playwright-core` |
 | `playwright-skill` | lackeyjb/playwright-skill | MIT | Pruebas en navegador. En local, `npm run setup`; en la nube Playwright ya está instalado. Quitado `allowed-tools` |
-| `seo` y 25 `seo-*` (todas menos `seo-audit`), más los agentes de `.claude/agents` | AgriciDaniel/claude-seo 3.0.1 (`63e1a59`) | MIT | Auditoría SEO completa, SEO local, mapas, contenidos, GEO y APIs de Google. Ver «claude-seo» |
+| `seo` y 24 `seo-*` (todas menos `seo-audit`), más los agentes de `.claude/agents` | AgriciDaniel/claude-seo 3.0.1 (`63e1a59`) | MIT | Auditoría SEO completa, SEO local, mapas, contenidos, GEO y APIs de Google. Ver «claude-seo» |
 | `geo-optimizer` | Auriti-Labs/geo-optimizer-skill 4.34.1 (`a8074e4`) | MIT | Puntuación 0-100 de preparación para buscadores con IA (`geo audit`). Añadida la decisión de no usar `llms.txt` |
 | `blender-*` (28) | EL4CTEO/blender-skills 2.1.3 (`d26a132`) | MIT | Modelado, materiales, luz, render y exportación a web. Sin cambios. Ver «Blender» |
 
@@ -30,8 +30,8 @@ Copiada el 2026-12-28. Cambios respecto al origen:
 - Su `seo-audit` se llama aquí `seo-site-audit`, porque `seo-audit` ya era la de marketingskills.
 - Rutas adaptadas: no está instalada como plugin. Ejecutar siempre desde la raíz del repo.
 - Sin `seo-posthog`, `seo-shopify`, `seo-image-gen` ni `seo-ecommerce` (piden otros servicios o no aplican).
-- Sin hooks. El aviso de gasto de DataForSEO del plugin no está activo: no hacer ninguna consulta
-  de pago sin un sí explícito de Jose.
+- Sin hooks y sin `seo-dataforseo`: Jose descartó DataForSEO y BlogSEO (2026-12-28). Si otra skill
+  propone DataForSEO, usar su alternativa gratuita.
 - Añadido `seo/scripts/preparar-nube.sh`. En la nube, en la misma shell que el comando:
   `source .claude/skills/seo/scripts/preparar-nube.sh && .claude/skills/seo/scripts/claude-seo run page_checks.py --url https://www.franmomarchbodas.es/ --json`
 
@@ -39,7 +39,9 @@ Copiada el 2026-12-28. Cambios respecto al origen:
 
 - Sin interfaz, también en la nube: `uv venv --python 3.13 <dir>` y `uv pip install bpy==5.3.1`. Los scripts
   de cada skill se importan y se llaman con `run()`; `run_in_blender.py` sí necesita el Blender completo.
-- Con el MCP: Blender abierto con el add-on de MCP for Blender (`uvx mcp-for-blender install-addon`).
+- Con el MCP, en la nube: `.claude/tools/blender-nube.sh` descarga Blender 5.2.5 LTS, instala el add-on, activa
+  Poly Haven y lo deja abierto en una pantalla virtual. Sirve también para `run_in_blender.py` (con `BLENDER_EXE`).
+- Con el MCP, en un ordenador: Blender abierto y el add-on (`uvx mcp-for-blender install-addon`).
 - Poly Haven: assets CC0, API gratuita sin clave (`api.polyhaven.com`, con un User-Agent propio).
 
 ## MCP (`.mcp.json`)

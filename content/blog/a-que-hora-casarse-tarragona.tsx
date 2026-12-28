@@ -57,19 +57,19 @@ export const horaCeremonia: BlogPost = {
           />
           <p>
             Dentro de un mismo mes la hora se mueve bastante. En septiembre el sol se pone unos 50 minutos más tarde el
-            día 1 que el 30, así que mirad vuestra fecha exacta en una tabla diaria como la de{" "}
+            día 1 que el 30. Mirad vuestra fecha exacta en una tabla diaria como la de{" "}
             <Source href="https://www.gaisma.com/en/location/tarragona.html">Gaisma para Tarragona</Source>.
           </p>
           <p>
             El cambio de hora también cuenta. En 2027 los relojes se adelantan el 28 de marzo y se atrasan el 31 de
-            octubre: una boda el 30 de octubre tiene una hora más de tarde que otra el 6 de noviembre.
+            octubre. Una boda el 30 de octubre tiene una hora más de tarde que otra el 6 de noviembre.
           </p>
         </>
       ),
     },
     {
       id: "dos-horas",
-      title: "Por qué dos horas antes",
+      title: "Por qué casarse dos horas antes de la puesta de sol",
       body: (
         <>
           <p>
@@ -103,7 +103,7 @@ export const horaCeremonia: BlogPost = {
           <p>
             La costa de Tarragona mira al sureste. El sol sale sobre el agua y, en temporada de bodas, se pone tierra
             adentro. En una ceremonia de tarde en la playa el mar queda iluminado de lado o de frente, con un azul más
-            limpio, y el sol baja por detrás de los pinos o de los edificios.
+            limpio. El sol baja por detrás de los pinos o de los edificios.
           </p>
           <p>
             Para ver el sol sobre el mar hay que madrugar: a mediados de junio sale a las 6:22 y a mediados de septiembre,

@@ -152,7 +152,7 @@ export const lugaresPreboda: BlogPost = {
     },
     {
       id: "preparar",
-      title: "Cuándo hacerla y qué llevar",
+      title: "Cuándo hacer la preboda y qué llevar",
       body: (
         <>
           <p>

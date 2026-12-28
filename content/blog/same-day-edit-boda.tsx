@@ -32,7 +32,7 @@ export const sameDayEdit: BlogPost = {
   sections: [
     {
       id: "ejemplo",
-      title: "Un ejemplo real",
+      title: "Un ejemplo real, en vídeo",
       body: (
         <div className="my-6">
           <YouTubeFacade videoId={VIDEO_IDS.sde} title="Same Day Edit de boda" id="video-same-day-edit" label="Ver el vídeo" />
@@ -42,7 +42,7 @@ export const sameDayEdit: BlogPost = {
     },
     {
       id: "contenido",
-      title: "Qué sale y qué queda fuera",
+      title: "Qué sale en un Same Day Edit y qué queda fuera",
       body: (
         <>
           <p>
@@ -79,7 +79,7 @@ export const sameDayEdit: BlogPost = {
     },
     {
       id: "precio",
-      title: "Cuánto cuesta añadirlo",
+      title: "Cuánto cuesta un Same Day Edit",
       body: (
         <>
           <p>Se añade a cualquier cobertura de vídeo. Estas son las combinaciones con nuestros precios:</p>
@@ -124,7 +124,7 @@ export const sameDayEdit: BlogPost = {
             cuando hay invitados que no pudieron llegar a la ceremonia.
           </p>
           <p>
-            Es mejor gastar ese dinero en otra cosa si la cena es de pie, si la terraza no se oscurece a tiempo o si ya tenéis
+            Es mejor gastar ese dinero en otra cosa si la cena es de pie, si la terraza no se oscurece a tiempo. También si ya tenéis
             tres discursos y dos sorpresas para la misma media hora. En{" "}
             <Source href="https://www.bodas.net/articulos/same-day-edit--c1816">Bodas.net</Source> recuerdan además que hacen
             falta dos profesionales, uno grabando y otro montando: preguntad cómo lo organiza quien contratéis.

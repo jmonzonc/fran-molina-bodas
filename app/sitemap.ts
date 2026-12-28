@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next"
 
+import { BLOG_PATH, postPath } from "@/lib/blog/config"
+import { POSTS, latestUpdate } from "@/lib/blog/posts"
 import { SITE_URL } from "@/lib/config"
 import { eventAlternates, eventPath, getPublishedEvents, isIndexable } from "@/lib/published-photos"
 import { LOCALES, languageAlternates, type RouteKey } from "@/lib/i18n/config"
@@ -16,10 +18,10 @@ const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
   home: "2026-12-27",
   portfolio: "2026-12-23",
   services: "2026-12-27",
-  tarragona: "2026-12-27",
-  barcelona: "2026-12-27",
-  girona: "2026-12-27",
-  videoTarragona: "2026-12-27",
+  tarragona: "2026-12-28",
+  barcelona: "2026-12-28",
+  girona: "2026-12-28",
+  videoTarragona: "2026-12-28",
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -48,5 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages },
     }))
   })
-  return [...pages, ...eventPages]
+  const blogPages = [
+    { url: `${SITE_URL}${BLOG_PATH}`, lastModified: latestUpdate },
+    ...POSTS.map((post) => ({ url: `${SITE_URL}${postPath(post.slug)}`, lastModified: post.updated })),
+  ]
+  return [...pages, ...eventPages, ...blogPages]
 }

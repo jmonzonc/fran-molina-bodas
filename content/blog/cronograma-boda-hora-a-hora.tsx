@@ -2,7 +2,7 @@ import type { BlogPost } from "@/lib/blog/types"
 import { DELIVERABLES } from "@/lib/config"
 import { postPath } from "@/lib/blog/config"
 import { ROUTES } from "@/lib/i18n/config"
-import { A, DataTable, Source } from "@/components/blog/article-parts"
+import { A, DataTable, Quote, Source } from "@/components/blog/article-parts"
 
 export const cronogramaBoda: BlogPost = {
   slug: "cronograma-boda-hora-a-hora",
@@ -55,7 +55,7 @@ export const cronogramaBoda: BlogPost = {
             <Source href="https://www.bodas.net/articulos/timing-boda-escaleta-plantilla-y-ejemplo-horario--c9953">
               escaleta de Bodas.net
             </Source>{" "}
-            (ceremonia de 45 a 60 minutos, cóctel de hora y media a dos horas, banquete de 2 a 2 horas y media). Para otro mes,
+            (ceremonia de 45 a 60 minutos, cóctel de hora y media a dos horas, banquete de 2 a 2 horas y media). Una civil sin lecturas puede quedarse en 20 o 30 minutos. Para otro mes,
             moved todo el bloque según la <A href={postPath("a-que-hora-casarse-tarragona")}>puesta de sol en Tarragona</A>.
           </p>
         </>
@@ -63,25 +63,37 @@ export const cronogramaBoda: BlogPost = {
     },
     {
       id: "retrasos",
-      title: "Dónde se pierde el tiempo",
+      title: "¿Dónde se pierde el tiempo?",
       body: (
-        <ul>
-          <li>
-            <strong>Peluquería y maquillaje.</strong> Pedid que la persona que se casa no sea la última. Si hay retraso, que lo
-            absorba otra.
-          </li>
-          <li>
-            <strong>Las felicitaciones.</strong> Con 120 invitados y 15 segundos cada uno son 30 minutos. Podéis saludar en el
-            cóctel, mesa a mesa.
-          </li>
-          <li>
-            <strong>Los traslados.</strong> Contad desde que sale el último coche, aparcar incluido.
-          </li>
-          <li>
-            <strong>La entrada al banquete.</strong> Sentar a 100 personas lleva entre 15 y 20 minutos aunque el comedor esté
-            listo.
-          </li>
-        </ul>
+        <>
+          <Quote
+            text="…las bodas nunca van al minuto"
+            author="Inés de la Fuente"
+            source="Bodas.net"
+            href="https://www.bodas.net/articulos/timing-boda-escaleta-plantilla-y-ejemplo-horario--c9953"
+          />
+          <p>
+            El mismo artículo aconseja dejar entre 10 y 15 minutos libres entre un bloque y el siguiente. Estos cuatro momentos
+            son los que se los comen:
+          </p>
+          <ul>
+            <li>
+              <strong>Peluquería y maquillaje.</strong> Pedid que la persona que se casa no sea la última. Si hay retraso, que lo
+              absorba otra.
+            </li>
+            <li>
+              <strong>Las felicitaciones.</strong> Con 120 invitados y 15 segundos cada uno son 30 minutos. Podéis saludar en el
+              cóctel, mesa a mesa.
+            </li>
+            <li>
+              <strong>Los traslados.</strong> Contad desde que sale el último coche, aparcar incluido.
+            </li>
+            <li>
+              <strong>La entrada al banquete.</strong> Sentar a 100 personas lleva entre 15 y 20 minutos aunque el comedor esté
+              listo.
+            </li>
+          </ul>
+        </>
       ),
     },
     {
@@ -114,7 +126,7 @@ export const cronogramaBoda: BlogPost = {
     },
     {
       id: "horas",
-      title: "Cuántas horas de fotógrafo hacen falta",
+      title: "¿Cuántas horas de fotógrafo hacen falta?",
       body: (
         <>
           <p>
@@ -127,6 +139,43 @@ export const cronogramaBoda: BlogPost = {
             Cuando el horario esté cerrado, enviad la misma versión a la finca, al fotógrafo, a la música y a la persona que
             coordine. Con un teléfono de contacto que no sea el vuestro.
           </p>
+        </>
+      ),
+    },
+  ],
+  faqs: [
+    {
+      question: "¿Cuánto dura una ceremonia civil?",
+      answer: (
+        <>
+          Entre 20 y 30 minutos si es sencilla, según Bodas.net. Con lecturas, votos y música se acerca a los 50 minutos del
+          ejemplo. Una religiosa va de 45 a 60.
+        </>
+      ),
+    },
+    {
+      question: "¿A qué hora hay que citar a los invitados?",
+      answer: (
+        <>
+          Media hora antes de la ceremonia. Con ceremonia a las 18:00, poned las 17:30 en la invitación: da tiempo a aparcar,
+          saludar y sentarse.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuándo se hacen las fotos de pareja?",
+      answer: (
+        <>
+          En la última media hora de sol, con el cóctel empezado. En el ejemplo de septiembre, de 19:30 a 20:00.
+        </>
+      ),
+    },
+    {
+      question: "¿A qué hora empieza el baile?",
+      answer: (
+        <>
+          Unas cinco horas y media después de la ceremonia: hacia las 23:30 si os casáis a las 18:00. Preguntad a la finca hasta
+          qué hora deja poner música antes de cerrar el horario.
         </>
       ),
     },

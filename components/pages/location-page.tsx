@@ -12,7 +12,7 @@ import { portfolioById } from "@/lib/portfolio-data"
 import { getPosts } from "@/lib/blog/posts"
 import { cta } from "@/lib/cta"
 import { offerPrice } from "@/lib/format"
-import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
+import { faqSchema, webPageSchema, youtubeVideoSchema } from "@/lib/schema"
 import { PostCards } from "@/components/blog/post-cards"
 import { FaqItem } from "@/components/faq-item"
 import { TextLink } from "@/components/text-link"
@@ -81,6 +81,7 @@ export function locationMetadata(d: LocationData): Metadata {
 function schemas(d: LocationData) {
   const url = `${SITE_URL}/${d.slug}`
   return [
+    webPageSchema(d.key, d.lang, d.metaTitle, d.metaDescription),
     {
       "@context": "https://schema.org",
       "@type": "Service",

@@ -1,6 +1,7 @@
-import { ROUTES, type Locale } from "@/lib/i18n/config"
+import { ROUTES, type Locale, type RouteKey } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
 import { SITE_URL } from "@/lib/config"
+import { LAST_CONTENT_UPDATE } from "@/lib/content-dates"
 import { VIDEO_IDS } from "@/lib/locations"
 
 /**
@@ -21,6 +22,23 @@ export function faqSchema(faqs: { question: string; answer: string }[], lang: Lo
       name: f.question,
       acceptedAnswer: { "@type": "Answer", text: f.answer },
     })),
+  }
+}
+
+/** La página y cuándo cambió su contenido por última vez. */
+export function webPageSchema(key: RouteKey, lang: Locale, name: string, description: string) {
+  const url = `${SITE_URL}${key === "home" && lang === "es" ? "" : ROUTES[lang][key]}`
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${url}#pagina`,
+    url,
+    name,
+    description,
+    inLanguage: IN_LANGUAGE[lang],
+    dateModified: LAST_CONTENT_UPDATE[key],
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#business` },
   }
 }
 

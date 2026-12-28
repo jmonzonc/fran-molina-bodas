@@ -621,6 +621,13 @@ main { background: var(--background); }
   line-height: 1.18;
   scroll-margin-top: 6rem;
 }
+.articulo > h3 {
+  margin: 1.9rem 0 0.5rem;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
 .articulo p + p,
 .articulo p + ul,
 .articulo p + ol,

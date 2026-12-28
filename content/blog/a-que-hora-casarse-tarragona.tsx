@@ -69,7 +69,7 @@ export const horaCeremonia: BlogPost = {
     },
     {
       id: "dos-horas",
-      title: "Por qué casarse dos horas antes de la puesta de sol",
+      title: "¿Por qué casarse dos horas antes de la puesta de sol?",
       body: (
         <>
           <p>
@@ -82,7 +82,7 @@ export const horaCeremonia: BlogPost = {
               <Source href="https://www.bodas.net/articulos/timing-boda-escaleta-plantilla-y-ejemplo-horario--c9953">
                 escaleta de referencia de Bodas.net
               </Source>
-              .
+              . Una civil corta puede quedarse en 20 o 30: entonces basta con hora y media.
             </li>
             <li><strong>Felicitaciones y foto de grupo:</strong> unos 20 minutos.</li>
             <li><strong>Fotos de pareja:</strong> los 40 minutos que quedan, con el cóctel ya en marcha.</li>
@@ -155,7 +155,7 @@ export const horaCeremonia: BlogPost = {
     },
     {
       id: "sin-dorada",
-      title: "Si la hora ya está cerrada",
+      title: "¿Y si la hora ya está cerrada?",
       body: (
         <>
           <p>
@@ -169,6 +169,44 @@ export const horaCeremonia: BlogPost = {
             También podéis llevar el vestido a una{" "}
             <A href={`${ROUTES.es.services}#postboda`}>sesión de postboda</A> otro día.
           </p>
+        </>
+      ),
+    },
+  ],
+  faqs: [
+    {
+      question: "¿A qué hora se pone el sol en Tarragona en junio?",
+      answer: (
+        <>
+          El 15 de junio de 2027 se pone a las 21:29 y la luz dorada empieza hacia las 20:50. Con la ceremonia a las 19:30
+          llegáis a tiempo.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuánto dura la hora dorada?",
+      answer: (
+        <>
+          En Tarragona, entre 35 y 45 minutos, contados desde que el sol baja de 6 grados sobre el horizonte hasta que se
+          pone. El nombre engaña un poco: no llega a la hora.
+        </>
+      ),
+    },
+    {
+      question: "¿A qué hora casarse en septiembre?",
+      answer: (
+        <>
+          A las 18:00 si la boda es a mediados de mes, porque el sol se pone a las 20:05. La primera semana podéis empezar
+          unos 15 minutos más tarde y la última conviene adelantar otros tantos.
+        </>
+      ),
+    },
+    {
+      question: "¿Se pueden hacer las fotos de pareja antes de la ceremonia?",
+      answer: (
+        <>
+          Sí. Ganáis media hora de cóctel y a cambio os veis antes del altar. En verano, a esa hora el sol está alto: buscad
+          un sitio con sombra.
         </>
       ),
     },

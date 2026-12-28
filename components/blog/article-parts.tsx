@@ -60,6 +60,18 @@ export function A({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href}>{children}</Link>
 }
 
+/** Cita literal con autoría. */
+export function Quote({ text, author, source, href }: { text: string; author: string; source: string; href: string }) {
+  return (
+    <blockquote cite={href} className="my-8 border-l-2 border-accent pl-5">
+      <p className="font-serif text-h3 leading-snug text-primary">«{text}»</p>
+      <footer className="mt-2 text-sm">
+        {author}, <cite className="not-italic"><Source href={href}>{source}</Source></cite>
+      </footer>
+    </blockquote>
+  )
+}
+
 /** Fuente externa. */
 export function Source({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener">{children}</a>

@@ -6,6 +6,11 @@ export interface BlogSection {
   body: ReactNode
 }
 
+export interface BlogFaq {
+  question: string
+  answer: ReactNode
+}
+
 export interface BlogPost {
   slug: string
   /** H1 y titular en los listados. */
@@ -21,6 +26,8 @@ export interface BlogPost {
   /** Respuesta directa a la búsqueda, antes del desarrollo. */
   answer: ReactNode
   sections: BlogSection[]
+  /** Dudas que el texto no resuelve o que se buscan tal cual. */
+  faqs: BlogFaq[]
   cta: { title: string; text: string; label: string; message: string }
   related: string[]
 }

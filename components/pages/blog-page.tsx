@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { BLOG_PATH, postPath } from "@/lib/blog/config"
-import { POSTS } from "@/lib/blog/posts"
+import { POSTS, latestUpdate } from "@/lib/blog/posts"
 import { BUSINESS_INFO, SITE_URL } from "@/lib/config"
 import { IN_LANGUAGE, breadcrumbSchema } from "@/lib/schema"
 import { Container, Section } from "@/components/ui/container"
@@ -54,6 +54,7 @@ export function BlogPage() {
               description: DESCRIPTION,
               url: URL,
               inLanguage: IN_LANGUAGE.es,
+              dateModified: latestUpdate,
               publisher: { "@id": `${SITE_URL}/#business` },
               blogPost: POSTS.map((post) => ({
                 "@type": "BlogPosting",

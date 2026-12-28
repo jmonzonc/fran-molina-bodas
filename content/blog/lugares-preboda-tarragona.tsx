@@ -118,12 +118,12 @@ export const lugaresPreboda: BlogPost = {
     },
     {
       id: "permisos",
-      title: "Permisos para una sesión de fotos en Tarragona",
+      title: "¿Hace falta permiso para una sesión de fotos en Tarragona?",
       body: (
         <>
           <p>
             El Ayuntamiento lo gestiona a través de la Tarragona Film Office. Hay{" "}
-            <Source href="https://tarragona.cat/film-office/procedures/filming-or-photography-permit-application-for-small-crews-free-permit">
+            <Source href="https://www.tarragona.cat/film-office/tramites/comunicacion-de-rodaje-o-sesion-fotografica-para-equipos-reducidos-permiso-gratuito?set_language=es">
               una comunicación gratuita para equipos pequeños
             </Source>{" "}
             que cubre la vía pública y los recintos municipales en horario de apertura, con estas condiciones:
@@ -172,6 +172,44 @@ export const lugaresPreboda: BlogPost = {
             {DELIVERABLES.photosSession} fotos editadas y cuesta {formatEURProse(ATOMIC_PRICES.preboda)} sin IVA. En la
             provincia de Tarragona no se cobra desplazamiento.
           </p>
+        </>
+      ),
+    },
+  ],
+  faqs: [
+    {
+      question: "¿Cuánto cuesta una sesión de preboda?",
+      answer: (
+        <>
+          La nuestra, {formatEURProse(ATOMIC_PRICES.preboda)} sin IVA. Son entre 2 y 3 horas y más de{" "}
+          {DELIVERABLES.photosSession} fotos editadas, en galería privada descargable.
+        </>
+      ),
+    },
+    {
+      question: "¿Qué diferencia hay entre preboda y postboda?",
+      answer: (
+        <>
+          La preboda se hace meses antes, con vuestra ropa. La postboda, después de la boda, con el vestido y el traje, y sin
+          invitados esperando.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuántos lugares caben en una sesión?",
+      answer: (
+        <>
+          Dos, si están cerca. La platja Llarga y el Bosc de la Marquesa van seguidos, y de la Part Alta al Balcó del
+          Mediterrani hay cinco minutos andando.
+        </>
+      ),
+    },
+    {
+      question: "¿Qué mes es mejor para la preboda?",
+      answer: (
+        <>
+          Mayo, junio y septiembre para la costa, con tardes largas y menos gente que en agosto. Para el viñedo del Priorat,
+          de mediados de octubre a principios de noviembre.
         </>
       ),
     },

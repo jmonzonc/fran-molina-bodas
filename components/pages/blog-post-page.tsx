@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
+import { Fragment, isValidElement, type ReactNode } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import type { BlogPost } from "@/lib/blog/types"
 import { BLOG_PATH, postPath } from "@/lib/blog/config"
 import { POSTS, getPost, getPosts } from "@/lib/blog/posts"
-import { BUSINESS_INFO, SITE_URL, getWhatsAppLink } from "@/lib/config"
+import { BUSINESS_INFO, BUSINESS_PROFILES, SITE_URL, getWhatsAppLink } from "@/lib/config"
 import { cta } from "@/lib/cta"
-import { IN_LANGUAGE, breadcrumbSchema } from "@/lib/schema"
+import { ROUTES } from "@/lib/i18n/config"
+import { IN_LANGUAGE, breadcrumbSchema, faqSchema } from "@/lib/schema"
 import { Container, Section } from "@/components/ui/container"
 import { BlogImage } from "@/components/blog/blog-image"
 import { PostCards } from "@/components/blog/post-cards"
@@ -50,6 +52,13 @@ export async function postMetadata({ params }: BlogPostPageProps): Promise<Metad
   }
 }
 
+/** Texto de una respuesta para el JSON-LD: el mismo que se lee en la página. */
+function plainText(node: ReactNode): string {
+  if (Array.isArray(node)) return node.map(plainText).join("")
+  if (isValidElement<{ children?: ReactNode }>(node)) return plainText(node.props.children)
+  return typeof node === "string" || typeof node === "number" ? String(node) : ""
+}
+
 function postSchema(post: BlogPost) {
   const url = `${SITE_URL}${postPath(post.slug)}`
   return {
@@ -63,6 +72,7 @@ function postSchema(post: BlogPost) {
     dateModified: post.updated,
     inLanguage: IN_LANGUAGE.es,
     mainEntityOfPage: url,
+    articleSection: post.topic,
     isPartOf: { "@id": `${SITE_URL}${BLOG_PATH}#blog` },
     author: { "@type": "Organization", "@id": `${SITE_URL}/#business`, name: BUSINESS_INFO.name, url: SITE_URL },
     publisher: { "@id": `${SITE_URL}/#business` },
@@ -84,6 +94,7 @@ export async function BlogPostPage({ params }: BlogPostPageProps) {
               { name: post.title, path: postPath(post.slug) },
             ]),
             postSchema(post),
+            faqSchema(post.faqs.map(({ question, answer }) => ({ question, answer: plainText(answer) })), "es"),
           ]).replace(/</g, "\\u003c"),
         }}
       />
@@ -128,6 +139,11 @@ export async function BlogPostPage({ params }: BlogPostPageProps) {
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <a href="#dudas" className="flex min-h-11 items-center py-1.5 pl-4 text-sm leading-snug text-muted-foreground transition-colors duration-300 hover:text-accent-ink lg:min-h-0 lg:py-2">
+                      Preguntas frecuentes
+                    </a>
+                  </li>
                 </ol>
               </div>
             </nav>
@@ -139,6 +155,16 @@ export async function BlogPostPage({ params }: BlogPostPageProps) {
                   {body}
                 </section>
               ))}
+
+              <section aria-labelledby="dudas" className="articulo">
+                <h2 id="dudas">Preguntas frecuentes</h2>
+                {post.faqs.map(({ question, answer }) => (
+                  <Fragment key={question}>
+                    <h3>{question}</h3>
+                    <p>{answer}</p>
+                  </Fragment>
+                ))}
+              </section>
 
               <aside aria-label={post.cta.title} className="sobre-oscuro mt-14 rounded-2xl bg-[#1a365d] p-7 text-white sm:p-9">
                 <p className="font-serif text-h3 leading-snug">{post.cta.title}</p>
@@ -154,6 +180,17 @@ export async function BlogPostPage({ params }: BlogPostPageProps) {
                   {post.cta.label}
                 </a>
               </aside>
+
+              <div className="author-bio mt-12 border-t border-border pt-7 text-muted-foreground">
+                <p className="font-serif text-h3 leading-snug text-primary">{BUSINESS_INFO.name}</p>
+                <p className="mt-2">
+                  Fotografía y vídeo de bodas en Tarragona desde {BUSINESS_INFO.foundedYear}, con cobertura en toda Cataluña.
+                  Podéis ver bodas reales en el{" "}
+                  <Link href={ROUTES.es.portfolio} className="text-accent-ink underline underline-offset-4">portfolio</Link> y leer
+                  opiniones en{" "}
+                  <a href={BUSINESS_PROFILES.bodasNet} target="_blank" rel="noopener" className="text-accent-ink underline underline-offset-4">Bodas.net</a>.
+                </p>
+              </div>
             </div>
           </Container>
         </article>

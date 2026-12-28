@@ -164,7 +164,7 @@ export const presupuestoFotografo: BlogPost = {
     },
     {
       id: "cuando",
-      title: "Cuándo pedir presupuesto",
+      title: "¿Cuándo pedir presupuesto?",
       body: (
         <p>
           Entre {DELIVERABLES.bookingMonthsMin} y {DELIVERABLES.bookingMonthsMax} meses antes, en cuanto tengáis fecha y lugar.
@@ -173,6 +173,45 @@ export const presupuestoFotografo: BlogPost = {
           <A href={postPath("a-que-hora-casarse-tarragona")}>a qué hora casarse en Tarragona</A>. Todo lo que incluye cada opción
           está en la página de <A href={ROUTES.es.services}>servicios</A>.
         </p>
+      ),
+    },
+  ],
+  faqs: [
+    {
+      question: "¿Cuánto cuesta un fotógrafo de boda en Tarragona?",
+      answer: (
+        <>
+          Nosotros partimos de {formatEURProse(ATOMIC_PRICES.bodaFoto)} sin IVA para solo foto y de{" "}
+          {formatEURProse(BODA_COMPLETA.priceNumeric)} para foto y vídeo. El detalle está en la página de{" "}
+          <A href={ROUTES.es.tarragona}>fotógrafo de bodas en Tarragona</A>.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuántas fotos se entregan de una boda?",
+      answer: (
+        <>
+          En nuestro caso, más de {DELIVERABLES.photosWedding} editadas para una cobertura de {DELIVERABLES.coverageHours} horas o
+          más. Son unas {Math.round(DELIVERABLES.photosWedding / DELIVERABLES.coverageHours)} por hora.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuánto se paga de señal?",
+      answer: (
+        <>
+          La nuestra es del {DELIVERABLES.depositPercent} %. En una Boda Completa de {formatEURProse(BODA_COMPLETA.priceNumeric)} son{" "}
+          {formatEURProse((BODA_COMPLETA.priceNumeric * DELIVERABLES.depositPercent) / 100)}, sin IVA.
+        </>
+      ),
+    },
+    {
+      question: "¿Cuánto tardan en llegar las fotos?",
+      answer: (
+        <>
+          Las primeras, entre 30 y 50, en {DELIVERABLES.previewHours} horas. La galería completa, entre {DELIVERABLES.galleryWeeksMin} y{" "}
+          {DELIVERABLES.galleryWeeksMax} semanas.
+        </>
       ),
     },
   ],

@@ -4,7 +4,7 @@ import { postPath } from "@/lib/blog/config"
 import { formatEUR, formatEURProse } from "@/lib/format"
 import { ROUTES } from "@/lib/i18n/config"
 import { VIDEO_IDS } from "@/lib/locations"
-import { A, DataTable, Source } from "@/components/blog/article-parts"
+import { A, DataTable, Quote } from "@/components/blog/article-parts"
 import { YouTubeFacade } from "@/components/youtube-facade"
 
 const { highlightMinutesMin: MIN, highlightMinutesMax: MAX } = DELIVERABLES
@@ -60,7 +60,7 @@ export const sameDayEdit: BlogPost = {
     },
     {
       id: "finca",
-      title: "Qué tiene que tener la finca",
+      title: "¿Qué tiene que tener la finca?",
       body: (
         <>
           <p>Preguntad estas cuatro cosas en la visita, o poned en contacto a la finca con quien haga el vídeo:</p>
@@ -79,7 +79,7 @@ export const sameDayEdit: BlogPost = {
     },
     {
       id: "precio",
-      title: "Cuánto cuesta un Same Day Edit",
+      title: "¿Cuánto cuesta un Same Day Edit?",
       body: (
         <>
           <p>Se añade a cualquier cobertura de vídeo. Estas son las combinaciones con nuestros precios:</p>
@@ -116,7 +116,7 @@ export const sameDayEdit: BlogPost = {
     },
     {
       id: "merece",
-      title: "Cuándo merece la pena y cuándo no",
+      title: "¿Cuándo merece la pena y cuándo no?",
       body: (
         <>
           <p>
@@ -124,15 +124,57 @@ export const sameDayEdit: BlogPost = {
             cuando hay invitados que no pudieron llegar a la ceremonia.
           </p>
           <p>
-            Es mejor gastar ese dinero en otra cosa si la cena es de pie, si la terraza no se oscurece a tiempo. También si ya tenéis
-            tres discursos y dos sorpresas para la misma media hora. En{" "}
-            <Source href="https://www.bodas.net/articulos/same-day-edit--c1816">Bodas.net</Source> recuerdan además que hacen
-            falta dos profesionales, uno grabando y otro montando: preguntad cómo lo organiza quien contratéis.
+            Es mejor gastar ese dinero en otra cosa si la cena es de pie o si la terraza no se oscurece a tiempo. También si ya tenéis
+            tres discursos y dos sorpresas para la misma media hora.
           </p>
+          <Quote
+            text="Para preparar el same day edit de boda harán falta dos profesionales de la imagen"
+            author="Anna Llopis"
+            source="Bodas.net"
+            href="https://www.bodas.net/articulos/same-day-edit--c1816"
+          />
+          <p>Uno sigue grabando mientras el otro monta. Preguntad cómo lo organiza quien contratéis.</p>
           <p>
             Toda la información está en <A href={`${ROUTES.es.services}#same-day-edit`}>Same Day Edit</A> y en la página de{" "}
             <A href={ROUTES.es.videoTarragona}>vídeo de bodas en Tarragona</A>.
           </p>
+        </>
+      ),
+    },
+  ],
+  faqs: [
+    {
+      question: "¿Cuánto dura un Same Day Edit?",
+      answer: (
+        <>
+          El nuestro, entre {MIN} y {MAX} minutos. Bodas.net habla de 5 a 10, así que preguntad cuánto
+          dura el que os ofrecen.
+        </>
+      ),
+    },
+    {
+      question: "¿Se puede contratar sin el vídeo de boda?",
+      answer: (
+        <>
+          No. Se monta con lo que graba el equipo de vídeo durante el día, así que se añade a una cobertura de vídeo o al Pack
+          Completo.
+        </>
+      ),
+    },
+    {
+      question: "¿En qué momento se proyecta?",
+      answer: (
+        <>
+          Al final del banquete, antes del baile. En una boda con ceremonia a las 18:00, hacia las 23:15.
+        </>
+      ),
+    },
+    {
+      question: "¿Sustituye al resumen de la boda?",
+      answer: (
+        <>
+          No. El Same Day Edit se queda en la ceremonia y el cóctel. El resumen incluye también la fiesta y llega entre 8 y 12
+          semanas después.
         </>
       ),
     },

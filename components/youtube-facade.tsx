@@ -26,7 +26,7 @@ export function YouTubeFacade({
           src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
           srcSet={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg 1280w`}
           sizes="(max-width: 1024px) 100vw, 50vw"
-          alt=""
+          alt={title}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-suave group-hover/video:scale-[1.03]"
@@ -52,7 +52,6 @@ export function YouTubeFacade({
             {label}
           </span>
         </span>
-        <span className="sr-only">{title}</span>
       </summary>
       <iframe
         src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}

@@ -68,6 +68,8 @@ export interface LocationData {
   areasText: string
   areas: string[]
   faqs: LocationFaq[]
+  /** Entradas del blog relacionadas (solo castellano). */
+  posts?: string[]
   schema: {
     name: string
     description: string
@@ -185,11 +187,12 @@ const tarragona: LocationData = {
     {
       question: "¿Cuál es la mejor hora de luz en Tarragona?",
       answer:
-        "En verano, entre las 19:30 y las 21:00; en primavera y otoño, entre las 17:30 y las 19:00. Para el mar, el atardecer desde el Balcó del Mediterrani o la playa Larga. En masías con arboleda, la luz filtrada del mediodía también funciona.",
+        "La última hora de sol. En junio y julio, hacia las 20:45; en mayo y agosto, desde las 20:15; en septiembre, hacia las 19:30, y en octubre, hacia las 18:40. Para el mar, el atardecer desde el Balcó del Mediterrani o la playa Larga. En masías con arboleda, la luz filtrada del mediodía también funciona.",
     },
     deliveryFaq,
     bookingFaq,
   ],
+  posts: ["a-que-hora-casarse-tarragona", "lugares-preboda-tarragona", "presupuesto-fotografo-boda-preguntas"],
   schema: {
     name: "Fotografía y vídeo de bodas en Tarragona",
     description: "Fotografía y videografía de bodas en Tarragona y la Costa Daurada: preboda, boda completa, Same Day Edit y postboda.",
@@ -251,7 +254,7 @@ const barcelona: LocationData = {
     {
       question: "¿Cuál es la mejor hora de luz en Barcelona?",
       answer:
-        "En verano, entre las 19:30 y las 21:00; en primavera y otoño, entre las 17:30 y las 19:00. Para playa o vistas al mar, el atardecer. En jardines y masías con arboleda, la luz filtrada del mediodía también funciona.",
+        "La última hora de sol. En junio y julio, hacia las 20:45; en mayo y agosto, desde las 20:15; en septiembre, hacia las 19:30, y en octubre, hacia las 18:40. Para playa o vistas al mar, el atardecer. En jardines y masías con arboleda, la luz filtrada del mediodía también funciona.",
     },
     deliveryFaq,
     bookingFaq,
@@ -318,7 +321,7 @@ const girona: LocationData = {
     {
       question: "¿Cuál es la mejor hora de luz en Girona?",
       answer:
-        "En verano, entre las 19:30 y las 21:00; en primavera y otoño, entre las 17:30 y las 19:00. En masías entre bosques, como Can Riera de la Pineda, la luz de primera hora de la tarde es la más bonita.",
+        "La última hora de sol. En junio y julio, hacia las 20:45; en mayo y agosto, desde las 20:15; en septiembre, hacia las 19:30, y en octubre, hacia las 18:40. En masías entre bosques, como Can Riera de la Pineda, la luz de primera hora de la tarde es la más bonita.",
     },
     deliveryFaq,
     bookingFaq,
@@ -411,6 +414,7 @@ const videoTarragona: LocationData = {
     },
     bookingFaq,
   ],
+  posts: ["same-day-edit-boda", "cronograma-boda-hora-a-hora", "a-que-hora-casarse-tarragona"],
   schema: {
     name: "Vídeo de bodas en Tarragona",
     description: "Videografía de bodas en Tarragona y la Costa Daurada: vídeo cinematográfico, highlight y Same Day Edit.",

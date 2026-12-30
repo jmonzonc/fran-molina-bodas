@@ -1,27 +1,16 @@
 import type { MetadataRoute } from "next"
 
+import { BLOG_PATH, postPath } from "@/lib/blog/config"
+import { POSTS, latestUpdate } from "@/lib/blog/posts"
 import { SITE_URL } from "@/lib/config"
+import { LAST_CONTENT_UPDATE } from "@/lib/content-dates"
 import { eventAlternates, eventPath, getPublishedEvents, isIndexable } from "@/lib/published-photos"
 import { LOCALES, languageAlternates, type RouteKey } from "@/lib/i18n/config"
 
 /**
- * lastModified es la fecha del último cambio de CONTENIDO de cada página:
- * actualizarla a mano al editar textos o fotos. Con la fecha del build
- * todas las URLs cambiaban en cada despliegue y Google deja de usar un
- * lastmod que no es fiable. La home y el portfolio avanzan solos cuando
- * Fran publica fotos. priority y changefreq se omiten: los ignora. Las páginas legales
- * llevan noindex y no se listan.
+ * La home y el portfolio avanzan solos cuando Fran publica fotos. priority y
+ * changefreq se omiten: los ignora. Las páginas legales llevan noindex y no se listan.
  */
-const LAST_CONTENT_UPDATE: Record<RouteKey, string> = {
-  home: "2026-12-27",
-  portfolio: "2026-12-23",
-  services: "2026-12-27",
-  tarragona: "2026-12-27",
-  barcelona: "2026-12-27",
-  girona: "2026-12-27",
-  videoTarragona: "2026-12-27",
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const events = await getPublishedEvents()
   const lastPhoto = (event: (typeof events)[number]) => event.photos[0].created_at.slice(0, 10)
@@ -48,5 +37,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages },
     }))
   })
-  return [...pages, ...eventPages]
+  const blogPages = [
+    { url: `${SITE_URL}${BLOG_PATH}`, lastModified: latestUpdate },
+    ...POSTS.map((post) => ({ url: `${SITE_URL}${postPath(post.slug)}`, lastModified: post.updated })),
+  ]
+  return [...pages, ...eventPages, ...blogPages]
 }

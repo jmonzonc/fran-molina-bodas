@@ -9,9 +9,11 @@ import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { OG_LOCALE, ROUTES, type Locale } from "@/lib/i18n/config"
 import { getContent } from "@/lib/i18n/content"
 import { portfolioById } from "@/lib/portfolio-data"
+import { getPosts } from "@/lib/blog/posts"
 import { cta } from "@/lib/cta"
 import { offerPrice } from "@/lib/format"
-import { faqSchema, youtubeVideoSchema } from "@/lib/schema"
+import { faqSchema, webPageSchema, youtubeVideoSchema } from "@/lib/schema"
+import { PostCards } from "@/components/blog/post-cards"
 import { FaqItem } from "@/components/faq-item"
 import { TextLink } from "@/components/text-link"
 import { Container, Section } from "@/components/ui/container"
@@ -79,6 +81,7 @@ export function locationMetadata(d: LocationData): Metadata {
 function schemas(d: LocationData) {
   const url = `${SITE_URL}/${d.slug}`
   return [
+    webPageSchema(d.key, d.lang, d.metaTitle, d.metaDescription),
     {
       "@context": "https://schema.org",
       "@type": "Service",
@@ -325,6 +328,16 @@ export function LocationPage({ data: d }: { data: LocationData }) {
             </div>
           </Container>
         </Section>
+
+        {/* ═══ BLOG ═══ */}
+        {d.posts && (
+          <Section className="bg-lino">
+            <Container width="wide">
+              <H2>Para organizar la boda</H2>
+              <PostCards posts={getPosts(d.posts)} />
+            </Container>
+          </Section>
+        )}
 
         {/* ═══ CONTACTO ═══ */}
         <ContactSection />

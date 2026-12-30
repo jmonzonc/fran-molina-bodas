@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, MapPin, Menu, X } from "lucide-react"
 
 import { BUSINESS_INFO } from "@/lib/config"
+import { BLOG_PATH } from "@/lib/blog/config"
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE as EASE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
@@ -22,6 +23,8 @@ function navLinks(lang: Locale, t: { portfolio: string; services: string; prices
     { href: ROUTES[lang].services, label: t.services, section: "servicios" },
     { href: homeAnchor(lang, "precios"), label: t.prices, section: "precios" },
     { href: homeAnchor(lang, "preguntas-frecuentes"), label: t.faq, section: "preguntas-frecuentes" },
+    // El blog solo existe en castellano.
+    ...(lang === "es" ? [{ href: BLOG_PATH, label: "Blog", section: "blog" }] : []),
   ]
 }
 
@@ -110,7 +113,10 @@ export function Navbar() {
   useEffect(() => {
     if (!isHome) {
       const inPortfolio = `${pathname}/`.startsWith(`${ROUTES[lang].portfolio}/`)
-      setActiveSection(pathname === ROUTES[lang].services ? "servicios" : inPortfolio ? "portfolio" : null)
+      const inBlog = `${pathname}/`.startsWith(`${BLOG_PATH}/`)
+      setActiveSection(
+        pathname === ROUTES[lang].services ? "servicios" : inPortfolio ? "portfolio" : inBlog ? "blog" : null,
+      )
       return
     }
     const targets = NAV_LINKS.map((l) => document.getElementById(l.section)).filter(
@@ -283,7 +289,7 @@ export function Navbar() {
             transition={{ duration: 0.4, ease: EASE }}
             className="overflow-hidden border-t border-white/10 bg-[#111827]/98 backdrop-blur-md lg:hidden"
           >
-            <div className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 py-4 md:max-h-[calc(100dvh-5rem)]">
+            <div className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 pb-24 pt-4 md:max-h-[calc(100dvh-5rem)]">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}

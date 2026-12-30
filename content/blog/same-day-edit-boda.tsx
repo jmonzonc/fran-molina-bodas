@@ -15,8 +15,8 @@ export const sameDayEdit: BlogPost = {
   metaTitle: "Same Day Edit de boda: qué es, qué necesita y precio",
   description: `Qué es un Same Day Edit, qué sale en el vídeo, qué tiene que tener la finca para proyectarlo y cuánto cuesta añadirlo. Desde ${formatEURProse(ATOMIC_PRICES.sameDayEdit)}, con un ejemplo real.`,
   topic: "Vídeo",
-  published: "2026-12-28",
-  updated: "2026-12-28",
+  published: "2026-12-30",
+  updated: "2026-12-30",
   image: {
     name: "fotograma-video-boda",
     alt: "Primer plano de una pareja de novios frente a frente, fotograma de un vídeo de boda",

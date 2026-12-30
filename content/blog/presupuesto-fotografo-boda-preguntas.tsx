@@ -15,8 +15,8 @@ export const presupuestoFotografo: BlogPost = {
   description:
     "Cómo comparar presupuestos de fotografía y vídeo de boda: IVA, horas, número de fotos, plazos, señal y derechos de imagen. Con nuestras respuestas y precios.",
   topic: "Contratar",
-  published: "2026-12-28",
-  updated: "2026-12-28",
+  published: "2026-12-30",
+  updated: "2026-12-30",
   image: {
     name: "votos-el-rourell",
     alt: "Novio leyendo sus votos con un micrófono mientras la novia ríe con el ramo en la mano, en El Rourell",

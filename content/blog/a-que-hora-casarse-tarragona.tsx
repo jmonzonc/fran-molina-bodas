@@ -30,8 +30,8 @@ export const horaCeremonia: BlogPost = {
   description:
     "Tabla con la puesta de sol y la luz dorada en Tarragona de enero a diciembre, y la hora de ceremonia que os deja tiempo para las fotos de pareja.",
   topic: "Organizar el día",
-  published: "2026-12-28",
-  updated: "2026-12-28",
+  published: "2026-12-30",
+  updated: "2026-12-30",
   image: {
     name: "hora-dorada-waikiki",
     alt: "Pareja de novios abrazada entre pinos con el sol bajo, junto a la platja Waikiki de Tarragona",

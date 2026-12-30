@@ -14,8 +14,8 @@ export const lugaresPreboda: BlogPost = {
   description:
     "Platja Llarga, Bosc de la Marquesa, Part Alta, Torredembarra, Priorat… Acceso, mejor hora y qué permisos piden para una sesión de fotos en Tarragona.",
   topic: "Preboda",
-  published: "2026-12-28",
-  updated: "2026-12-28",
+  published: "2026-12-30",
+  updated: "2026-12-30",
   image: {
     name: "preboda-torredembarra",
     alt: "Pareja paseando de la mano por una pasarela de madera en la playa de Torredembarra durante su preboda",

@@ -11,8 +11,8 @@ export const cronogramaBoda: BlogPost = {
   description:
     "Ejemplo de horario para una boda de tarde, de los preparativos al baile, con el tiempo que necesitan las fotos de familia y de pareja y dónde se pierden minutos.",
   topic: "Organizar el día",
-  published: "2026-12-28",
-  updated: "2026-12-28",
+  published: "2026-12-30",
+  updated: "2026-12-30",
   image: {
     name: "pareja-bajo-el-velo",
     alt: "Pareja de novios frente a frente bajo el velo",

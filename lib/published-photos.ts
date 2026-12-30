@@ -18,7 +18,7 @@ interface PhotoRow {
   /** Solo en las fotos iniciales, que viven fuera del bucket del panel. */
   source_url: string | null
   framing: Framing | null
-  resized: boolean
+  copies: number
   translations: { alt?: Partial<Record<Locale, string>>; caption?: Partial<Record<Locale, string>> } | null
 }
 
@@ -44,7 +44,7 @@ async function fetchEvents(onlyVisible: boolean): Promise<EventRow[]> {
   let query = supabaseAdmin()
     .from(EVENTS_TABLE)
     .select(
-      "id, category, area, venue, description, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, framing, resized, created_at)",
+      "id, category, area, venue, description, cover_id, created_at, translations, photos:portfolio_photos!portfolio_photos_event_id_fkey(id, path, source_url, caption, translations, visible, framing, copies, created_at)",
     )
     .order("position", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
@@ -73,12 +73,12 @@ export async function fetchAdminEvents(): Promise<AdminEvent[]> {
       visible: photo.visible,
       shared: photo.source_url !== null,
       framing: photo.framing,
-      resized: photo.resized,
+      copies: photo.copies,
     })),
   }))
 }
 
-const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v6"], {
+const cachedEvents = unstable_cache(() => fetchEvents(true), [PHOTOS_TAG, "events-v7"], {
   tags: [PHOTOS_TAG],
   revalidate: 3600,
 })
@@ -150,7 +150,7 @@ function toGalleryItem(event: PublishedEvent, photo: PhotoRow, lang: Locale): Ga
     description: caption ?? "",
     alt: photo.translations?.alt?.[lang] ?? `${caption ?? SESSION_LABEL[lang][event.category]}, ${location}`,
     framing: photo.framing,
-    resized: photo.resized,
+    copies: photo.copies,
   }
 }
 

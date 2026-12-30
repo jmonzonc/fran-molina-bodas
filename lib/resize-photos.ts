@@ -1,11 +1,11 @@
 import sharp from "sharp"
 
 import { oldSizePaths, sizePaths, type StoredPhoto } from "@/lib/delete-photos"
-import { PHOTO_WIDTHS, SIZES_FOLDER, sizeFile } from "@/lib/photo-sizes"
+import { COPIES_VERSION, PHOTO_WIDTHS, SIZES_FOLDER, sizeFile } from "@/lib/photo-sizes"
 import { PHOTOS_BUCKET, PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 
-// Los mismos ajustes que da el optimizador con quality 85, con menos esfuerzo: pesa igual y tarda la mitad.
-const AVIF = { quality: 65, effort: 2 }
+// Medido con lo que servía el optimizador de Vercel en producción: mismo peso y misma fidelidad.
+const AVIF = { quality: 55, effort: 2, chromaSubsampling: "4:2:0" }
 const DOWNLOAD_TIMEOUT = 20_000
 
 async function download({ path, source_url }: StoredPhoto): Promise<Buffer> {
@@ -46,7 +46,7 @@ export async function resizePhoto(photo: StoredPhoto): Promise<void> {
     }),
   )
 
-  const { data: updated, error } = await supabase.from(PHOTOS_TABLE).update({ resized: true }).eq("id", photo.id).select("id")
+  const { data: updated, error } = await supabase.from(PHOTOS_TABLE).update({ copies: COPIES_VERSION, resized: true }).eq("id", photo.id).select("id")
   if (error) throw error
   // Sin fila, la han borrado mientras tanto.
   await bucket.remove(updated.length ? oldSizePaths(photo.id) : sizePaths(photo.id))

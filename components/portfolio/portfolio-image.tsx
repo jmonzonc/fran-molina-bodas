@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Image, { type ImageProps } from "next/image"
 
-import { copyId, sizeUrl, type SizedPhoto } from "@/lib/photo-sizes"
+import { COPIES_VERSION, copyId, sizeUrl, type SizedPhoto } from "@/lib/photo-sizes"
 
 export interface PortfolioImageProps extends Omit<ImageProps, "src" | "alt" | "loader" | "onError" | "unoptimized"> {
   photo: SizedPhoto & { alt: string }
@@ -23,7 +23,7 @@ export function PortfolioImage({ photo, ...props }: PortfolioImageProps) {
       key={source}
       src={photo.image}
       alt={photo.alt}
-      loader={source === "copy" && id ? ({ width }) => sizeUrl(id, width) : undefined}
+      loader={source === "copy" && id ? ({ width }) => sizeUrl(id, width, photo.copies || COPIES_VERSION) : undefined}
       unoptimized={source === "original"}
       onError={source === "original" ? undefined : () => setSource(source === "copy" ? "optimizer" : "original")}
     />

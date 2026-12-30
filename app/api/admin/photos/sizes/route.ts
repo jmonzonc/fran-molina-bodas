@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { fail, guard, published, unexpected } from "@/lib/admin-guard"
 import { STORED_PHOTO, type StoredPhoto } from "@/lib/delete-photos"
+import { COPIES_VERSION } from "@/lib/photo-sizes"
 import { resizePhoto } from "@/lib/resize-photos"
 import { PHOTOS_TABLE, supabaseAdmin } from "@/lib/supabase-admin"
 
@@ -9,7 +10,7 @@ export const maxDuration = 60
 
 const bodySchema = z.object({ ids: z.array(z.string().uuid()).min(1).max(5) })
 
-/** Prepara las copias de fotos que aún no las tienen. */
+/** Prepara las copias de fotos que no las tienen al día. */
 export async function POST(request: Request) {
   const denied = await guard()
   if (denied) return denied
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     .from(PHOTOS_TABLE)
     .select(STORED_PHOTO)
     .in("id", parsed.data.ids)
-    .eq("resized", false)
+    .lt("copies", COPIES_VERSION)
     .overrideTypes<StoredPhoto[], { merge: false }>()
   if (error) return unexpected("photos/sizes POST", error, "No se han podido preparar las fotos")
 

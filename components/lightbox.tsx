@@ -13,7 +13,7 @@ import { WhatsAppIcon } from "@/components/whatsapp-icon"
 export interface Slide {
   id: number | string
   image: string
-  resized?: boolean
+  copies?: number
   alt: string
   caption: string
   eyebrow?: string

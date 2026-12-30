@@ -9,6 +9,7 @@ import {
   SOCIAL_LINKS,
   BUSINESS_INFO,
 } from "@/lib/config"
+import { BLOG_PATH } from "@/lib/blog/config"
 import { ROUTES } from "@/lib/i18n/config"
 import { LOCATION_KEYS, LOCATION_LABELS } from "@/lib/location-links"
 import { useI18n } from "@/components/i18n-provider"
@@ -51,6 +52,7 @@ export function Footer() {
     { href: ROUTES[lang].services, label: t.services },
     { href: ROUTES[lang].portfolio, label: dict.nav.portfolio },
     ...LOCATION_KEYS.map((key) => ({ href: ROUTES[lang][key], label: LOCATION_LABELS[lang][key] })),
+    ...(lang === "es" ? [{ href: BLOG_PATH, label: "Blog para organizar la boda" }] : []),
   ]
   // Textos legales solo en castellano (vinculantes en esa versión).
   const LEGAL_LINKS = [

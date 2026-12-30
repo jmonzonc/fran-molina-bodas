@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, MapPin, Menu, X } from "lucide-react"
 
 import { BUSINESS_INFO } from "@/lib/config"
+import { BLOG_PATH } from "@/lib/blog/config"
 import { cta } from "@/lib/cta"
 import { EASE_SUAVE as EASE } from "@/lib/motion"
 import { useI18n } from "@/components/i18n-provider"
@@ -22,6 +23,8 @@ function navLinks(lang: Locale, t: { portfolio: string; services: string; prices
     { href: ROUTES[lang].services, label: t.services, section: "servicios" },
     { href: homeAnchor(lang, "precios"), label: t.prices, section: "precios" },
     { href: homeAnchor(lang, "preguntas-frecuentes"), label: t.faq, section: "preguntas-frecuentes" },
+    // El blog solo existe en castellano.
+    ...(lang === "es" ? [{ href: BLOG_PATH, label: "Blog", section: "blog" }] : []),
   ]
 }
 
@@ -110,7 +113,10 @@ export function Navbar() {
   useEffect(() => {
     if (!isHome) {
       const inPortfolio = `${pathname}/`.startsWith(`${ROUTES[lang].portfolio}/`)
-      setActiveSection(pathname === ROUTES[lang].services ? "servicios" : inPortfolio ? "portfolio" : null)
+      const inBlog = `${pathname}/`.startsWith(`${BLOG_PATH}/`)
+      setActiveSection(
+        pathname === ROUTES[lang].services ? "servicios" : inPortfolio ? "portfolio" : inBlog ? "blog" : null,
+      )
       return
     }
     const targets = NAV_LINKS.map((l) => document.getElementById(l.section)).filter(

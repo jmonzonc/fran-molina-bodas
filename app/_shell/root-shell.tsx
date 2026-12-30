@@ -21,6 +21,7 @@ import {
   DELIVERABLES,
   PACK_COMPLETO,
 } from "@/lib/config"
+import { BLOG_FEED } from "@/lib/blog/config"
 import { offerPrice } from "@/lib/format"
 import { IN_LANGUAGE } from "@/lib/schema"
 import { I18nProvider } from "@/components/i18n-provider"
@@ -313,6 +314,10 @@ export function RootShell({
           href="https://clmmicwprzdhnkbeczoi.supabase.co"
           crossOrigin="anonymous"
         />
+
+        {lang === "es" && (
+          <link rel="alternate" type="application/rss+xml" title={`Blog de ${BUSINESS_INFO.shortName}`} href={`${SITE_URL}${BLOG_FEED}`} />
+        )}
 
         <script
           type="application/ld+json"

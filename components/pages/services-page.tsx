@@ -14,7 +14,7 @@ import {
 } from "@/lib/config"
 import { cta } from "@/lib/cta"
 import { offerPrice } from "@/lib/format"
-import { SERVICE_VIDEOS, breadcrumbSchema, faqSchema } from "@/lib/schema"
+import { SERVICE_VIDEOS, breadcrumbSchema, faqSchema, webPageSchema } from "@/lib/schema"
 import type { Locale } from "@/lib/i18n/config"
 import { ROUTES, homeAnchor } from "@/lib/i18n/config"
 import { getDict } from "@/lib/i18n/dictionaries"
@@ -187,6 +187,7 @@ export function ServicesPage({ lang }: { lang: Locale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
+            webPageSchema("services", lang, t.breadcrumbHere, getDict(lang).meta.servicesDescription),
             serviceSchema(lang),
             breadcrumbSchema(lang, [{ name: t.breadcrumbHere, path: ROUTES[lang].services }]),
             ...SERVICE_VIDEOS,
